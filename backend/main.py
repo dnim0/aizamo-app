@@ -5,6 +5,7 @@ from fastapi import FastAPI, APIRouter, HTTPException, BackgroundTasks, Request
 from fastapi.responses import JSONResponse, PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.cors import CORSMiddleware
+from starlette.responses import FileResponse  # WHY: serve SPA index.html on deep-link 404s
 
 try:
     # Trust X-Forwarded-* on Heroku
@@ -65,7 +66,7 @@ BUILD_DIR = os.getenv("BUILD_DIR", "build")
 app = FastAPI(
     title="AIzamo AI Solutions",
     description="Full-Stack Website - AIzamo AI Solutions",
-    version="1.4.1",
+    version="1.4.2",
 )
 api_router = APIRouter(prefix="/api")
 
@@ -424,6 +425,45 @@ async def hardening_middleware(request: Request, call_next):
 
     return resp
 
+# ── SPA 404 fallback (serve index.html on client-side routes) ──────────────────
+_ASSET_EXTS = (
+    ".js", ".css", ".png", ".jpg", ".jpeg", ".svg", ".ico",
+    ".webmanifest", ".json", ".map", ".txt", ".xml", ".pdf",
+    ".woff", ".woff2", ".ttf", ".eot", ".mp4", ".webm", ".gif",
+)
+
+def _looks_like_asset(path: str) -> bool:
+    return (
+        path.startswith("/static/")
+        or path.startswith("/assets/")
+        or any(path.endswith(ext) for ext in _ASSET_EXTS)
+    )
+
+@app.middleware("http")
+async def spa_index_fallback(request: Request, call_next):
+    """
+    WHY: When a user visits a deep link (e.g., /industries/real-estate) directly,
+    the server would 404. For non-API, non-asset GETs that accept HTML, return the
+    SPA shell (index.html) so React Router can render the page client-side.
+    """
+    response = await call_next(request)
+
+    if (
+        response.status_code == 404
+        and request.method == "GET"
+        and "text/html" in (request.headers.get("accept", "").lower())
+        and not request.url.path.startswith("/api")
+        and not _looks_like_asset(request.url.path or "/")
+    ):
+        index_path = os.path.join(BUILD_DIR, "index.html")
+        if os.path.exists(index_path):
+            html = FileResponse(index_path, media_type="text/html")
+            # Keep HTML shell uncached so deploys show immediately
+            html.headers.setdefault("Cache-Control", "no-store, must-revalidate")
+            return html
+
+    return response
+
 # ── Health + Static ────────────────────────────────────────────────────────────
 @app.get("/healthz")
 async def healthz():
@@ -434,7 +474,7 @@ if os.path.exists(BUILD_DIR):
     app.mount("/", StaticFiles(directory=BUILD_DIR, html=True), name="client")
     logger.info(f"✅ Mounted static site at / (dir={BUILD_DIR})")
 else:
-    logger.warning(f"⚠️ Build directory not found ({BUILD_DIR}); API-only mode")
+    logger.warning(f"⚠️ Build directory not found ({BUILD_DIR}); API-only mode)")
 
 # Local dev entry
 if __name__ == "__main__":
