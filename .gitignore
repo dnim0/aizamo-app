@@ -53,3 +53,5 @@ coverage/
 .emergent/
 .gitconfig
 .gitignore.bak
+/build
+/frontend/build
