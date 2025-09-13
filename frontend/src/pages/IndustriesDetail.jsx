@@ -6,7 +6,7 @@ import CTAButton from '@/components/CTAButton';
 import NotFound from '@/pages/NotFound';
 
 /* -------------------------------------------------------------------------- */
-/* Analytics (safe no-op) — why: avoid runtime errors if trackers absent      */
+/* Analytics (safe no-op)                                                     */
 /* -------------------------------------------------------------------------- */
 const track = (name, props = {}) => {
   try {
@@ -58,19 +58,17 @@ function toBullets(value) {
 }
 
 /* -------------------------------------------------------------------------- */
-/* Outcomes Rotator (single box; fixed width on desktop, full on mobile)      */
+/* Outcomes Rotator                                                           */
 /* -------------------------------------------------------------------------- */
-function OutcomesRotator({ items, interval = 3200 }) {
+function OutcomesRotator({ items = [], interval = 3200 }) {
   const [idx, setIdx] = useState(0);
   const [reduced, setReduced] = useState(false);
-  const [boxW, setBoxW] = useState(null);           // px width for desktop
+  const [boxW, setBoxW] = useState(null);
   const spansRef = useRef([]);
   const [isDesktop, setIsDesktop] = useState(false);
 
-  // Detect reduced motion + desktop
   useEffect(() => {
     const rm = window.matchMedia?.('(prefers-reduced-motion: reduce)');
-    const md = window.matchMedia?.('(min-width: 768px)');
     if (rm) {
       const onRM = (e) => setReduced(!!e.matches);
       setReduced(!!rm.matches);
@@ -95,29 +93,28 @@ function OutcomesRotator({ items, interval = 3200 }) {
     };
   }, []);
 
-  // Auto-rotate
   useEffect(() => {
     if (!items?.length || reduced) return;
     const id = setInterval(() => setIdx((i) => (i + 1) % items.length), interval);
     return () => clearInterval(id);
   }, [items?.length, interval, reduced]);
 
-  // Measure longest phrase width (desktop)
   const measure = () => {
-    const widths = spansRef.current.map((el) => (el ? el.offsetWidth : 0));
+    const widths = (spansRef.current || []).map((el) => (el ? el.offsetWidth : 0));
     const max = widths.length ? Math.max(...widths) : 0;
-    setBoxW(max ? max + 32 /* padding */ : null);
+    setBoxW(max ? max + 32 : null);
   };
   useEffect(() => {
     const r = new ResizeObserver(() => measure());
-    spansRef.current.forEach((el) => el && r.observe(el));
+    (spansRef.current || []).forEach((el) => el && r.observe(el));
     measure();
     return () => r.disconnect();
   }, [items?.length]);
 
+  if (!items || items.length === 0) return null;
+
   return (
     <div className="relative">
-      {/* Hidden measurer — why: compute natural widths in current font */}
       <div className="absolute invisible -z-10 pointer-events-none whitespace-nowrap">
         {items?.map((t, i) => (
           <span
@@ -159,7 +156,6 @@ function OutcomesRotator({ items, interval = 3200 }) {
             </div>
           );
         })}
-        {/* SSR/no-JS fallback */}
         <noscript>
           <div className="font-semibold text-base sm:text-lg" style={{ color: 'var(--darkest-brown)' }}>
             {items?.[0]}
@@ -171,18 +167,20 @@ function OutcomesRotator({ items, interval = 3200 }) {
 }
 
 /* -------------------------------------------------------------------------- */
-/* Tech Stack (chips reveal desc on hover or tap)                             */
+/* Tech Stack (chips)                                                         */
 /* -------------------------------------------------------------------------- */
-function TechStack({ items }) {
+function TechStack({ items = [] }) {
   const [openIdx, setOpenIdx] = useState(null);
+  if (!items || items.length === 0) return null;
+
   return (
     <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
       {items.map((t, i) => {
         const isOpen = openIdx === i;
-        const monogram = (t.name || '').trim().slice(0, 2).toUpperCase();
+        const monogram = (t?.name || '').trim().slice(0, 2).toUpperCase();
         return (
           <button
-            key={`${t.name}-${i}`}
+            key={`${t?.name || 'tech'}-${i}`}
             type="button"
             onMouseEnter={() => setOpenIdx(i)}
             onMouseLeave={() => setOpenIdx((cur) => (cur === i ? null : cur))}
@@ -205,9 +203,9 @@ function TechStack({ items }) {
                 {monogram}
               </div>
               <div className="flex-1 min-w-0">
-                <div className="text-sm font-medium truncate">{t.name}</div>
+                <div className="text-sm font-medium truncate">{t?.name}</div>
                 <div className="text-[11px] opacity-70 truncate" style={{ color: 'var(--text-light)' }}>
-                  {t.desc}
+                  {t?.desc}
                 </div>
               </div>
             </div>
@@ -221,7 +219,7 @@ function TechStack({ items }) {
               }}
             >
               <div className="text-xs rounded-lg border p-3" style={{ borderColor: 'var(--light-brown)', background: 'var(--cream)' }}>
-                {t.desc}
+                {t?.desc}
               </div>
             </div>
           </button>
@@ -232,10 +230,12 @@ function TechStack({ items }) {
 }
 
 /* -------------------------------------------------------------------------- */
-/* FAQ (upgraded accordion)                                                   */
+/* FAQ                                                                        */
 /* -------------------------------------------------------------------------- */
-function FAQ({ items }) {
+function FAQ({ items = [] }) {
   const [open, setOpen] = useState(null);
+  if (!items || items.length === 0) return null;
+
   return (
     <div className="space-y-3">
       {items.map((f, idx) => {
@@ -257,15 +257,12 @@ function FAQ({ items }) {
               aria-controls={`faq-pane-${idx}`}
               onClick={() => {
                 setOpen((cur) => (cur === idx ? null : idx));
-                track('faq_toggle', { question: f.q, open: !isOpen });
+                track('faq_toggle', { question: f?.q, open: !isOpen });
               }}
               style={{ color: 'var(--darkest-brown)' }}
             >
-              <span className="font-medium">{f.q}</span>
-              <span
-                className="shrink-0 transition-transform"
-                style={{ transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)', color: 'var(--medium-brown)' }}
-              >
+              <span className="font-medium">{f?.q}</span>
+              <span className="shrink-0 transition-transform" style={{ transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)', color: 'var(--medium-brown)' }}>
                 <IconChevronDown />
               </span>
             </button>
@@ -275,7 +272,7 @@ function FAQ({ items }) {
               className="px-4 pb-4 -mt-1 overflow-hidden transition-[max-height,opacity]"
               style={{ maxHeight: isOpen ? 400 : 0, opacity: isOpen ? 1 : 0, color: 'var(--text-secondary)' }}
             >
-              <p className="text-sm leading-relaxed">{f.a}</p>
+              <p className="text-sm leading-relaxed">{f?.a}</p>
             </div>
           </div>
         );
@@ -285,7 +282,7 @@ function FAQ({ items }) {
 }
 
 /* -------------------------------------------------------------------------- */
-/* Action Frame (persuasive copy + two CTAs)                                  */
+/* Action Frame                                                                */
 /* -------------------------------------------------------------------------- */
 function ActionFrame({ slug }) {
   return (
@@ -309,7 +306,7 @@ function ActionFrame({ slug }) {
 }
 
 /* -------------------------------------------------------------------------- */
-/* Automation Console (equal-height friendly)                                 */
+/* Automation Console                                                          */
 /* -------------------------------------------------------------------------- */
 function AutomationConsole({ seed, headline = 'Live Automation Console' }) {
   const [phase, setPhase] = useState('idle'); // idle | step | logs | done
@@ -458,7 +455,7 @@ function AutomationConsole({ seed, headline = 'Live Automation Console' }) {
 }
 
 /* -------------------------------------------------------------------------- */
-/* Content (per industry) — unchanged data                                    */
+/* Content (per industry) — (your data goes here; placeholders kept)          */
 /* -------------------------------------------------------------------------- */
 const CONTENT = {
   'real-estate': {
@@ -504,32 +501,12 @@ export default function IndustriesDetail() {
     );
   }
 
-  const content = CONTENT[slug];
-
-  if (!content) {
-    return (
-      <article className="container mx-auto px-4 py-10 space-y-8">
-        <nav className="text-base" style={{ color: 'var(--darkest-brown)' }}>
-          <Link to="/industries" className="hover:underline" style={{ color: 'var(--darkest-brown)' }}>
-            Industries
-          </Link>
-          <span className="mx-2 text-gray-400">/</span>
-          <span>{meta.title}</span>
-        </nav>
-        <header className="space-y-2">
-          <h1 className="text-3xl font-bold" style={{ color: 'var(--darkest-brown)' }}>
-            {meta.title}
-          </h1>
-          {meta.subtitle && <p className="text-gray-600 max-w-2xl">{meta.subtitle}</p>}
-        </header>
-        <p style={{ color: 'var(--text-secondary)' }}>
-          We’re preparing a tailored package for this industry. In the meantime, explore our{' '}
-          <Link to="/solutions" className="underline">solutions</Link> or{' '}
-          <Link to="/get-started" className="underline">get started</Link>.
-        </p>
-      </article>
-    );
-  }
+  const content = CONTENT[slug] || {};
+  const packages = Array.isArray(content.packages) ? content.packages : [];
+  const impact = content.impact || {};
+  const impactMetrics = Array.isArray(impact.metrics) ? impact.metrics : [];
+  const tech = Array.isArray(content.tech) ? content.tech : [];
+  const faq = Array.isArray(content.faq) ? content.faq : [];
 
   const tierHref = (tierKey) => `/industries/${slug}/package/${tierKey}`;
 
@@ -558,117 +535,135 @@ export default function IndustriesDetail() {
         </header>
 
         {/* Outcomes — single rotating box */}
-        <section>
-          <OutcomesRotator items={content.outcomes} />
-        </section>
+        {Array.isArray(content.outcomes) && content.outcomes.length > 0 && (
+          <section>
+            <OutcomesRotator items={content.outcomes} />
+          </section>
+        )}
 
-        {/* Packages — “Click to view details” only */}
-        <section className="space-y-4">
-          <h2 className="text-2xl font-bold" style={{ color: 'var(--darkest-brown)' }}>Packages</h2>
-          <div className="grid md:grid-cols-3 gap-6">
-            {content.packages.map((p) => (
-              <Link
-                key={p.key}
-                to={tierHref(p.key)}
-                aria-label={`View ${p.name} package`}
-                className="group block rounded-2xl border-2 p-6 transition-all will-change-transform focus:outline-none"
-                style={{
-                  borderColor: 'var(--light-brown)',
-                  background: 'var(--white)',
-                  boxShadow: '0 0 0 rgba(0,0,0,0)',
-                  transform: 'translateY(0) scale(1)',
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.transform = 'translateY(-4px) scale(1.02)';
-                  e.currentTarget.style.boxShadow = '0 18px 44px rgba(150,114,89,0.20)';
-                  e.currentTarget.style.borderColor = 'var(--medium-brown)';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.transform = 'translateY(0) scale(1)';
-                  e.currentTarget.style.boxShadow = '0 0 0 rgba(0,0,0,0)';
-                  e.currentTarget.style.borderColor = 'var(--light-brown)';
-                }}
-                onMouseDown={(e) => { e.currentTarget.style.transform = 'translateY(-1px) scale(0.985)'; }}
-                onMouseUp={(e) => { e.currentTarget.style.transform = 'translateY(-4px) scale(1.02)'; }}
-              >
-                <div className="flex items-center justify-between mb-2">
-                  <div className="text-xl font-semibold" style={{ color: 'var(--darkest-brown)' }}>{p.name}</div>
-                  <div className="text-xs px-2 py-0.5 rounded-full border"
-                    style={{ borderColor: 'var(--light-brown)', color: 'var(--text-light)' }}>
-                    {p.who}
+        {/* Packages */}
+        {packages.length > 0 && (
+          <section className="space-y-4">
+            <h2 className="text-2xl font-bold" style={{ color: 'var(--darkest-brown)' }}>Packages</h2>
+            <div className="grid md:grid-cols-3 gap-6">
+              {packages.map((p) => (
+                <Link
+                  key={p.key}
+                  to={tierHref(p.key)}
+                  aria-label={`View ${p.name} package`}
+                  className="group block rounded-2xl border-2 p-6 transition-all will-change-transform focus:outline-none"
+                  style={{
+                    borderColor: 'var(--light-brown)',
+                    background: 'var(--white)',
+                    boxShadow: '0 0 0 rgba(0,0,0,0)',
+                    transform: 'translateY(0) scale(1)',
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.transform = 'translateY(-4px) scale(1.02)';
+                    e.currentTarget.style.boxShadow = '0 18px 44px rgba(150,114,89,0.20)';
+                    e.currentTarget.style.borderColor = 'var(--medium-brown)';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.transform = 'translateY(0) scale(1)';
+                    e.currentTarget.style.boxShadow = '0 0 0 rgba(0,0,0,0)';
+                    e.currentTarget.style.borderColor = 'var(--light-brown)';
+                  }}
+                  onMouseDown={(e) => { e.currentTarget.style.transform = 'translateY(-1px) scale(0.985)'; }}
+                  onMouseUp={(e) => { e.currentTarget.style.transform = 'translateY(-4px) scale(1.02)'; }}
+                >
+                  <div className="flex items-center justify-between mb-2">
+                    <div className="text-xl font-semibold" style={{ color: 'var(--darkest-brown)' }}>{p.name}</div>
+                    <div className="text-xs px-2 py-0.5 rounded-full border"
+                      style={{ borderColor: 'var(--light-brown)', color: 'var(--text-light)' }}>
+                      {p.who}
+                    </div>
                   </div>
-                </div>
-                <ul className="text-sm mb-3 space-y-1" style={{ color: 'var(--text-secondary)' }}>
-                  {p.outcomes.map((x, i) => <li key={i}>• {x}</li>)}
-                </ul>
-                <div className="text-sm mb-3" style={{ color: 'var(--text-light)' }}>What’s included:</div>
-                <ul className="text-sm space-y-1" style={{ color: 'var(--text-secondary)' }}>
-                  {p.includes.slice(0, 5).map((x, i) => <li key={i}>• {x}</li>)}
-                </ul>
-                <div className="mt-4 text-sm flex items-center justify-between">
-                  <span style={{ color: 'var(--text-light)' }}>Timeline: ~{p.weeks} weeks</span>
-                  <span style={{ color: 'var(--darkest-brown)' }}>Setup {p.setup} · {p.monthly}/mo</span>
-                </div>
-                <div className="mt-5 pt-4 flex items-center justify-end border-t"
-                  style={{ borderColor: 'var(--light-brown)' }}>
-                  <span className="text-xs" style={{ color: 'var(--text-light)' }}>
-                    Click to view details
-                  </span>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </section>
-
-        {/* Impact + Console (equal height) */}
-        <section className="grid lg:grid-cols-3 gap-6 items-stretch">
-          <div className="lg:col-span-1 h-full">
-            <div className="rounded-2xl border-2 p-6 h-full min-h-[360px] md:min-h-[440px]"
-              style={{ borderColor: 'var(--light-brown)', background: 'var(--white)' }}>
-              <h3 className="text-xl font-bold mb-3" style={{ color: 'var(--darkest-brown)' }}>Impact Snapshot</h3>
-              <div className="text-sm mb-2" style={{ color: 'var(--text-light)' }}>{content.impact.client}</div>
-              <div className="space-y-2 text-sm" style={{ color: 'var(--text-secondary)' }}>
-                <p><strong>Problem:</strong> {content.impact.problem}</p>
-                <p><strong>Solution:</strong> {content.impact.solution}</p>
-              </div>
-              <div className="grid grid-cols-3 gap-2 my-4">
-                {content.impact.metrics.map((m, i) => (
-                  <div key={i} className="rounded-xl border p-3 text-center"
-                    style={{ borderColor: 'var(--light-brown)', background: 'var(--cream)' }}>
-                    <div className="text-lg font-bold" style={{ color: 'var(--darkest-brown)' }}>{m.v}</div>
-                    <div className="text-xs" style={{ color: 'var(--text-light)' }}>{m.k}</div>
+                  <ul className="text-sm mb-3 space-y-1" style={{ color: 'var(--text-secondary)' }}>
+                    {(p.outcomes || []).map((x, i) => <li key={i}>• {x}</li>)}
+                  </ul>
+                  <div className="text-sm mb-3" style={{ color: 'var(--text-light)' }}>What’s included:</div>
+                  <ul className="text-sm space-y-1" style={{ color: 'var(--text-secondary)' }}>
+                    {(p.includes || []).slice(0, 5).map((x, i) => <li key={i}>• {x}</li>)}
+                  </ul>
+                  <div className="mt-4 text-sm flex items-center justify-between">
+                    <span style={{ color: 'var(--text-light)' }}>Timeline: ~{p.weeks}</span>
+                    <span style={{ color: 'var(--darkest-brown)' }}>
+                      {p.setup ? <>Setup {p.setup} · </> : null}{p.monthly}/mo
+                    </span>
                   </div>
-                ))}
-              </div>
-              <blockquote className="text-sm italic" style={{ color: 'var(--text-secondary)' }}>
-                “{content.impact.quote}”
-              </blockquote>
-              <div className="mt-3 text-xs" style={{ color: 'var(--text-light)' }}>{content.impact.note}</div>
+                  <div className="mt-5 pt-4 flex items-center justify-end border-t" style={{ borderColor: 'var(--light-brown)' }}>
+                    <span className="text-xs" style={{ color: 'var(--text-light)' }}>
+                      Click to view details
+                    </span>
+                  </div>
+                </Link>
+              ))}
             </div>
-          </div>
+          </section>
+        )}
 
-          <div className="lg:col-span-2 h-full">
-            <AutomationConsole seed={content.consoleSeed} />
-          </div>
-        </section>
+        {/* Impact + Console */}
+        {(impact || tech.length || faq.length) && (
+          <section className="grid lg:grid-cols-3 gap-6 items-stretch">
+            <div className="lg:col-span-1 h-full">
+              <div className="rounded-2xl border-2 p-6 h-full min-h-[360px] md:min-h-[440px]"
+                style={{ borderColor: 'var(--light-brown)', background: 'var(--white)' }}>
+                <h3 className="text-xl font-bold mb-3" style={{ color: 'var(--darkest-brown)' }}>Impact Snapshot</h3>
+                {impact?.client && (
+                  <div className="text-sm mb-2" style={{ color: 'var(--text-light)' }}>{impact.client}</div>
+                )}
+                {(impact?.problem || impact?.solution) && (
+                  <div className="space-y-2 text-sm" style={{ color: 'var(--text-secondary)' }}>
+                    {impact?.problem && <p><strong>Problem:</strong> {impact.problem}</p>}
+                    {impact?.solution && <p><strong>Solution:</strong> {impact.solution}</p>}
+                  </div>
+                )}
+                {impactMetrics.length > 0 && (
+                  <div className="grid grid-cols-3 gap-2 my-4">
+                    {impactMetrics.map((m, i) => (
+                      <div key={i} className="rounded-xl border p-3 text-center"
+                        style={{ borderColor: 'var(--light-brown)', background: 'var(--cream)' }}>
+                        <div className="text-lg font-bold" style={{ color: 'var(--darkest-brown)' }}>{m?.v}</div>
+                        <div className="text-xs" style={{ color: 'var(--text-light)' }}>{m?.k}</div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {impact?.quote && (
+                  <blockquote className="text-sm italic" style={{ color: 'var(--text-secondary)' }}>
+                    “{impact.quote}”
+                  </blockquote>
+                )}
+                {impact?.note && (
+                  <div className="mt-3 text-xs" style={{ color: 'var(--text-light)' }}>{impact.note}</div>
+                )}
+              </div>
+            </div>
 
-        {/* Action Frame — moved here to funnel after console */}
+            <div className="lg:col-span-2 h-full">
+              <AutomationConsole seed={content.consoleSeed} />
+            </div>
+          </section>
+        )}
+
+        {/* Action Frame */}
         <ActionFrame slug={slug} />
 
         {/* Tech stack */}
-        <section className="space-y-4">
-          <h3 className="text-xl font-bold" style={{ color: 'var(--darkest-brown)' }}>Tech Stack</h3>
-          <TechStack items={content.tech} />
-        </section>
+        {tech.length > 0 && (
+          <section className="space-y-4">
+            <h3 className="text-xl font-bold" style={{ color: 'var(--darkest-brown)' }}>Tech Stack</h3>
+            <TechStack items={tech} />
+          </section>
+        )}
 
         {/* FAQ */}
-        <section className="space-y-4">
-          <h3 className="text-xl font-bold" style={{ color: 'var(--darkest-brown)' }}>FAQs</h3>
-          <FAQ items={content.faq} />
-        </section>
-
-        {/* Removed: bottom CTAs (replaced by ActionFrame) */}
-        {/* Removed: Timeline section as requested */}
+        {faq.length > 0 && (
+          <section className="space-y-4">
+            <h3 className="text-xl font-bold" style={{ color: 'var(--darkest-brown)' }}>FAQs</h3>
+            <FAQ items={faq} />
+          </section>
+        )}
       </div>
     </section>
   );
