@@ -56,11 +56,12 @@ function toBullets(value) {
   if (s.includes('•')) return s.split('•').map(x => x.trim()).filter(Boolean);
   return s.split(/(?<=[.;])\s+|—|–|,|\u00B7/g).map(x => x.trim()).filter(x => x.length > 2);
 }
+const list = (v) => (Array.isArray(v) ? v : []);
 
 /* -------------------------------------------------------------------------- */
 /* Outcomes Rotator                                                           */
 /* -------------------------------------------------------------------------- */
-function OutcomesRotator({ items = [], interval = 3200 }) {
+function OutcomesRotator({ items, interval = 3200 }) {
   const [idx, setIdx] = useState(0);
   const [reduced, setReduced] = useState(false);
   const [boxW, setBoxW] = useState(null);
@@ -100,28 +101,22 @@ function OutcomesRotator({ items = [], interval = 3200 }) {
   }, [items?.length, interval, reduced]);
 
   const measure = () => {
-    const widths = (spansRef.current || []).map((el) => (el ? el.offsetWidth : 0));
+    const widths = spansRef.current.map((el) => (el ? el.offsetWidth : 0));
     const max = widths.length ? Math.max(...widths) : 0;
     setBoxW(max ? max + 32 : null);
   };
   useEffect(() => {
     const r = new ResizeObserver(() => measure());
-    (spansRef.current || []).forEach((el) => el && r.observe(el));
+    spansRef.current.forEach((el) => el && r.observe(el));
     measure();
     return () => r.disconnect();
   }, [items?.length]);
 
-  if (!items || items.length === 0) return null;
-
   return (
     <div className="relative">
       <div className="absolute invisible -z-10 pointer-events-none whitespace-nowrap">
-        {items?.map((t, i) => (
-          <span
-            key={`m-${i}`}
-            ref={(el) => (spansRef.current[i] = el)}
-            className="font-semibold text-base sm:text-lg px-4"
-          >
+        {items?.map?.((t, i) => (
+          <span key={`m-${i}`} ref={(el) => (spansRef.current[i] = el)} className="font-semibold text-base sm:text-lg px-4">
             {t}
           </span>
         ))}
@@ -138,8 +133,8 @@ function OutcomesRotator({ items = [], interval = 3200 }) {
         }}
         aria-live="polite"
       >
-        {items.map((text, i) => {
-          const active = (i === idx) || (reduced && i === 0);
+        {list(items).map((text, i) => {
+          const active = i === idx || (reduced && i === 0);
           return (
             <div
               key={i}
@@ -167,20 +162,20 @@ function OutcomesRotator({ items = [], interval = 3200 }) {
 }
 
 /* -------------------------------------------------------------------------- */
-/* Tech Stack (chips)                                                         */
+/* Tech Stack                                                                 */
 /* -------------------------------------------------------------------------- */
-function TechStack({ items = [] }) {
+function TechStack({ items }) {
   const [openIdx, setOpenIdx] = useState(null);
-  if (!items || items.length === 0) return null;
-
+  const arr = list(items);
+  if (!arr.length) return null;
   return (
     <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-      {items.map((t, i) => {
+      {arr.map((t, i) => {
         const isOpen = openIdx === i;
         const monogram = (t?.name || '').trim().slice(0, 2).toUpperCase();
         return (
           <button
-            key={`${t?.name || 'tech'}-${i}`}
+            key={`${t?.name ?? 'item'}-${i}`}
             type="button"
             onMouseEnter={() => setOpenIdx(i)}
             onMouseLeave={() => setOpenIdx((cur) => (cur === i ? null : cur))}
@@ -232,13 +227,13 @@ function TechStack({ items = [] }) {
 /* -------------------------------------------------------------------------- */
 /* FAQ                                                                        */
 /* -------------------------------------------------------------------------- */
-function FAQ({ items = [] }) {
+function FAQ({ items }) {
+  const arr = list(items);
+  if (!arr.length) return null;
   const [open, setOpen] = useState(null);
-  if (!items || items.length === 0) return null;
-
   return (
     <div className="space-y-3">
-      {items.map((f, idx) => {
+      {arr.map((f, idx) => {
         const isOpen = open === idx;
         return (
           <div
@@ -385,15 +380,10 @@ function AutomationConsole({ seed, headline = 'Live Automation Console' }) {
   return (
     <div
       className="rounded-2xl border-2 overflow-hidden h-full flex flex-col"
-      style={{
-        borderColor: 'var(--light-brown)',
-        background: 'linear-gradient(180deg, #0f0f0f 0%, #161616 100%)',
-      }}
+      style={{ borderColor: 'var(--light-brown)', background: 'linear-gradient(180deg, #0f0f0f 0%, #161616 100%)' }}
     >
       <div className="px-4 py-3 flex items-center justify-between" style={{ borderBottom: '1px solid rgba(150,114,89,0.25)' }}>
-        <div className="text-sm font-semibold" style={{ color: '#f5f5f5' }}>
-          {headline}
-        </div>
+        <div className="text-sm font-semibold" style={{ color: '#f5f5f5' }}>{headline}</div>
       </div>
 
       {pinned && (
@@ -413,11 +403,7 @@ function AutomationConsole({ seed, headline = 'Live Automation Console' }) {
               type="button"
               onClick={start}
               className="px-5 py-3 rounded-xl font-semibold transition-all hover:-translate-y-[1px]"
-              style={{
-                background: 'var(--medium-brown)',
-                color: 'white',
-                boxShadow: '0 8px 24px rgba(150,114,89,0.35)',
-              }}
+              style={{ background: 'var(--medium-brown)', color: 'white', boxShadow: '0 8px 24px rgba(150,114,89,0.35)' }}
             >
               Start Automation Workflow
             </button>
@@ -441,12 +427,8 @@ function AutomationConsole({ seed, headline = 'Live Automation Console' }) {
 
         {(phase === 'logs' || phase === 'done') && (
           <div className="rounded-lg border bg-black/30 p-3 font-mono text-[12px] leading-relaxed w-full" style={{ borderColor: 'rgba(150,114,89,0.25)', color: '#dcd7d3' }}>
-            {typedLines.map((ln, i) => (
-              <div key={i} className="whitespace-pre-wrap">{ln}</div>
-            ))}
-            <div className="opacity-70 mt-1">
-              {phase !== 'done' ? (cursorOn ? '▍' : ' ') : '— end —'}
-            </div>
+            {typedLines.map((ln, i) => (<div key={i} className="whitespace-pre-wrap">{ln}</div>))}
+            <div className="opacity-70 mt-1">{phase !== 'done' ? (cursorOn ? '▍' : ' ') : '— end —'}</div>
           </div>
         )}
       </div>
@@ -455,7 +437,7 @@ function AutomationConsole({ seed, headline = 'Live Automation Console' }) {
 }
 
 /* -------------------------------------------------------------------------- */
-/* Content (per industry) — (your data goes here; placeholders kept)          */
+/* Content (per industry) — keep your real data here                          */
 /* -------------------------------------------------------------------------- */
 const CONTENT = {
   'real-estate': {
@@ -466,24 +448,24 @@ const CONTENT = {
       '+25–60% more booked appointments',
       '40–120 admin hours saved per month',
     ],
-    packages: [/* ... unchanged ... */],
+    packages: [/* your real packages */],
     timeline: [
       { w: 'Week 1 — Discover', before: 'Leads scattered, slow replies, mixed adoption.', after: 'Clear goals, mapped stack, audit + intake complete.' },
       { w: 'Week 2 — Design',   before: 'No shared flows or templates.',                 after: 'Approved flowchart + copy + booking play, roles set.' },
       { w: 'Week 3–4 — Build',  before: 'Manual follow-ups, missed handoffs.',           after: 'Automations live: instant reply, nurture, routing, reminders.' },
       { w: 'Week 5 — Launch',   before: 'No visibility on ROI.',                          after: 'Dashboards + training + 30-day optimization window.' },
     ],
-    impact: { /* ... unchanged ... */ },
-    tech: [ /* ... unchanged ... */ ],
-    faq: [ /* ... unchanged ... */ ],
-    consoleSeed: { /* ... unchanged ... */ },
+    impact: { /* client, problem, solution, metrics[], quote, note */ },
+    tech:   [ /* {name, desc} ... */ ],
+    faq:    [ /* {q, a} ... */ ],
+    consoleSeed: { /* your console seed */ },
   },
-  'home-services': { /* ... unchanged structure & data ... */ },
-  'childcare-education': { /* ... unchanged structure & data ... */ },
+  'home-services': { /* ... */ },
+  'childcare-education': { /* ... */ },
 };
 
 /* -------------------------------------------------------------------------- */
-/* Page                                                                       */
+/* Page                                                                        */
 /* -------------------------------------------------------------------------- */
 export default function IndustriesDetail() {
   const { slug } = useParams();
@@ -501,12 +483,33 @@ export default function IndustriesDetail() {
     );
   }
 
-  const content = CONTENT[slug] || {};
-  const packages = Array.isArray(content.packages) ? content.packages : [];
-  const impact = content.impact || {};
-  const impactMetrics = Array.isArray(impact.metrics) ? impact.metrics : [];
-  const tech = Array.isArray(content.tech) ? content.tech : [];
-  const faq = Array.isArray(content.faq) ? content.faq : [];
+  const content = CONTENT[slug] || null;
+
+  // If you truly have no content block for this slug, show gentle placeholder
+  if (!content) {
+    return (
+      <article className="container mx-auto px-4 py-10 space-y-8">
+        <nav className="text-base" style={{ color: 'var(--darkest-brown)' }}>
+          <Link to="/industries" className="hover:underline" style={{ color: 'var(--darkest-brown)' }}>
+            Industries
+          </Link>
+          <span className="mx-2 text-gray-400">/</span>
+          <span>{meta.title}</span>
+        </nav>
+        <header className="space-y-2">
+          <h1 className="text-3xl font-bold" style={{ color: 'var(--darkest-brown)' }}>
+            {meta.title}
+          </h1>
+          {meta.subtitle && <p className="text-gray-600 max-w-2xl">{meta.subtitle}</p>}
+        </header>
+        <p style={{ color: 'var(--text-secondary)' }}>
+          We’re preparing a tailored package for this industry. In the meantime, explore our{' '}
+          <Link to="/solutions" className="underline">solutions</Link> or{' '}
+          <Link to="/get-started" className="underline">get started</Link>.
+        </p>
+      </article>
+    );
+  }
 
   const tierHref = (tierKey) => `/industries/${slug}/package/${tierKey}`;
 
@@ -527,30 +530,28 @@ export default function IndustriesDetail() {
         {/* Header */}
         <header className="text-center mb-2">
           <h1 className="text-4xl md:text-5xl font-bold mb-4 section-header-underline animate-in" style={{ color: 'var(--darkest-brown)' }}>
-            {content.heroTitle}
+            {content.heroTitle || meta.title}
           </h1>
           <p className="text-xl max-w-3xl mx-auto" style={{ color: 'var(--text-secondary)' }}>
-            {content.heroSub}
+            {content.heroSub || meta.subtitle}
           </p>
         </header>
 
-        {/* Outcomes — single rotating box */}
-        {Array.isArray(content.outcomes) && content.outcomes.length > 0 && (
-          <section>
-            <OutcomesRotator items={content.outcomes} />
-          </section>
-        )}
+        {/* Outcomes */}
+        <section>
+          <OutcomesRotator items={list(content.outcomes)} />
+        </section>
 
         {/* Packages */}
-        {packages.length > 0 && (
+        {list(content.packages).length > 0 && (
           <section className="space-y-4">
             <h2 className="text-2xl font-bold" style={{ color: 'var(--darkest-brown)' }}>Packages</h2>
             <div className="grid md:grid-cols-3 gap-6">
-              {packages.map((p) => (
+              {list(content.packages).map((p, idx) => (
                 <Link
-                  key={p.key}
-                  to={tierHref(p.key)}
-                  aria-label={`View ${p.name} package`}
+                  key={p?.key ?? idx}
+                  to={p?.key ? tierHref(p.key) : '#'}
+                  aria-label={p?.name ? `View ${p.name} package` : 'View package'}
                   className="group block rounded-2xl border-2 p-6 transition-all will-change-transform focus:outline-none"
                   style={{
                     borderColor: 'var(--light-brown)',
@@ -572,24 +573,27 @@ export default function IndustriesDetail() {
                   onMouseUp={(e) => { e.currentTarget.style.transform = 'translateY(-4px) scale(1.02)'; }}
                 >
                   <div className="flex items-center justify-between mb-2">
-                    <div className="text-xl font-semibold" style={{ color: 'var(--darkest-brown)' }}>{p.name}</div>
-                    <div className="text-xs px-2 py-0.5 rounded-full border"
-                      style={{ borderColor: 'var(--light-brown)', color: 'var(--text-light)' }}>
-                      {p.who}
-                    </div>
+                    <div className="text-xl font-semibold" style={{ color: 'var(--darkest-brown)' }}>{p?.name}</div>
+                    {p?.who && (
+                      <div className="text-xs px-2 py-0.5 rounded-full border" style={{ borderColor: 'var(--light-brown)', color: 'var(--text-light)' }}>
+                        {p.who}
+                      </div>
+                    )}
                   </div>
                   <ul className="text-sm mb-3 space-y-1" style={{ color: 'var(--text-secondary)' }}>
-                    {(p.outcomes || []).map((x, i) => <li key={i}>• {x}</li>)}
+                    {list(p?.outcomes).map((x, i) => <li key={i}>• {x}</li>)}
                   </ul>
                   <div className="text-sm mb-3" style={{ color: 'var(--text-light)' }}>What’s included:</div>
                   <ul className="text-sm space-y-1" style={{ color: 'var(--text-secondary)' }}>
-                    {(p.includes || []).slice(0, 5).map((x, i) => <li key={i}>• {x}</li>)}
+                    {list(p?.includes).slice(0, 5).map((x, i) => <li key={i}>• {x}</li>)}
                   </ul>
                   <div className="mt-4 text-sm flex items-center justify-between">
-                    <span style={{ color: 'var(--text-light)' }}>Timeline: ~{p.weeks}</span>
-                    <span style={{ color: 'var(--darkest-brown)' }}>
-                      {p.setup ? <>Setup {p.setup} · </> : null}{p.monthly}/mo
-                    </span>
+                    {p?.weeks && <span style={{ color: 'var(--text-light)' }}>Timeline: ~{p.weeks} weeks</span>}
+                    {(p?.setup || p?.monthly) && (
+                      <span style={{ color: 'var(--darkest-brown)' }}>
+                        {p?.setup ? `Setup ${p.setup}` : ''}{p?.setup && p?.monthly ? ' · ' : ''}{p?.monthly ? `${p.monthly}/mo` : ''}
+                      </span>
+                    )}
                   </div>
                   <div className="mt-5 pt-4 flex items-center justify-end border-t" style={{ borderColor: 'var(--light-brown)' }}>
                     <span className="text-xs" style={{ color: 'var(--text-light)' }}>
@@ -603,24 +607,21 @@ export default function IndustriesDetail() {
         )}
 
         {/* Impact + Console */}
-        {(impact || tech.length || faq.length) && (
+        {(content.impact || content.consoleSeed) && (
           <section className="grid lg:grid-cols-3 gap-6 items-stretch">
-            <div className="lg:col-span-1 h-full">
-              <div className="rounded-2xl border-2 p-6 h-full min-h-[360px] md:min-h-[440px]"
-                style={{ borderColor: 'var(--light-brown)', background: 'var(--white)' }}>
-                <h3 className="text-xl font-bold mb-3" style={{ color: 'var(--darkest-brown)' }}>Impact Snapshot</h3>
-                {impact?.client && (
-                  <div className="text-sm mb-2" style={{ color: 'var(--text-light)' }}>{impact.client}</div>
-                )}
-                {(impact?.problem || impact?.solution) && (
+            {/* Impact */}
+            {content.impact && (
+              <div className="lg:col-span-1 h-full">
+                <div className="rounded-2xl border-2 p-6 h-full min-h-[360px] md:min-h-[440px]"
+                  style={{ borderColor: 'var(--light-brown)', background: 'var(--white)' }}>
+                  <h3 className="text-xl font-bold mb-3" style={{ color: 'var(--darkest-brown)' }}>Impact Snapshot</h3>
+                  {content.impact.client && <div className="text-sm mb-2" style={{ color: 'var(--text-light)' }}>{content.impact.client}</div>}
                   <div className="space-y-2 text-sm" style={{ color: 'var(--text-secondary)' }}>
-                    {impact?.problem && <p><strong>Problem:</strong> {impact.problem}</p>}
-                    {impact?.solution && <p><strong>Solution:</strong> {impact.solution}</p>}
+                    {content.impact.problem && <p><strong>Problem:</strong> {content.impact.problem}</p>}
+                    {content.impact.solution && <p><strong>Solution:</strong> {content.impact.solution}</p>}
                   </div>
-                )}
-                {impactMetrics.length > 0 && (
                   <div className="grid grid-cols-3 gap-2 my-4">
-                    {impactMetrics.map((m, i) => (
+                    {list(content.impact.metrics).map((m, i) => (
                       <div key={i} className="rounded-xl border p-3 text-center"
                         style={{ borderColor: 'var(--light-brown)', background: 'var(--cream)' }}>
                         <div className="text-lg font-bold" style={{ color: 'var(--darkest-brown)' }}>{m?.v}</div>
@@ -628,21 +629,22 @@ export default function IndustriesDetail() {
                       </div>
                     ))}
                   </div>
-                )}
-                {impact?.quote && (
-                  <blockquote className="text-sm italic" style={{ color: 'var(--text-secondary)' }}>
-                    “{impact.quote}”
-                  </blockquote>
-                )}
-                {impact?.note && (
-                  <div className="mt-3 text-xs" style={{ color: 'var(--text-light)' }}>{impact.note}</div>
-                )}
+                  {content.impact.quote && (
+                    <blockquote className="text-sm italic" style={{ color: 'var(--text-secondary)' }}>
+                      “{content.impact.quote}”
+                    </blockquote>
+                  )}
+                  {content.impact.note && <div className="mt-3 text-xs" style={{ color: 'var(--text-light)' }}>{content.impact.note}</div>}
+                </div>
               </div>
-            </div>
+            )}
 
-            <div className="lg:col-span-2 h-full">
-              <AutomationConsole seed={content.consoleSeed} />
-            </div>
+            {/* Console */}
+            {content.consoleSeed && (
+              <div className="lg:col-span-2 h-full">
+                <AutomationConsole seed={content.consoleSeed} />
+              </div>
+            )}
           </section>
         )}
 
@@ -650,18 +652,18 @@ export default function IndustriesDetail() {
         <ActionFrame slug={slug} />
 
         {/* Tech stack */}
-        {tech.length > 0 && (
+        {list(content.tech).length > 0 && (
           <section className="space-y-4">
             <h3 className="text-xl font-bold" style={{ color: 'var(--darkest-brown)' }}>Tech Stack</h3>
-            <TechStack items={tech} />
+            <TechStack items={content.tech} />
           </section>
         )}
 
         {/* FAQ */}
-        {faq.length > 0 && (
+        {list(content.faq).length > 0 && (
           <section className="space-y-4">
             <h3 className="text-xl font-bold" style={{ color: 'var(--darkest-brown)' }}>FAQs</h3>
-            <FAQ items={faq} />
+            <FAQ items={content.faq} />
           </section>
         )}
       </div>
