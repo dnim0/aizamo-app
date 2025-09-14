@@ -38,6 +38,13 @@ from email.mime.text import MIMEText
 from email.utils import formataddr
 from starlette.concurrency import run_in_threadpool
 
+# ⬇️ NEW: prerender + robots + sitemap
+try:
+    # WHY: support package runs (uvicorn module) and local script runs.
+    from .seo import apply_seo  # type: ignore
+except Exception:
+    from seo import apply_seo  # type: ignore
+
 # ── Env ────────────────────────────────────────────────────────────────────────
 load_dotenv()
 
@@ -332,7 +339,7 @@ async def test_emailjs_get():
         payload["accessToken"] = EMAILJS_PRIVATE_KEY
     headers = {"Content-Type": "application/json"}
     if EMAILJS_ORIGIN:
-        headers["Origin"] = EMAILJS_ORIGIN
+        headers["Origin"] = EMAILJS_ORIGIN}
     async with httpx.AsyncClient(timeout=20.0) as client:
         r = await client.post("https://api.emailjs.com/api/v1.0/email/send", json=payload, headers=headers)
     return JSONResponse({"status": r.status_code, "body": r.text}, status_code=r.status_code)
@@ -379,6 +386,10 @@ app.add_middleware(
     TrustedHostMiddleware,
     allowed_hosts=["aizamo.com", "www.aizamo.com", "*.herokuapp.com"]
 )
+
+# ⬇️ NEW: add prerender AFTER other add_middleware calls so it runs outermost.
+# WHY: last-added middleware handles requests first in Starlette; bots get HTML early.
+apply_seo(app)
 
 # Request hardening + caching policy
 SUSPECT_PREFIXES = ("/.", "/wp-", "/wp/", "/xmlrpc.php", "/telescope")
