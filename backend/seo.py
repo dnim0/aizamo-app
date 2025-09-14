@@ -4,6 +4,7 @@ from __future__ import annotations
 import os, re, json, time
 from datetime import datetime, timezone
 from typing import Optional, Sequence
+from urllib.parse import urlencode, parse_qsl
 
 import httpx
 from fastapi import FastAPI, Request
@@ -45,7 +46,66 @@ def _is_bot(ua: str, extra_regex: Optional[str] = None) -> bool:
             pass
     return False
 
-# --- FAQ JSON-LD injection fallback ------------------------------------------
+# ===== Helpers: URL, canonical, JSON-LD injection/dedup =======================
+
+_STRIP_Q_PARAMS_PREFIX = ("utm_",)
+_STRIP_Q_PARAMS_EXACT = {"v", "_force_inject", "_no_prerender", "_force_org", "gclid", "fbclid"}
+
+def _sanitize_querystring(raw_qs: str) -> str:
+    if not raw_qs:
+        return ""
+    pairs = parse_qsl(raw_qs, keep_blank_values=True)
+    kept = []
+    for k, v in pairs:
+        kl = k.lower()
+        if kl in _STRIP_Q_PARAMS_EXACT:
+            continue
+        if any(kl.startswith(pref) for pref in _STRIP_Q_PARAMS_PREFIX):
+            continue
+        kept.append((k, v))
+    return ("?" + urlencode(kept)) if kept else ""
+
+def _resolve_base_url(request: Optional[Request] = None) -> str:
+    base = os.getenv("PUBLIC_BASE_URL", "").strip().rstrip("/")
+    if base:
+        return base
+    if request:
+        xf_proto = request.headers.get("x-forwarded-proto")
+        xf_host = request.headers.get("x-forwarded-host")
+        scheme = "https" if (xf_proto or "").split(",")[0].strip() == "https" else request.url.scheme
+        host = (xf_host or request.url.netloc).split(",")[0].strip()
+        return f"{scheme}://{host}"
+    return "https://www.aizamo.com"
+
+_CANONICAL_TAG_RE = re.compile(
+    r'<link\s+rel=["\']canonical["\']\s+href=["\']([^"\']+)["\']\s*/?>',
+    re.IGNORECASE,
+)
+def _inject_or_replace_canonical(html: str, canonical_url: str) -> str:
+    if _CANONICAL_TAG_RE.search(html):
+        return _CANONICAL_TAG_RE.sub(
+            f'<link rel="canonical" href="{canonical_url}"/>', html, count=1
+        )
+    # insert before </head>
+    idx = html.lower().find("</head>")
+    tag = f'<link rel="canonical" href="{canonical_url}"/>'
+    return (html[:idx] + tag + html[idx:]) if idx != -1 else (html + tag)
+
+# Strip ANY existing FAQPage JSON-LD blocks to avoid duplicates
+_FAQ_LD_RE = re.compile(
+    r'<script[^>]*type=["\']application/ld\+json["\'][^>]*>\s*({.*?"@type"\s*:\s*"FAQPage".*?})\s*</script>',
+    re.IGNORECASE | re.DOTALL,
+)
+def _strip_faq_jsonld(html: str) -> str:
+    return _FAQ_LD_RE.sub("", html)
+
+def _inject_jsonld_with_id(html: str, element_id: str, data: dict) -> str:
+    script = f'<script id="{element_id}" type="application/ld+json">{json.dumps(data, ensure_ascii=False)}</script>'
+    idx = html.lower().find("</head>")
+    return (html[:idx] + script + html[idx:]) if idx != -1 else (html + script)
+
+# ===== JSON-LD payload builders ==============================================
+
 _FAQ_ITEMS: Sequence[dict] = [
     {"q": "What does AIzamo actually do?",
      "a": "We design and implement AI-powered automations for SMBs—workflow & CRM, finance automations, administrative automations, external & internal AI assistants/systems, SEO-optimized websites, lead nurturing across the pipeline, and cold email/calling automations—all tuned to your stack."},
@@ -86,16 +146,10 @@ def _faq_jsonld(page_url: str) -> dict:
         ],
     }
 
-def _inject_jsonld_into_html(html: str, data: dict) -> str:
-    script = '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False) + "</script>"
-    idx = html.lower().find("</head>")
-    if idx != -1:
-        return html[:idx] + script + html[idx:]
-    return html + script
-# -----------------------------------------------------------------------------
+# ===== Middleware =============================================================
 
 class PrerenderMiddleware(BaseHTTPMiddleware):
-    """WHY: prerender bots fast; if slow/unavailable, inject FAQ JSON-LD for /resources/faq."""
+    """WHY: prerender bots fast; if slow/unavailable, inject canonical + FAQ JSON-LD for /resources/faq; de-dup JSON-LD."""
 
     def __init__(
         self,
@@ -110,7 +164,7 @@ class PrerenderMiddleware(BaseHTTPMiddleware):
         self.service_url = service_url.rstrip("/")
         self.extra_bot_regex = extra_bot_regex
         self.cache_seconds = cache_seconds
-        self.prerender_timeout = float(os.getenv("PRERENDER_TIMEOUT_SECONDS", "6"))  # WHY: cap external wait
+        self.prerender_timeout = float(os.getenv("PRERENDER_TIMEOUT_SECONDS", "6"))  # cap external wait
 
     async def dispatch(self, request: Request, call_next):
         if request.method not in ("GET", "HEAD"):
@@ -120,7 +174,6 @@ class PrerenderMiddleware(BaseHTTPMiddleware):
         if _looks_like_asset(path):
             return await call_next(request)
 
-        # Lenient: prerender for HTML-ish Accepts or */*
         accept = (request.headers.get("accept") or "*/*").lower()
         if not ("text/html" in accept or "*/*" in accept or "application/xhtml+xml" in accept or "text/*" in accept):
             return await call_next(request)
@@ -128,7 +181,7 @@ class PrerenderMiddleware(BaseHTTPMiddleware):
         ua = request.headers.get("user-agent", "")
         is_bot = _is_bot(ua, self.extra_bot_regex)
 
-        # Bypass/force switches (for testing + reliability)
+        # Bypass/force flags (for testing)
         bypass = (
             request.headers.get("x-prerender-bypass") == "1"
             or request.query_params.get("_no_prerender") == "1"
@@ -138,17 +191,16 @@ class PrerenderMiddleware(BaseHTTPMiddleware):
             or request.query_params.get("_force_inject") == "1"
         )
 
-        # Try prerender first (token present, not bypassed, not forced)
+        # Try prerender first (if token present, not bypassed)
         if self.token and not bypass and not force_inject and is_bot:
             xf_proto = request.headers.get("x-forwarded-proto")
             xf_host = request.headers.get("x-forwarded-host")
             scheme = "https" if (xf_proto or "").split(",")[0].strip() == "https" else request.url.scheme
             host = (xf_host or request.url.netloc).split(",")[0].strip()
-            query = f"?{request.url.query}" if request.url.query else ""
-            target_url = f"{scheme}://{host}{path}{query}"
+            qs = _sanitize_querystring(request.url.query or "")
+            target_url = f"{scheme}://{host}{path}{qs}"
             prerender_url = f"{self.service_url}/{target_url}"
             headers = {"X-Prerender-Token": self.token, "User-Agent": ua, "X-Original-URL": str(request.url)}
-            t0 = time.monotonic()
             try:
                 timeout = httpx.Timeout(self.prerender_timeout)
                 async with httpx.AsyncClient(timeout=timeout, follow_redirects=True) as client:
@@ -161,22 +213,26 @@ class PrerenderMiddleware(BaseHTTPMiddleware):
                         headers={"Cache-Control": f"public, max-age={self.cache_seconds}", "X-SEO-Mode": "prerender"},
                     )
             except Exception:
-                pass  # fall through on any prerender failure
-            finally:
-                _ = time.monotonic() - t0  # optional timing for logs
+                pass  # fall through
 
-        # Injection fallback (or forced) for FAQ
+        # Injection for FAQ (forced or bot)
         if force_inject or (is_bot and path == "/resources/faq"):
             build_dir = os.getenv("BUILD_DIR", "build")
             index_path = os.path.join(build_dir, "index.html")
             if os.path.exists(index_path):
                 base = _resolve_base_url(request)
-                query = f"?{request.url.query}" if request.url.query else ""
-                page_url = f"{base}{path}{query}"
+                qs = _sanitize_querystring(request.url.query or "")
+                canonical = f"{base}{path}"  # canonical w/o tracking
+                page_url = f"{base}{path}{qs}" if qs else canonical
                 try:
                     with open(index_path, "r", encoding="utf-8") as f:
-                        index_html = f.read()
-                    html = _inject_jsonld_into_html(index_html, _faq_jsonld(page_url))
+                        html = f.read()
+                    # 1) ensure correct canonical for this deep route
+                    html = _inject_or_replace_canonical(html, canonical)
+                    # 2) strip ANY existing FAQ JSON-LD (prevents duplicate)
+                    html = _strip_faq_jsonld(html)
+                    # 3) inject ONE FAQ JSON-LD with a fixed id
+                    html = _inject_jsonld_with_id(html, "aizamo-faq-jsonld", _faq_jsonld(page_url))
                     return HTMLResponse(
                         content=html,
                         status_code=200,
@@ -190,17 +246,7 @@ class PrerenderMiddleware(BaseHTTPMiddleware):
         resp.headers.setdefault("X-SEO-Mode", "pass")
         return resp
 
-def _resolve_base_url(request: Optional[Request] = None) -> str:
-    base = os.getenv("PUBLIC_BASE_URL", "").strip().rstrip("/")
-    if base:
-        return base
-    if request:
-        xf_proto = request.headers.get("x-forwarded-proto")
-        xf_host = request.headers.get("x-forwarded-host")
-        scheme = "https" if (xf_proto or "").split(",")[0].strip() == "https" else request.url.scheme
-        host = (xf_host or request.url.netloc).split(",")[0].strip()
-        return f"{scheme}://{host}"
-    return "https://www.aizamo.com"
+# ===== Public endpoints: robots + sitemap + debug =============================
 
 def apply_seo(app: FastAPI) -> None:
     token = os.getenv("PRERENDER_TOKEN")
