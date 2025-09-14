@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import os
 import re
+import json
 from datetime import datetime, timezone
 from typing import Optional, Sequence
 
@@ -29,9 +30,9 @@ _ASSET_EXTS = (
 
 def _looks_like_asset(path: str) -> bool:
     return (
-        path.startswith("/static/") or
-        path.startswith("/assets/") or
-        any(path.lower().endswith(ext) for ext in _ASSET_EXTS)
+        path.startswith("/static/")
+        or path.startswith("/assets/")
+        or any(path.lower().endswith(ext) for ext in _ASSET_EXTS)
     )
 
 def _is_bot(ua: str, extra_regex: Optional[str] = None) -> bool:
@@ -46,8 +47,69 @@ def _is_bot(ua: str, extra_regex: Optional[str] = None) -> bool:
             pass
     return False
 
+# --- FAQ JSON-LD injection fallback (server-side) -----------------------------
+_FAQ_ITEMS: Sequence[dict] = [
+    {"q": "What does AIzamo actually do?",
+     "a": "We design and implement AI-powered automations for SMBs—workflow & CRM, finance automations, administrative automations, external & internal AI assistants/systems, SEO-optimized websites, lead nurturing across the pipeline, and cold email/calling automations—all tuned to your stack."},
+    {"q": "Which tools can you integrate with?",
+     "a": "HubSpot, Salesforce, Pipedrive, GoHighLevel, Mailchimp, Brevo, Airtable, Google Workspace, Microsoft 365, Slack, Notion, Shopify, Webflow/WordPress, Stripe, QuickBooks/Xero, Zapier/Make, and custom APIs. If it has an API, we can wire it up."},
+    {"q": "Do we need to replace our CRM or website?",
+     "a": "No. We integrate with what you have. If a swap would materially help, we’ll show the math and you decide."},
+    {"q": "How do you price projects?",
+     "a": "Automation packages at a fixed fee, plus optional monthly retainers for ongoing maintenance, monitoring, and iterative upgrades. After a free consultation and discovery, you’ll get a clear scope, timeline, and flat price."},
+    {"q": "How do we contact you?",
+     "a": "Phone: +1-403-800-3135 · Email: automate@aizamo.com · Facebook: facebook.com/aizamosolutions/ · Website: www.aizamo.com"},
+    {"q": "What happens if something breaks?",
+     "a": "We add monitoring/alerts and sensible fallbacks. On retainers, we handle fixes and iterations; otherwise, you can book ad-hoc support."},
+    {"q": "Will you train our team and document the automations?",
+     "a": "Absolutely. Every build ships with click-through docs, short Loom-style videos, and a handover session so your team can operate with confidence."},
+    {"q": "Which industries do you serve?",
+     "a": "Agencies, service businesses, real estate, e-commerce, professional services, B2B ops—anywhere repeatable workflows exist."},
+    {"q": "Do you build custom models or use off-the-shelf?",
+     "a": "We focus on custom solutions around your bottlenecks and add off-the-shelf components (LLM APIs, vector search, OCR, RPA) to prime the workflow for speed, cost, and maintainability."},
+    {"q": "What kind of ROI can we expect?",
+     "a": "Reduced manual hours, faster SLAs, fewer errors, better follow-ups. We set KPIs (time saved, conversion lift, error rate) and track them."},
+]
+
+def _faq_jsonld(page_url: str) -> dict:
+    def _plain(s: str) -> str:
+        return " ".join(str(s).split())
+    return {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "url": page_url,
+        "mainEntity": [
+            {
+                "@type": "Question",
+                "name": _plain(item["q"]),
+                "acceptedAnswer": {"@type": "Answer", "text": _plain(item["a"])},
+            }
+            for item in _FAQ_ITEMS
+        ],
+    }
+
+def _inject_jsonld_into_html(html: str, data: dict) -> str:
+    script = '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False) + "</script>"
+    idx = html.lower().find("</head>")
+    if idx != -1:
+        return html[:idx] + script + html[idx:]
+    return html + script
+
+# -----------------------------------------------------------------------------
+
 class PrerenderMiddleware(BaseHTTPMiddleware):
-    def __init__(self, app: FastAPI, token: Optional[str], service_url: str = DEFAULT_PRERENDER_SERVICE, extra_bot_regex: Optional[str] = None, cache_seconds: int = 600) -> None:
+    """Deliver fully-rendered HTML to bots; humans keep SPA. If prerender is
+    unavailable, inject FAQ JSON-LD server-side for /resources/faq so bots still see it.
+    """
+
+    def __init__(
+        self,
+        app: FastAPI,
+        token: Optional[str],
+        service_url: str = DEFAULT_PRERENDER_SERVICE,
+        extra_bot_regex: Optional[str] = None,
+        cache_seconds: int = 600,
+    ) -> None:
         super().__init__(app)
         self.token = token
         self.service_url = service_url.rstrip("/")
@@ -57,34 +119,66 @@ class PrerenderMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next):
         if request.method not in ("GET", "HEAD"):
             return await call_next(request)
+
         path = request.url.path
         if _looks_like_asset(path):
             return await call_next(request)
-        accept = request.headers.get("accept", "")
-        if "text/html" not in accept:
+
+        accept = (request.headers.get("accept") or "*/*").lower()
+        # Lenient: prerender for typical HTML-ish Accepts and */*
+        if not ("text/html" in accept or "*/*" in accept or "application/xhtml+xml" in accept or "text/*" in accept):
             return await call_next(request)
+
         ua = request.headers.get("user-agent", "")
-        if not _is_bot(ua, self.extra_bot_regex) or not self.token:
+        is_bot = _is_bot(ua, self.extra_bot_regex)
+        if not is_bot:
             return await call_next(request)
 
-        xf_proto = request.headers.get("x-forwarded-proto")
-        xf_host = request.headers.get("x-forwarded-host")
-        scheme = "https" if (xf_proto or "").split(",")[0].strip() == "https" else request.url.scheme
-        host = (xf_host or request.url.netloc).split(",")[0].strip()
-        query = f"?{request.url.query}" if request.url.query else ""
-        target_url = f"{scheme}://{host}{path}{query}"
+        # Try prerender first (if token present)
+        if self.token:
+            xf_proto = request.headers.get("x-forwarded-proto")
+            xf_host = request.headers.get("x-forwarded-host")
+            scheme = "https" if (xf_proto or "").split(",")[0].strip() == "https" else request.url.scheme
+            host = (xf_host or request.url.netloc).split(",")[0].strip()
+            query = f"?{request.url.query}" if request.url.query else ""
+            target_url = f"{scheme}://{host}{path}{query}"
+            prerender_url = f"{self.service_url}/{target_url}"
+            headers = {"X-Prerender-Token": self.token, "User-Agent": ua, "X-Original-URL": str(request.url)}
+            try:
+                async with httpx.AsyncClient(timeout=25.0, follow_redirects=True) as client:
+                    resp = await client.get(prerender_url, headers=headers)
+                ct = resp.headers.get("content-type", "")
+                if resp.status_code == 200 and "text/html" in ct:
+                    return HTMLResponse(
+                        content=resp.text,
+                        status_code=200,
+                        headers={"Cache-Control": f"public, max-age={self.cache_seconds}"},
+                    )
+            except Exception:
+                # fall through to injection fallback
+                pass
 
-        prerender_url = f"{self.service_url}/{target_url}"
-        headers = {"X-Prerender-Token": self.token, "User-Agent": ua, "X-Original-URL": str(request.url)}
-        try:
-            async with httpx.AsyncClient(timeout=25.0, follow_redirects=True) as client:
-                resp = await client.get(prerender_url, headers=headers)
-        except Exception:
-            return await call_next(request)
+        # Injection fallback for bots on FAQ route
+        if path == "/resources/faq":
+            build_dir = os.getenv("BUILD_DIR", "build")
+            index_path = os.path.join(build_dir, "index.html")
+            if os.path.exists(index_path):
+                base = _resolve_base_url(request)
+                query = f"?{request.url.query}" if request.url.query else ""
+                page_url = f"{base}{path}{query}"
+                try:
+                    with open(index_path, "r", encoding="utf-8") as f:
+                        index_html = f.read()
+                    html = _inject_jsonld_into_html(index_html, _faq_jsonld(page_url))
+                    return HTMLResponse(
+                        content=html,
+                        status_code=200,
+                        headers={"Cache-Control": f"public, max-age={self.cache_seconds}"},
+                    )
+                except Exception:
+                    # if anything fails, just fall through
+                    pass
 
-        ct = resp.headers.get("content-type", "")
-        if resp.status_code == 200 and "text/html" in ct:
-            return HTMLResponse(content=resp.text, status_code=200, headers={"Cache-Control": f"public, max-age={self.cache_seconds}"})
         return await call_next(request)
 
 def _resolve_base_url(request: Optional[Request] = None) -> str:
@@ -105,7 +199,13 @@ def apply_seo(app: FastAPI) -> None:
     extra = os.getenv("PRERENDER_BOT_REGEX", None)
     cache_seconds = int(os.getenv("PRERENDER_CACHE_SECONDS", "600"))
 
-    app.add_middleware(PrerenderMiddleware, token=token, service_url=service_url, extra_bot_regex=extra, cache_seconds=cache_seconds)
+    app.add_middleware(
+        PrerenderMiddleware,
+        token=token,
+        service_url=service_url,
+        extra_bot_regex=extra,
+        cache_seconds=cache_seconds,
+    )
 
     @app.get("/robots.txt", response_class=PlainTextResponse)
     async def robots_txt(request: Request) -> PlainTextResponse:
@@ -115,15 +215,29 @@ def apply_seo(app: FastAPI) -> None:
 
     @app.get("/sitemap.xml")
     async def sitemap_xml(request: Request) -> Response:
+        # Prefer prebuilt static sitemap (generated at deploy)
         build_dir = os.getenv("BUILD_DIR", "build")
         static_sitemap = os.path.join(build_dir, "sitemap.xml")
         if os.path.exists(static_sitemap):
             return FileResponse(static_sitemap, media_type="application/xml", headers={"Cache-Control": "public, max-age=86400"})
 
+        # Fallback list (kept in sync with routesMeta via build script normally)
         base = _resolve_base_url(request)
-        paths: Sequence[str] = ("/", "/get-started", "/pricing", "/about", "/case-studies", "/solutions", "/industries", "/resources", "/resources/faq")
+        paths: Sequence[str] = (
+            "/", "/get-started", "/pricing", "/about", "/case-studies",
+            "/solutions", "/industries", "/resources", "/resources/faq",
+        )
         now = datetime.now(timezone.utc).date().isoformat()
-        urlset = [f"  <url><loc>{base}{p}</loc><changefreq>weekly</changefreq><priority>{'1.0' if p == '/' else '0.7'}</priority><lastmod>{now}</lastmod></url>" for p in paths]
-        xml = ('<?xml version="1.0" encoding="UTF-8"?>\n' '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "\n".join(urlset) + "\n</urlset>\n")
+        urlset = [
+            f"  <url><loc>{base}{p}</loc><changefreq>weekly</changefreq>"
+            f"<priority>{'1.0' if p == '/' else '0.7'}</priority><lastmod>{now}</lastmod></url>"
+            for p in paths
+        ]
+        xml = (
+            '<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+            + "\n".join(urlset)
+            + "\n</urlset>\n"
+        )
         headers = {"Cache-Control": "public, max-age=86400"}
         return Response(content=xml, media_type="application/xml", headers=headers)
