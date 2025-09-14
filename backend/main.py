@@ -339,10 +339,11 @@ async def test_emailjs_get():
         payload["accessToken"] = EMAILJS_PRIVATE_KEY
     headers = {"Content-Type": "application/json"}
     if EMAILJS_ORIGIN:
-        headers["Origin"] = EMAILJS_ORIGIN}
+        headers["Origin"] = EMAILJS_ORIGIN
     async with httpx.AsyncClient(timeout=20.0) as client:
         r = await client.post("https://api.emailjs.com/api/v1.0/email/send", json=payload, headers=headers)
     return JSONResponse({"status": r.status_code, "body": r.text}, status_code=r.status_code)
+    
 
 @api_router.get("/test-smtp")
 async def test_smtp():

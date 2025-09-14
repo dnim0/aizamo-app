@@ -7,7 +7,7 @@ from typing import Optional, Sequence
 
 import httpx
 from fastapi import FastAPI, Request
-from fastapi.responses import PlainTextResponse, Response
+from fastapi.responses import PlainTextResponse, Response, JSONResponse
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import HTMLResponse, FileResponse
 
@@ -110,8 +110,7 @@ class PrerenderMiddleware(BaseHTTPMiddleware):
         self.service_url = service_url.rstrip("/")
         self.extra_bot_regex = extra_bot_regex
         self.cache_seconds = cache_seconds
-        # WHY: cap external wait to avoid “freeze”
-        self.prerender_timeout = float(os.getenv("PRERENDER_TIMEOUT_SECONDS", "6"))
+        self.prerender_timeout = float(os.getenv("PRERENDER_TIMEOUT_SECONDS", "6"))  # WHY: cap external wait
 
     async def dispatch(self, request: Request, call_next):
         if request.method not in ("GET", "HEAD"):
@@ -121,23 +120,26 @@ class PrerenderMiddleware(BaseHTTPMiddleware):
         if _looks_like_asset(path):
             return await call_next(request)
 
+        # Lenient: prerender for HTML-ish Accepts or */*
         accept = (request.headers.get("accept") or "*/*").lower()
         if not ("text/html" in accept or "*/*" in accept or "application/xhtml+xml" in accept or "text/*" in accept):
             return await call_next(request)
 
         ua = request.headers.get("user-agent", "")
         is_bot = _is_bot(ua, self.extra_bot_regex)
-        if not is_bot:
-            return await call_next(request)
 
-        # Bypass switches for testing
+        # Bypass/force switches (for testing + reliability)
         bypass = (
             request.headers.get("x-prerender-bypass") == "1"
             or request.query_params.get("_no_prerender") == "1"
         )
+        force_inject = (
+            request.headers.get("x-force-inject") == "1"
+            or request.query_params.get("_force_inject") == "1"
+        )
 
-        # Try prerender first if allowed and token present
-        if self.token and not bypass:
+        # Try prerender first (token present, not bypassed, not forced)
+        if self.token and not bypass and not force_inject and is_bot:
             xf_proto = request.headers.get("x-forwarded-proto")
             xf_host = request.headers.get("x-forwarded-host")
             scheme = "https" if (xf_proto or "").split(",")[0].strip() == "https" else request.url.scheme
@@ -153,21 +155,18 @@ class PrerenderMiddleware(BaseHTTPMiddleware):
                     resp = await client.get(prerender_url, headers=headers)
                 ct = (resp.headers.get("content-type") or "").lower()
                 if resp.status_code == 200 and "text/html" in ct:
-                    r = HTMLResponse(
+                    return HTMLResponse(
                         content=resp.text,
                         status_code=200,
                         headers={"Cache-Control": f"public, max-age={self.cache_seconds}", "X-SEO-Mode": "prerender"},
                     )
-                    return r
             except Exception:
-                # fall through
-                pass
+                pass  # fall through on any prerender failure
             finally:
-                # Optionally: log slow prerender (>timeout) via your logger if desired.
-                _ = time.monotonic() - t0
+                _ = time.monotonic() - t0  # optional timing for logs
 
-        # Injection fallback for bots on FAQ route
-        if path == "/resources/faq":
+        # Injection fallback (or forced) for FAQ
+        if force_inject or (is_bot and path == "/resources/faq"):
             build_dir = os.getenv("BUILD_DIR", "build")
             index_path = os.path.join(build_dir, "index.html")
             if os.path.exists(index_path):
@@ -184,7 +183,7 @@ class PrerenderMiddleware(BaseHTTPMiddleware):
                         headers={"Cache-Control": f"public, max-age={self.cache_seconds}", "X-SEO-Mode": "inject"},
                     )
                 except Exception:
-                    pass
+                    pass  # fall through
 
         # Pass through
         resp = await call_next(request)
@@ -225,11 +224,13 @@ def apply_seo(app: FastAPI) -> None:
 
     @app.get("/sitemap.xml")
     async def sitemap_xml(request: Request) -> Response:
+        # Prefer prebuilt static sitemap (generated at deploy)
         build_dir = os.getenv("BUILD_DIR", "build")
         static_sitemap = os.path.join(build_dir, "sitemap.xml")
         if os.path.exists(static_sitemap):
             return FileResponse(static_sitemap, media_type="application/xml", headers={"Cache-Control": "public, max-age=86400"})
 
+        # Fallback list if static file missing
         base = _resolve_base_url(request)
         paths: Sequence[str] = (
             "/", "/get-started", "/pricing", "/about", "/case-studies",
@@ -249,3 +250,24 @@ def apply_seo(app: FastAPI) -> None:
         )
         headers = {"Cache-Control": "public, max-age=86400"}
         return Response(content=xml, media_type="application/xml", headers=headers)
+
+    @app.get("/__seo_debug")
+    async def __seo_debug(request: Request):
+        xf_proto = request.headers.get("x-forwarded-proto")
+        xf_host = request.headers.get("x-forwarded-host")
+        scheme = "https" if (xf_proto or "").split(",")[0].strip() == "https" else request.url.scheme
+        host = (xf_host or request.url.netloc).split(",")[0].strip()
+        accept = (request.headers.get("accept") or "*/*").lower()
+        ua = request.headers.get("user-agent", "")
+        return JSONResponse(
+            {
+                "path": request.url.path,
+                "query": dict(request.query_params),
+                "accept": accept,
+                "ua": ua,
+                "is_bot": _is_bot(ua, os.getenv("PRERENDER_BOT_REGEX")),
+                "has_prerender_token": bool(os.getenv("PRERENDER_TOKEN")),
+                "base_url": f"{scheme}://{host}",
+                "build_dir": os.getenv("BUILD_DIR", "build"),
+            }
+        )
