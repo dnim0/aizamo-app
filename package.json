@@ -3,6 +3,6 @@
   "private": true,
   "engines": { "node": "20.x" },
   "scripts": {
-    "heroku-postbuild": "NPM_CONFIG_PRODUCTION=false npm ci --prefix frontend && rm -rf build && rm -rf frontend/build && npm run --prefix frontend build && mv frontend/build build"
+    "heroku-postbuild": "NPM_CONFIG_PRODUCTION=false npm ci --prefix frontend && rm -rf build && rm -rf frontend/build && npm run --prefix frontend build && mv frontend/build build && node scripts/generate-sitemap.mjs"
   }
 }

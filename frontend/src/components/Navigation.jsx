@@ -336,6 +336,7 @@ const Navigation = () => {
                 >
                   <div className="grid grid-cols-2 gap-2">
                     <NavLink className="px-2 py-2 rounded-md hover:bg-gray-50" to="/resources">Overview</NavLink>
+                    <NavLink className="px-2 py-2 rounded-md hover:bg-gray-50" to="/resources/faq">FAQ</NavLink>
                     <NavLink className="px-2 py-2 rounded-md hover:bg-gray-50" to="/resources/blog">Blog</NavLink>
                     <NavLink className="px-2 py-2 rounded-md hover:bg-gray-50" to="/resources/playbooks">Playbooks</NavLink>
                     <NavLink className="px-2 py-2 rounded-md hover:bg-gray-50" to="/resources/templates">Templates</NavLink>
@@ -445,7 +446,7 @@ const Navigation = () => {
               <details className="px-1">
                 <summary className="py-2 cursor-pointer">Resources</summary>
                 <div className="pl-2">
-                  {['', 'blog', 'playbooks', 'templates', 'roi-calculator', 'webinars', 'help-center'].map(p => (
+                  {['', 'faq', 'blog', 'playbooks', 'templates', 'roi-calculator', 'webinars', 'help-center'].map(p => (
                     <NavLink
                       key={p || 'overview'}
                       to={`/resources/${p}`}
