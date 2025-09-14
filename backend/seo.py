@@ -1,9 +1,7 @@
 # File: backend/seo.py
 from __future__ import annotations
 
-import os
-import re
-import json
+import os, re, json, time
 from datetime import datetime, timezone
 from typing import Optional, Sequence
 
@@ -47,7 +45,7 @@ def _is_bot(ua: str, extra_regex: Optional[str] = None) -> bool:
             pass
     return False
 
-# --- FAQ JSON-LD injection fallback (server-side) -----------------------------
+# --- FAQ JSON-LD injection fallback ------------------------------------------
 _FAQ_ITEMS: Sequence[dict] = [
     {"q": "What does AIzamo actually do?",
      "a": "We design and implement AI-powered automations for SMBs—workflow & CRM, finance automations, administrative automations, external & internal AI assistants/systems, SEO-optimized websites, lead nurturing across the pipeline, and cold email/calling automations—all tuned to your stack."},
@@ -94,13 +92,10 @@ def _inject_jsonld_into_html(html: str, data: dict) -> str:
     if idx != -1:
         return html[:idx] + script + html[idx:]
     return html + script
-
 # -----------------------------------------------------------------------------
 
 class PrerenderMiddleware(BaseHTTPMiddleware):
-    """Deliver fully-rendered HTML to bots; humans keep SPA. If prerender is
-    unavailable, inject FAQ JSON-LD server-side for /resources/faq so bots still see it.
-    """
+    """WHY: prerender bots fast; if slow/unavailable, inject FAQ JSON-LD for /resources/faq."""
 
     def __init__(
         self,
@@ -115,6 +110,8 @@ class PrerenderMiddleware(BaseHTTPMiddleware):
         self.service_url = service_url.rstrip("/")
         self.extra_bot_regex = extra_bot_regex
         self.cache_seconds = cache_seconds
+        # WHY: cap external wait to avoid “freeze”
+        self.prerender_timeout = float(os.getenv("PRERENDER_TIMEOUT_SECONDS", "6"))
 
     async def dispatch(self, request: Request, call_next):
         if request.method not in ("GET", "HEAD"):
@@ -125,7 +122,6 @@ class PrerenderMiddleware(BaseHTTPMiddleware):
             return await call_next(request)
 
         accept = (request.headers.get("accept") or "*/*").lower()
-        # Lenient: prerender for typical HTML-ish Accepts and */*
         if not ("text/html" in accept or "*/*" in accept or "application/xhtml+xml" in accept or "text/*" in accept):
             return await call_next(request)
 
@@ -134,8 +130,14 @@ class PrerenderMiddleware(BaseHTTPMiddleware):
         if not is_bot:
             return await call_next(request)
 
-        # Try prerender first (if token present)
-        if self.token:
+        # Bypass switches for testing
+        bypass = (
+            request.headers.get("x-prerender-bypass") == "1"
+            or request.query_params.get("_no_prerender") == "1"
+        )
+
+        # Try prerender first if allowed and token present
+        if self.token and not bypass:
             xf_proto = request.headers.get("x-forwarded-proto")
             xf_host = request.headers.get("x-forwarded-host")
             scheme = "https" if (xf_proto or "").split(",")[0].strip() == "https" else request.url.scheme
@@ -144,19 +146,25 @@ class PrerenderMiddleware(BaseHTTPMiddleware):
             target_url = f"{scheme}://{host}{path}{query}"
             prerender_url = f"{self.service_url}/{target_url}"
             headers = {"X-Prerender-Token": self.token, "User-Agent": ua, "X-Original-URL": str(request.url)}
+            t0 = time.monotonic()
             try:
-                async with httpx.AsyncClient(timeout=25.0, follow_redirects=True) as client:
+                timeout = httpx.Timeout(self.prerender_timeout)
+                async with httpx.AsyncClient(timeout=timeout, follow_redirects=True) as client:
                     resp = await client.get(prerender_url, headers=headers)
-                ct = resp.headers.get("content-type", "")
+                ct = (resp.headers.get("content-type") or "").lower()
                 if resp.status_code == 200 and "text/html" in ct:
-                    return HTMLResponse(
+                    r = HTMLResponse(
                         content=resp.text,
                         status_code=200,
-                        headers={"Cache-Control": f"public, max-age={self.cache_seconds}"},
+                        headers={"Cache-Control": f"public, max-age={self.cache_seconds}", "X-SEO-Mode": "prerender"},
                     )
+                    return r
             except Exception:
-                # fall through to injection fallback
+                # fall through
                 pass
+            finally:
+                # Optionally: log slow prerender (>timeout) via your logger if desired.
+                _ = time.monotonic() - t0
 
         # Injection fallback for bots on FAQ route
         if path == "/resources/faq":
@@ -173,13 +181,15 @@ class PrerenderMiddleware(BaseHTTPMiddleware):
                     return HTMLResponse(
                         content=html,
                         status_code=200,
-                        headers={"Cache-Control": f"public, max-age={self.cache_seconds}"},
+                        headers={"Cache-Control": f"public, max-age={self.cache_seconds}", "X-SEO-Mode": "inject"},
                     )
                 except Exception:
-                    # if anything fails, just fall through
                     pass
 
-        return await call_next(request)
+        # Pass through
+        resp = await call_next(request)
+        resp.headers.setdefault("X-SEO-Mode", "pass")
+        return resp
 
 def _resolve_base_url(request: Optional[Request] = None) -> str:
     base = os.getenv("PUBLIC_BASE_URL", "").strip().rstrip("/")
@@ -215,13 +225,11 @@ def apply_seo(app: FastAPI) -> None:
 
     @app.get("/sitemap.xml")
     async def sitemap_xml(request: Request) -> Response:
-        # Prefer prebuilt static sitemap (generated at deploy)
         build_dir = os.getenv("BUILD_DIR", "build")
         static_sitemap = os.path.join(build_dir, "sitemap.xml")
         if os.path.exists(static_sitemap):
             return FileResponse(static_sitemap, media_type="application/xml", headers={"Cache-Control": "public, max-age=86400"})
 
-        # Fallback list (kept in sync with routesMeta via build script normally)
         base = _resolve_base_url(request)
         paths: Sequence[str] = (
             "/", "/get-started", "/pricing", "/about", "/case-studies",
