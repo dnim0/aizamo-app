@@ -1,0 +1,16 @@
+{
+  "root": true,
+  "env": { "browser": true, "es2022": true, "node": true },
+  "plugins": ["react-hooks"],
+  "extends": ["plugin:react-hooks/recommended"],
+  "overrides": [
+    {
+      "files": ["**/*.{js,jsx}"],
+      "rules": {
+        "react-hooks/rules-of-hooks": "error",
+        "react-hooks/exhaustive-deps": "off"
+      }
+    }
+  ],
+  "ignorePatterns": ["build/", "dist/", "node_modules/"]
+}

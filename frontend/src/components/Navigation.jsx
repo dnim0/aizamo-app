@@ -68,6 +68,15 @@ const Navigation = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  // Prevent background scroll when mobile menu is open (UX)
+  useEffect(() => {
+    // why: avoid scrolling the page behind the open mobile menu
+    const original = document.body.style.overflow;
+    if (isMobileMenuOpen) document.body.style.overflow = 'hidden';
+    else document.body.style.overflow = original || '';
+    return () => { document.body.style.overflow = original || ''; };
+  }, [isMobileMenuOpen]);
+
   const core = SOLUTIONS.filter(s => s.group === 'core');
   const plug = SOLUTIONS.filter(s => s.group === 'plug');
 
@@ -213,7 +222,7 @@ const Navigation = () => {
             </NavLink>
           </div>
 
-          {/* Desktop Navigation */}
+          {/* Desktop Navigation (unchanged) */}
           <div className="hidden md:flex items-center space-x-1">
             <NavLink to="/" end onClick={handleHomeClick} className={topLinkClass}>
               Home
@@ -475,16 +484,18 @@ const Navigation = () => {
             />
           </div>
 
-          {/* Mobile menu button */}
+          {/* Mobile menu button (now with 'MENU' label) */}
           <div className="md:hidden">
             <button
               onClick={() => setIsMobileMenuOpen(v => !v)}
-              className="p-3 rounded-lg transition-all duration-300 hover:bg-white hover:bg-opacity-30"
+              className="inline-flex items-center gap-2 px-3 py-2 rounded-lg transition-all duration-300 hover:bg-white hover:bg-opacity-30"
               style={{ color: 'var(--text-primary)' }}
               aria-expanded={isMobileMenuOpen}
               aria-controls="mobile-menu"
+              aria-label="Toggle menu"
             >
               {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+              <span className="text-sm font-semibold tracking-wide">MENU</span>
             </button>
           </div>
         </div>
@@ -503,115 +514,138 @@ const Navigation = () => {
               boxShadow: '0 8px 32px rgba(150, 114, 89, 0.3)',
             }}
           >
-            <div className="flex flex-col space-y-1 p-4">
-              <NavLink to="/" end onClick={(e) => { handleHomeClick(e); }} className="block px-2 py-2 rounded-md hover:bg-gray-50">
+            <div className="flex max-h-[70vh] overflow-y-auto flex-col space-y-2 p-4">
+              <NavLink
+                to="/"
+                end
+                onClick={(e) => { handleHomeClick(e); }}
+                className="block rounded-md px-3 py-3 text-base hover:bg-gray-50"
+              >
                 Home
               </NavLink>
 
-              <details open className="px-1">
-                <summary className="py-2 cursor-pointer">Solutions</summary>
-                <div className="pl-2">
-                  {[...core, ...plug].map(s => {
-                    const dest = `/solutions/${s.slug}`;
-                    return (
-                      <NavLink
-                        key={s.slug}
-                        to={dest}
-                        className="block px-2 py-2 rounded-md hover:bg-gray-50"
-                        onClick={(e) => { if (!handleSamePageNav(e, dest)) closeAll(); }}
-                      >
-                        {s.title}
-                      </NavLink>
-                    );
-                  })}
-                </div>
-                <div className="pl-2 pt-1">
-                  <NavLink
-                    to="/solutions"
-                    className="text-sm text-blue-600 underline"
-                    onClick={(e) => { if (!handleSamePageNav(e, '/solutions')) closeAll(); }}
-                  >
-                    View all solutions →
-                  </NavLink>
+              {/* Solutions (closed by default) */}
+              <details className="group rounded-lg border border-gray-200/60 bg-white/70">
+                <summary className="flex cursor-pointer select-none items-center justify-between px-3 py-3 text-base font-medium">
+                  <span>Solutions</span>
+                  <ChevronDown size={18} className="shrink-0 transition-transform group-open:rotate-180" />
+                </summary>
+                <div className="pb-3">
+                  <div className="pl-2">
+                    {[...core, ...plug].map(s => {
+                      const dest = `/solutions/${s.slug}`;
+                      return (
+                        <NavLink
+                          key={s.slug}
+                          to={dest}
+                          className="block rounded-md px-3 py-2 text-[15px] hover:bg-gray-50"
+                          onClick={(e) => { if (!handleSamePageNav(e, dest)) closeAll(); }}
+                        >
+                          {s.title}
+                        </NavLink>
+                      );
+                    })}
+                  </div>
+                  <div className="pl-2 pt-2">
+                    <NavLink
+                      to="/solutions"
+                      className="text-sm text-blue-600 underline"
+                      onClick={(e) => { if (!handleSamePageNav(e, '/solutions')) closeAll(); }}
+                    >
+                      View all solutions →
+                    </NavLink>
+                  </div>
                 </div>
               </details>
 
-              <details className="px-1">
-                <summary className="py-2 cursor-pointer">Industries</summary>
-                <div className="pl-2">
-                  {INDUSTRIES.map(i => {
-                    const dest = `/industries/${i.slug}`;
-                    return (
-                      <NavLink
-                        key={i.slug}
-                        to={dest}
-                        className="block px-2 py-2 rounded-md hover:bg-gray-50"
-                        onClick={(e) => { if (!handleSamePageNav(e, dest)) closeAll(); }}
-                      >
-                        {i.title}
-                      </NavLink>
-                    );
-                  })}
-                </div>
-                <div className="pl-2 pt-1">
-                  <NavLink
-                    to="/industries"
-                    className="text-sm text-blue-600 underline"
-                    onClick={(e) => { if (!handleSamePageNav(e, '/industries')) closeAll(); }}
-                  >
-                    View all industries →
-                  </NavLink>
+              {/* Industries */}
+              <details className="group rounded-lg border border-gray-200/60 bg-white/70">
+                <summary className="flex cursor-pointer select-none items-center justify-between px-3 py-3 text-base font-medium">
+                  <span>Industries</span>
+                  <ChevronDown size={18} className="shrink-0 transition-transform group-open:rotate-180" />
+                </summary>
+                <div className="pb-3">
+                  <div className="pl-2">
+                    {INDUSTRIES.map(i => {
+                      const dest = `/industries/${i.slug}`;
+                      return (
+                        <NavLink
+                          key={i.slug}
+                          to={dest}
+                          className="block rounded-md px-3 py-2 text-[15px] hover:bg-gray-50"
+                          onClick={(e) => { if (!handleSamePageNav(e, dest)) closeAll(); }}
+                        >
+                          {i.title}
+                        </NavLink>
+                      );
+                    })}
+                  </div>
+                  <div className="pl-2 pt-2">
+                    <NavLink
+                      to="/industries"
+                      className="text-sm text-blue-600 underline"
+                      onClick={(e) => { if (!handleSamePageNav(e, '/industries')) closeAll(); }}
+                    >
+                      View all industries →
+                    </NavLink>
+                  </div>
                 </div>
               </details>
 
               <NavLink
                 to="/pricing"
-                className="block px-2 py-2"
+                className="block rounded-md px-3 py-3 text-base hover:bg-gray-50"
                 onClick={(e) => { if (!handleSamePageNav(e, '/pricing')) closeAll(); }}
               >
                 Pricing
               </NavLink>
               <NavLink
                 to="/case-studies"
-                className="block px-2 py-2"
+                className="block rounded-md px-3 py-3 text-base hover:bg-gray-50"
                 onClick={(e) => { if (!handleSamePageNav(e, '/case-studies')) closeAll(); }}
               >
                 Case Studies
               </NavLink>
               <NavLink
                 to="/about"
-                className="block px-2 py-2"
+                className="block rounded-md px-3 py-3 text-base hover:bg-gray-50"
                 onClick={(e) => { if (!handleSamePageNav(e, '/about')) closeAll(); }}
               >
                 About
               </NavLink>
 
-              <details className="px-1">
-                <summary className="py-2 cursor-pointer">Resources</summary>
-                <div className="pl-2">
-                  {['', 'faq', 'blog', 'playbooks', 'templates', 'roi-calculator', 'webinars', 'help-center'].map(p => {
-                    const dest = p ? `/resources/${p}` : '/resources';
-                    const label = p ? p.replaceAll('-', ' ').replace(/\b\w/g, m => m.toUpperCase()) : 'Overview';
-                    return (
-                      <NavLink
-                        key={p || 'overview'}
-                        to={dest}
-                        className="block px-2 py-2 rounded-md hover:bg-gray-50"
-                        onClick={(e) => { if (!handleSamePageNav(e, dest)) closeAll(); }}
-                      >
-                        {label}
-                      </NavLink>
-                    );
-                  })}
-                </div>
-                <div className="pl-2 pt-1">
-                  <NavLink
-                    to="/resources"
-                    className="text-sm text-blue-600 underline"
-                    onClick={(e) => { if (!handleSamePageNav(e, '/resources')) closeAll(); }}
-                  >
-                    View all resources →
-                  </NavLink>
+              {/* Resources */}
+              <details className="group rounded-lg border border-gray-200/60 bg-white/70">
+                <summary className="flex cursor-pointer select-none items-center justify-between px-3 py-3 text-base font-medium">
+                  <span>Resources</span>
+                  <ChevronDown size={18} className="shrink-0 transition-transform group-open:rotate-180" />
+                </summary>
+                <div className="pb-3">
+                  <div className="pl-2">
+                    {['', 'faq', 'blog', 'playbooks', 'templates', 'roi-calculator', 'webinars', 'help-center'].map(p => {
+                      const dest = p ? `/resources/${p}` : '/resources';
+                      const label = p ? p.replaceAll('-', ' ').replace(/\b\w/g, m => m.toUpperCase()) : 'Overview';
+                      return (
+                        <NavLink
+                          key={p || 'overview'}
+                          to={dest}
+                          className="block rounded-md px-3 py-2 text-[15px] hover:bg-gray-50"
+                          onClick={(e) => { if (!handleSamePageNav(e, dest)) closeAll(); }}
+                        >
+                          {label}
+                        </NavLink>
+                      );
+                    })}
+                  </div>
+                  <div className="pl-2 pt-2">
+                    <NavLink
+                      to="/resources"
+                      className="text-sm text-blue-600 underline"
+                      onClick={(e) => { if (!handleSamePageNav(e, '/resources')) closeAll(); }}
+                    >
+                      View all resources →
+                    </NavLink>
+                  </div>
                 </div>
               </details>
 
@@ -622,7 +656,7 @@ const Navigation = () => {
                 size="md"
                 useNavLink
                 onClick={closeAll}
-                className="w-full mt-4"
+                className="mt-2 w-full"
               />
             </div>
           </div>
