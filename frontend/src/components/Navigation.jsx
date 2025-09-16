@@ -77,14 +77,27 @@ const Navigation = () => {
     resources: location.pathname.startsWith('/resources'),
   };
 
+  const smoothScrollTop = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+
   const handleHomeClick = (e) => {
     if (location.pathname === '/') {
       e.preventDefault();
       const el = document.getElementById('hero');
       if (el) el.scrollIntoView({ behavior: 'smooth' });
-      else window.scrollTo({ top: 0, behavior: 'smooth' });
+      else smoothScrollTop();
       closeAll();
     }
+  };
+
+  // If user clicks the same page link they're already on, smooth scroll to top; otherwise let router navigate (instant).
+  const handleSamePageNav = (e, to) => {
+    if (location.pathname === to) {
+      e.preventDefault();
+      smoothScrollTop();
+      closeAll();
+      return true; // handled
+    }
+    return false; // not handled
   };
 
   const topLinkClass = ({ isActive }) =>
@@ -127,8 +140,13 @@ const Navigation = () => {
     };
   }, [open, computeAnchoredPos]);
 
-  // --- NEW: click again to go to index ---
+  // Click top tab; if already on that index page, smooth to top; else toggle/open and click-again navigates.
   const handleTopButton = (key, path) => {
+    if (location.pathname === path) {
+      smoothScrollTop();
+      closeAll();
+      return;
+    }
     if (open === key) {
       setOpen(null);
       navigate(path);
@@ -233,7 +251,12 @@ const Navigation = () => {
                     <div>
                       <div className="text-xs font-semibold uppercase text-gray-500 px-2">Core</div>
                       {core.map(s => (
-                        <Link key={s.slug} to={`/solutions/${s.slug}`} className="block px-2 py-2 rounded-md hover:bg-gray-50">
+                        <Link
+                          key={s.slug}
+                          to={`/solutions/${s.slug}`}
+                          className="block px-2 py-2 rounded-md hover:bg-gray-50"
+                          onClick={(e) => { if (!handleSamePageNav(e, `/solutions/${s.slug}`)) closeAll(); }}
+                        >
                           <div className="font-medium">{s.title}</div>
                           <div className="text-xs text-gray-600">{s.outcomes}</div>
                         </Link>
@@ -242,7 +265,12 @@ const Navigation = () => {
                     <div>
                       <div className="text-xs font-semibold uppercase text-gray-500 px-2">Plug-and-Play</div>
                       {plug.map(s => (
-                        <Link key={s.slug} to={`/solutions/${s.slug}`} className="block px-2 py-2 rounded-md hover:bg-gray-50">
+                        <Link
+                          key={s.slug}
+                          to={`/solutions/${s.slug}`}
+                          className="block px-2 py-2 rounded-md hover:bg-gray-50"
+                          onClick={(e) => { if (!handleSamePageNav(e, `/solutions/${s.slug}`)) closeAll(); }}
+                        >
                           <div className="font-medium">{s.title}</div>
                           <div className="text-xs text-gray-600">{s.summary}</div>
                         </Link>
@@ -250,7 +278,11 @@ const Navigation = () => {
                     </div>
                   </div>
                   <div className="mt-3 text-right px-2">
-                    <NavLink to="/solutions" className="text-sm text-blue-600 hover:underline">
+                    <NavLink
+                      to="/solutions"
+                      className="text-sm text-blue-600 hover:underline"
+                      onClick={(e) => handleSamePageNav(e, '/solutions')}
+                    >
                       Browse all solutions →
                     </NavLink>
                   </div>
@@ -287,14 +319,23 @@ const Navigation = () => {
                 >
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                     {INDUSTRIES.map(i => (
-                      <Link key={i.slug} to={`/industries/${i.slug}`} className="block px-2 py-2 rounded-md hover:bg-gray-50">
+                      <Link
+                        key={i.slug}
+                        to={`/industries/${i.slug}`}
+                        className="block px-2 py-2 rounded-md hover:bg-gray-50"
+                        onClick={(e) => { if (!handleSamePageNav(e, `/industries/${i.slug}`)) closeAll(); }}
+                      >
                         <div className="font-medium">{i.title}</div>
                         <div className="text-xs text-gray-600">{i.subtitle}</div>
                       </Link>
                     ))}
                   </div>
                   <div className="mt-3 text-right px-2">
-                    <NavLink to="/industries" className="text-sm text-blue-600 hover:underline">
+                    <NavLink
+                      to="/industries"
+                      className="text-sm text-blue-600 hover:underline"
+                      onClick={(e) => handleSamePageNav(e, '/industries')}
+                    >
                       View all industries →
                     </NavLink>
                   </div>
@@ -303,9 +344,27 @@ const Navigation = () => {
             </div>
 
             {/* Top-level pages */}
-            <NavLink to="/pricing" className={topLinkClass}>Pricing</NavLink>
-            <NavLink to="/case-studies" className={topLinkClass}>Case Studies</NavLink>
-            <NavLink to="/about" className={topLinkClass}>About</NavLink>
+            <NavLink
+              to="/pricing"
+              onClick={(e) => handleSamePageNav(e, '/pricing')}
+              className={topLinkClass}
+            >
+              Pricing
+            </NavLink>
+            <NavLink
+              to="/case-studies"
+              onClick={(e) => handleSamePageNav(e, '/case-studies')}
+              className={topLinkClass}
+            >
+              Case Studies
+            </NavLink>
+            <NavLink
+              to="/about"
+              onClick={(e) => handleSamePageNav(e, '/about')}
+              className={topLinkClass}
+            >
+              About
+            </NavLink>
 
             {/* Resources (fixed, anchored) */}
             <div className="relative">
@@ -335,17 +394,69 @@ const Navigation = () => {
                   }}
                 >
                   <div className="grid grid-cols-2 gap-2">
-                    <NavLink className="px-2 py-2 rounded-md hover:bg-gray-50" to="/resources">Overview</NavLink>
-                    <NavLink className="px-2 py-2 rounded-md hover:bg-gray-50" to="/resources/faq">FAQ</NavLink>
-                    <NavLink className="px-2 py-2 rounded-md hover:bg-gray-50" to="/resources/blog">Blog</NavLink>
-                    <NavLink className="px-2 py-2 rounded-md hover:bg-gray-50" to="/resources/playbooks">Playbooks</NavLink>
-                    <NavLink className="px-2 py-2 rounded-md hover:bg-gray-50" to="/resources/templates">Templates</NavLink>
-                    <NavLink className="px-2 py-2 rounded-md hover:bg-gray-50" to="/resources/roi-calculator">ROI Calculator</NavLink>
-                    <NavLink className="px-2 py-2 rounded-md hover:bg-gray-50" to="/resources/webinars">Webinars</NavLink>
-                    <NavLink className="px-2 py-2 rounded-md hover:bg-gray-50" to="/resources/help-center">Help Center</NavLink>
+                    <NavLink
+                      className="px-2 py-2 rounded-md hover:bg-gray-50"
+                      to="/resources"
+                      onClick={(e) => handleSamePageNav(e, '/resources')}
+                    >
+                      Overview
+                    </NavLink>
+                    <NavLink
+                      className="px-2 py-2 rounded-md hover:bg-gray-50"
+                      to="/resources/faq"
+                      onClick={(e) => handleSamePageNav(e, '/resources/faq')}
+                    >
+                      FAQ
+                    </NavLink>
+                    <NavLink
+                      className="px-2 py-2 rounded-md hover:bg-gray-50"
+                      to="/resources/blog"
+                      onClick={(e) => handleSamePageNav(e, '/resources/blog')}
+                    >
+                      Blog
+                    </NavLink>
+                    <NavLink
+                      className="px-2 py-2 rounded-md hover:bg-gray-50"
+                      to="/resources/playbooks"
+                      onClick={(e) => handleSamePageNav(e, '/resources/playbooks')}
+                    >
+                      Playbooks
+                    </NavLink>
+                    <NavLink
+                      className="px-2 py-2 rounded-md hover:bg-gray-50"
+                      to="/resources/templates"
+                      onClick={(e) => handleSamePageNav(e, '/resources/templates')}
+                    >
+                      Templates
+                    </NavLink>
+                    <NavLink
+                      className="px-2 py-2 rounded-md hover:bg-gray-50"
+                      to="/resources/roi-calculator"
+                      onClick={(e) => handleSamePageNav(e, '/resources/roi-calculator')}
+                    >
+                      ROI Calculator
+                    </NavLink>
+                    <NavLink
+                      className="px-2 py-2 rounded-md hover:bg-gray-50"
+                      to="/resources/webinars"
+                      onClick={(e) => handleSamePageNav(e, '/resources/webinars')}
+                    >
+                      Webinars
+                    </NavLink>
+                    <NavLink
+                      className="px-2 py-2 rounded-md hover:bg-gray-50"
+                      to="/resources/help-center"
+                      onClick={(e) => handleSamePageNav(e, '/resources/help-center')}
+                    >
+                      Help Center
+                    </NavLink>
                   </div>
                   <div className="mt-3 text-right px-2">
-                    <NavLink to="/resources" className="text-sm text-blue-600 hover:underline">
+                    <NavLink
+                      to="/resources"
+                      className="text-sm text-blue-600 hover:underline"
+                      onClick={(e) => handleSamePageNav(e, '/resources')}
+                    >
                       View all resources →
                     </NavLink>
                   </div>
@@ -400,19 +511,26 @@ const Navigation = () => {
               <details open className="px-1">
                 <summary className="py-2 cursor-pointer">Solutions</summary>
                 <div className="pl-2">
-                  {[...core, ...plug].map(s => (
-                    <NavLink
-                      key={s.slug}
-                      to={`/solutions/${s.slug}`}
-                      className="block px-2 py-2 rounded-md hover:bg-gray-50"
-                      onClick={closeAll}
-                    >
-                      {s.title}
-                    </NavLink>
-                  ))}
+                  {[...core, ...plug].map(s => {
+                    const dest = `/solutions/${s.slug}`;
+                    return (
+                      <NavLink
+                        key={s.slug}
+                        to={dest}
+                        className="block px-2 py-2 rounded-md hover:bg-gray-50"
+                        onClick={(e) => { if (!handleSamePageNav(e, dest)) closeAll(); }}
+                      >
+                        {s.title}
+                      </NavLink>
+                    );
+                  })}
                 </div>
                 <div className="pl-2 pt-1">
-                  <NavLink to="/solutions" className="text-sm text-blue-600 underline" onClick={closeAll}>
+                  <NavLink
+                    to="/solutions"
+                    className="text-sm text-blue-600 underline"
+                    onClick={(e) => { if (!handleSamePageNav(e, '/solutions')) closeAll(); }}
+                  >
                     View all solutions →
                   </NavLink>
                 </div>
@@ -421,44 +539,77 @@ const Navigation = () => {
               <details className="px-1">
                 <summary className="py-2 cursor-pointer">Industries</summary>
                 <div className="pl-2">
-                  {INDUSTRIES.map(i => (
-                    <NavLink
-                      key={i.slug}
-                      to={`/industries/${i.slug}`}
-                      className="block px-2 py-2 rounded-md hover:bg-gray-50"
-                      onClick={closeAll}
-                    >
-                      {i.title}
-                    </NavLink>
-                  ))}
+                  {INDUSTRIES.map(i => {
+                    const dest = `/industries/${i.slug}`;
+                    return (
+                      <NavLink
+                        key={i.slug}
+                        to={dest}
+                        className="block px-2 py-2 rounded-md hover:bg-gray-50"
+                        onClick={(e) => { if (!handleSamePageNav(e, dest)) closeAll(); }}
+                      >
+                        {i.title}
+                      </NavLink>
+                    );
+                  })}
                 </div>
                 <div className="pl-2 pt-1">
-                  <NavLink to="/industries" className="text-sm text-blue-600 underline" onClick={closeAll}>
+                  <NavLink
+                    to="/industries"
+                    className="text-sm text-blue-600 underline"
+                    onClick={(e) => { if (!handleSamePageNav(e, '/industries')) closeAll(); }}
+                  >
                     View all industries →
                   </NavLink>
                 </div>
               </details>
 
-              <NavLink to="/pricing" className="block px-2 py-2" onClick={closeAll}>Pricing</NavLink>
-              <NavLink to="/case-studies" className="block px-2 py-2" onClick={closeAll}>Case Studies</NavLink>
-              <NavLink to="/about" className="block px-2 py-2" onClick={closeAll}>About</NavLink>
+              <NavLink
+                to="/pricing"
+                className="block px-2 py-2"
+                onClick={(e) => { if (!handleSamePageNav(e, '/pricing')) closeAll(); }}
+              >
+                Pricing
+              </NavLink>
+              <NavLink
+                to="/case-studies"
+                className="block px-2 py-2"
+                onClick={(e) => { if (!handleSamePageNav(e, '/case-studies')) closeAll(); }}
+              >
+                Case Studies
+              </NavLink>
+              <NavLink
+                to="/about"
+                className="block px-2 py-2"
+                onClick={(e) => { if (!handleSamePageNav(e, '/about')) closeAll(); }}
+              >
+                About
+              </NavLink>
 
               <details className="px-1">
                 <summary className="py-2 cursor-pointer">Resources</summary>
                 <div className="pl-2">
-                  {['', 'faq', 'blog', 'playbooks', 'templates', 'roi-calculator', 'webinars', 'help-center'].map(p => (
-                    <NavLink
-                      key={p || 'overview'}
-                      to={`/resources/${p}`}
-                      className="block px-2 py-2 rounded-md hover:bg-gray-50"
-                      onClick={closeAll}
-                    >
-                      {p ? p.replaceAll('-', ' ').replace(/\b\w/g, m => m.toUpperCase()) : 'Overview'}
-                    </NavLink>
-                  ))}
+                  {['', 'faq', 'blog', 'playbooks', 'templates', 'roi-calculator', 'webinars', 'help-center'].map(p => {
+                    const dest = p ? `/resources/${p}` : '/resources';
+                    const label = p ? p.replaceAll('-', ' ').replace(/\b\w/g, m => m.toUpperCase()) : 'Overview';
+                    return (
+                      <NavLink
+                        key={p || 'overview'}
+                        to={dest}
+                        className="block px-2 py-2 rounded-md hover:bg-gray-50"
+                        onClick={(e) => { if (!handleSamePageNav(e, dest)) closeAll(); }}
+                      >
+                        {label}
+                      </NavLink>
+                    );
+                  })}
                 </div>
                 <div className="pl-2 pt-1">
-                  <NavLink to="/resources" className="text-sm text-blue-600 underline" onClick={closeAll}>
+                  <NavLink
+                    to="/resources"
+                    className="text-sm text-blue-600 underline"
+                    onClick={(e) => { if (!handleSamePageNav(e, '/resources')) closeAll(); }}
+                  >
                     View all resources →
                   </NavLink>
                 </div>

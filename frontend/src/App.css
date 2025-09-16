@@ -555,9 +555,9 @@ p {
   }
 }
 
-/* Smooth scrolling */
+/* Route changes should be instant; components opt-in for smooth when needed */
 html {
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
 }
 
 /* Custom scrollbar */
@@ -577,3 +577,4 @@ html {
 ::-webkit-scrollbar-thumb:hover {
   background: var(--dark-brown);
 }
+

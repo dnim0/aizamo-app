@@ -11,6 +11,10 @@ import ScrollToTop from "./components/ScrollToTop";
 import RouteSEO from "./seo/RouteSEO";
 import StructuredData from "./seo/StructuredData";
 
+// ⬇️ NEW: guarded client-side JSON-LD fallbacks for home
+import OrganizationJsonLd from "@/seo/OrganizationJsonLd";
+import WebsiteJsonLd from "@/seo/WebsiteJsonLd";
+
 import Home from "@/pages/Home";
 import Pricing from "@/pages/Pricing";
 import CaseStudies from "@/pages/CaseStudies";
@@ -42,6 +46,14 @@ export default function App() {
         <>
           <RouteSEO />
           <StructuredData />
+
+          {/* Inject Organization/WebSite JSON-LD only on home; components are self-deduping */}
+          {isHome && (
+            <>
+              <OrganizationJsonLd />
+              <WebsiteJsonLd />
+            </>
+          )}
 
           <Navigation />
           <ScrollToTop />
