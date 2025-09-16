@@ -16,7 +16,7 @@ const EnhancedAIzamoLoader = ({ onComplete }) => {
 
   useEffect(() => {
     // Fade in content after initial mount
-    setTimeout(() => setShowContent(true), 100);
+    setTimeout(() => setShowContent(true), 0);
 
     const totalDuration = 4000; // 4 seconds total
     let startTime = Date.now();

@@ -500,7 +500,7 @@ const Navigation = () => {
           </div>
         </div>
 
-        {/* Mobile Navigation */}
+        {/* Mobile Navigation - FIXED: Added proper padding and constraints */}
         {isMobileMenuOpen && (
           <div
             id="mobile-menu"
@@ -512,9 +512,11 @@ const Navigation = () => {
               borderRadius: '0 0 16px 16px',
               border: '1px solid rgba(150, 114, 89, 0.2)',
               boxShadow: '0 8px 32px rgba(150, 114, 89, 0.3)',
+              maxHeight: 'calc(100vh - 80px)', // Leave room for navbar
+              overflowY: 'auto',
             }}
           >
-            <div className="flex max-h-[70vh] overflow-y-auto flex-col space-y-2 p-4">
+            <div className="flex flex-col space-y-2 p-4 pb-6"> {/* Added bottom padding */}
               <NavLink
                 to="/"
                 end
@@ -531,7 +533,7 @@ const Navigation = () => {
                   <ChevronDown size={18} className="shrink-0 transition-transform group-open:rotate-180" />
                 </summary>
                 <div className="pb-3">
-                  <div className="pl-2">
+                  <div className="pl-2 max-h-48 overflow-y-auto"> {/* Added scrolling for long lists */}
                     {[...core, ...plug].map(s => {
                       const dest = `/solutions/${s.slug}`;
                       return (
@@ -565,7 +567,7 @@ const Navigation = () => {
                   <ChevronDown size={18} className="shrink-0 transition-transform group-open:rotate-180" />
                 </summary>
                 <div className="pb-3">
-                  <div className="pl-2">
+                  <div className="pl-2 max-h-48 overflow-y-auto"> {/* Added scrolling for long lists */}
                     {INDUSTRIES.map(i => {
                       const dest = `/industries/${i.slug}`;
                       return (
@@ -621,7 +623,7 @@ const Navigation = () => {
                   <ChevronDown size={18} className="shrink-0 transition-transform group-open:rotate-180" />
                 </summary>
                 <div className="pb-3">
-                  <div className="pl-2">
+                  <div className="pl-2 max-h-48 overflow-y-auto"> {/* Added scrolling for long lists */}
                     {['', 'faq', 'blog', 'playbooks', 'templates', 'roi-calculator', 'webinars', 'help-center'].map(p => {
                       const dest = p ? `/resources/${p}` : '/resources';
                       const label = p ? p.replaceAll('-', ' ').replace(/\b\w/g, m => m.toUpperCase()) : 'Overview';
@@ -649,15 +651,18 @@ const Navigation = () => {
                 </div>
               </details>
 
-              <CTAButton
-                label="Get Started"
-                to="/get-started"
-                variant="dark"
-                size="md"
-                useNavLink
-                onClick={closeAll}
-                className="mt-2 w-full"
-              />
+              {/* CTA Button - Now properly positioned */}
+              <div className="pt-2">
+                <CTAButton
+                  label="Get Started"
+                  to="/get-started"
+                  variant="dark"
+                  size="md"
+                  useNavLink
+                  onClick={closeAll}
+                  className="w-full"
+                />
+              </div>
             </div>
           </div>
         )}

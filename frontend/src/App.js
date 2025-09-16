@@ -26,9 +26,16 @@ import SolutionsDetail from "@/pages/SolutionsDetail";
 import IndustriesIndex from "@/pages/IndustriesIndex";
 import IndustriesDetail from "@/pages/IndustriesDetail";
 
-import ResourcesIndex from "@/pages/ResourcesIndex";
-import ResourcesCatchAll from "@/pages/ResourcesCatchAll";
-import FAQ from "@/pages/FAQ";
+// Resource pages
+import Resources from "./pages/Resources";
+import FAQ from "./pages/FAQ";
+import Blog from "./pages/Blog";
+import Playbooks from "./pages/Playbooks";
+import Templates from "./pages/Templates";
+import ROICalculator from "./pages/ROICalculator";
+import Webinars from "./pages/Webinars";
+import HelpCenter from "./pages/HelpCenter";
+import ComingSoon from "./pages/ComingSoon";
 
 import GetStarted from "@/pages/GetStarted";
 import NotFound from "@/pages/NotFound";
@@ -69,11 +76,25 @@ export default function App() {
               <Route path="/pricing" element={<Pricing />} />
               <Route path="/case-studies" element={<CaseStudies />} />
               <Route path="/about" element={<AboutPage />} />
-              <Route path="/resources" element={<ResourcesIndex />} />
+              
+              {/* Resource routes */}
+              <Route path="/resources" element={<Resources />} />
               <Route path="/resources/faq" element={<FAQ />} />
-              <Route path="/resources/*" element={<ResourcesCatchAll />} />
+              <Route path="/resources/blog" element={<Blog />} />
+              <Route path="/resources/playbooks" element={<Playbooks />} />
+              <Route path="/resources/templates" element={<Templates />} />
+              <Route path="/resources/roi-calculator" element={<ROICalculator />} />
+              <Route path="/resources/webinars" element={<Webinars />} />
+              <Route path="/resources/help-center" element={<HelpCenter />} />
+              
+              {/* Coming soon page */}
+              <Route path="/coming-soon" element={<ComingSoon />} />
+              
+              {/* Redirects */}
               <Route path="/get-proposal" element={<Navigate to="/get-started" replace />} />
               <Route path="/contact" element={<Navigate to="/get-started" replace />} />
+              
+              {/* 404 */}
               <Route path="*" element={<NotFound />} />
             </Routes>
           </main>
