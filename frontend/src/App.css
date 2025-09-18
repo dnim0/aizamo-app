@@ -119,6 +119,24 @@ p {
   animation: shimmer 2s infinite;
 }
 
+/* Continuous gradient animation that only plays on hover */
+@keyframes continuousGradientFlow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes gradientShift {
+  0% { background-position: 0% 0%; }
+  100% { background-position: 200% 0%; }
+}
+
 /* Buttons with Glass Effect */
 .btn {
   padding: 12px 24px;
@@ -149,10 +167,11 @@ p {
   z-index: 1;
 }
 
+/* Primary Button - Dark background with light cream border */
 .btn-primary {
   background: var(--medium-brown);
   color: var(--white);
-  border: 2px solid rgba(237, 227, 219, 0.3);
+  border: 2px solid var(--cream);
   box-shadow: 0 4px 15px rgba(148, 124, 112, 0.2);
   position: relative;
   overflow: hidden;
@@ -172,12 +191,11 @@ p {
     #947C70 75%, 
     #EDE3DB 100%
   );
-  background-size: 300% 300%;
+  background-size: 400% 400%;
   border-radius: 10px;
   opacity: 0;
   z-index: -1;
-  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-  animation: gradientShift 3s ease-in-out infinite;
+  transition: opacity 0.3s ease;
 }
 
 .btn-primary::after {
@@ -199,13 +217,13 @@ p {
   color: var(--darkest-brown);
   transform: translateY(-3px) scale(1.02);
   box-shadow: 0 12px 35px rgba(148, 124, 112, 0.4);
-  border: 2px solid rgba(237, 227, 219, 0.8);
+  border: 2px solid var(--cream);
   backdrop-filter: blur(20px);
 }
 
 .btn-primary:hover::before {
   opacity: 1;
-  background-position: 100% 100%;
+  animation: continuousGradientFlow 3s linear infinite;
   box-shadow: 
     0 0 20px rgba(237, 227, 219, 0.6),
     0 0 40px rgba(237, 227, 219, 0.4),
@@ -219,6 +237,80 @@ p {
 .btn-primary:active {
   transform: translateY(-1px) scale(0.98);
   box-shadow: 0 6px 20px rgba(150, 114, 89, 0.3);
+  transition: all 0.1s ease;
+}
+
+/* Secondary Light Button - Light background with dark brown border */
+.btn-secondary-light {
+  background: var(--cream);
+  color: var(--dark-brown);
+  border: 2px solid var(--dark-brown);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 4px 15px rgba(64, 46, 42, 0.1);
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-secondary-light::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  right: -2px;
+  bottom: -2px;
+  background: linear-gradient(45deg, 
+    #402E2A 0%, 
+    #947C70 25%, 
+    #402E2A 50%, 
+    #947C70 75%, 
+    #402E2A 100%
+  );
+  background-size: 400% 400%;
+  border-radius: 10px;
+  opacity: 0;
+  z-index: -1;
+  transition: opacity 0.3s ease;
+}
+
+.btn-secondary-light::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, rgba(64, 46, 42, 0.1), rgba(64, 46, 42, 0.05));
+  border-radius: 8px;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  z-index: 1;
+}
+
+.btn-secondary-light:hover {
+  background: var(--light-brown);
+  color: var(--darkest-brown);
+  transform: translateY(-3px) scale(1.02);
+  border: 2px solid var(--darkest-brown);
+  box-shadow: 0 12px 35px rgba(64, 46, 42, 0.3);
+  backdrop-filter: blur(20px);
+}
+
+.btn-secondary-light:hover::before {
+  opacity: 1;
+  animation: continuousGradientFlow 3s linear infinite;
+  box-shadow: 
+    0 0 20px rgba(64, 46, 42, 0.6),
+    0 0 40px rgba(64, 46, 42, 0.4),
+    inset 0 0 20px rgba(64, 46, 42, 0.1);
+}
+
+.btn-secondary-light:hover::after {
+  opacity: 1;
+}
+
+.btn-secondary-light:active {
+  transform: translateY(-1px) scale(0.98);
+  box-shadow: 0 6px 20px rgba(64, 46, 42, 0.2);
   transition: all 0.1s ease;
 }
 
@@ -287,12 +379,11 @@ p {
     #947C70 75%, 
     #EDE3DB 100%
   );
-  background-size: 300% 300%;
+  background-size: 400% 400%;
   border-radius: 10px;
   opacity: 0;
   z-index: -1;
-  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-  animation: gradientShift 3s ease-in-out infinite reverse;
+  transition: opacity 0.3s ease;
 }
 
 .btn-secondary-dark::after {
@@ -320,7 +411,7 @@ p {
 
 .btn-secondary-dark:hover::before {
   opacity: 1;
-  background-position: 100% 100%;
+  animation: continuousGradientFlow 3s linear infinite;
   box-shadow: 
     0 0 20px rgba(237, 227, 219, 0.6),
     0 0 40px rgba(237, 227, 219, 0.4),
@@ -555,9 +646,9 @@ p {
   }
 }
 
-/* Route changes should be instant; components opt-in for smooth when needed */
+/* Smooth scrolling */
 html {
-  scroll-behavior: auto;
+  scroll-behavior: smooth;
 }
 
 /* Custom scrollbar */
@@ -577,4 +668,3 @@ html {
 ::-webkit-scrollbar-thumb:hover {
   background: var(--dark-brown);
 }
-

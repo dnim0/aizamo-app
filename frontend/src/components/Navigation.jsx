@@ -4,7 +4,7 @@ import { Menu, X, ChevronDown } from 'lucide-react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { solutions as SOLUTIONS } from '../data/solutions';
 import { industries as INDUSTRIES } from '../data/industries';
-import CTAButton from '@/components/CTAButton';
+import CTAButton from '../components/CTAButton';
 
 const clamp = (val, min, max) => Math.max(min, Math.min(val, max));
 
@@ -35,9 +35,20 @@ const Navigation = () => {
     setIsMobileMenuOpen(false);
   }, []);
 
-  // Outside click + ESC
+  // Fixed mobile menu toggle function
+  const toggleMobileMenu = useCallback((e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsMobileMenuOpen(prev => !prev);
+  }, []);
+
+  // Outside click + ESC - exclude the mobile menu button from outside clicks
   useEffect(() => {
     const handlePointer = (e) => {
+      // Don't close if clicking the mobile menu button itself
+      const mobileButton = e.target.closest('[aria-controls="mobile-menu"]');
+      if (mobileButton) return;
+      
       const containers = [
         solutionsBtnRef.current, solutionsMenuRef.current,
         industriesBtnRef.current, industriesMenuRef.current,
@@ -484,10 +495,10 @@ const Navigation = () => {
             />
           </div>
 
-          {/* Mobile menu button (now with 'MENU' label) */}
+          {/* Mobile menu button - FIXED */}
           <div className="md:hidden">
             <button
-              onClick={() => setIsMobileMenuOpen(v => !v)}
+              onClick={toggleMobileMenu}
               className="inline-flex items-center gap-2 px-3 py-2 rounded-lg transition-all duration-300 hover:bg-white hover:bg-opacity-30"
               style={{ color: 'var(--text-primary)' }}
               aria-expanded={isMobileMenuOpen}
@@ -500,7 +511,7 @@ const Navigation = () => {
           </div>
         </div>
 
-        {/* Mobile Navigation - FIXED: Added proper padding and constraints */}
+        {/* Mobile Navigation */}
         {isMobileMenuOpen && (
           <div
             id="mobile-menu"
@@ -512,11 +523,11 @@ const Navigation = () => {
               borderRadius: '0 0 16px 16px',
               border: '1px solid rgba(150, 114, 89, 0.2)',
               boxShadow: '0 8px 32px rgba(150, 114, 89, 0.3)',
-              maxHeight: 'calc(100vh - 80px)', // Leave room for navbar
+              maxHeight: 'calc(100vh - 80px)',
               overflowY: 'auto',
             }}
           >
-            <div className="flex flex-col space-y-2 p-4 pb-6"> {/* Added bottom padding */}
+            <div className="flex flex-col space-y-2 p-4 pb-6">
               <NavLink
                 to="/"
                 end
@@ -526,14 +537,14 @@ const Navigation = () => {
                 Home
               </NavLink>
 
-              {/* Solutions (closed by default) */}
+              {/* Solutions */}
               <details className="group rounded-lg border border-gray-200/60 bg-white/70">
                 <summary className="flex cursor-pointer select-none items-center justify-between px-3 py-3 text-base font-medium">
                   <span>Solutions</span>
                   <ChevronDown size={18} className="shrink-0 transition-transform group-open:rotate-180" />
                 </summary>
                 <div className="pb-3">
-                  <div className="pl-2 max-h-48 overflow-y-auto"> {/* Added scrolling for long lists */}
+                  <div className="pl-2 max-h-48 overflow-y-auto">
                     {[...core, ...plug].map(s => {
                       const dest = `/solutions/${s.slug}`;
                       return (
@@ -567,7 +578,7 @@ const Navigation = () => {
                   <ChevronDown size={18} className="shrink-0 transition-transform group-open:rotate-180" />
                 </summary>
                 <div className="pb-3">
-                  <div className="pl-2 max-h-48 overflow-y-auto"> {/* Added scrolling for long lists */}
+                  <div className="pl-2 max-h-48 overflow-y-auto">
                     {INDUSTRIES.map(i => {
                       const dest = `/industries/${i.slug}`;
                       return (
@@ -623,7 +634,7 @@ const Navigation = () => {
                   <ChevronDown size={18} className="shrink-0 transition-transform group-open:rotate-180" />
                 </summary>
                 <div className="pb-3">
-                  <div className="pl-2 max-h-48 overflow-y-auto"> {/* Added scrolling for long lists */}
+                  <div className="pl-2 max-h-48 overflow-y-auto">
                     {['', 'faq', 'blog', 'playbooks', 'templates', 'roi-calculator', 'webinars', 'help-center'].map(p => {
                       const dest = p ? `/resources/${p}` : '/resources';
                       const label = p ? p.replaceAll('-', ' ').replace(/\b\w/g, m => m.toUpperCase()) : 'Overview';
@@ -651,7 +662,7 @@ const Navigation = () => {
                 </div>
               </details>
 
-              {/* CTA Button - Now properly positioned */}
+              {/* CTA Button */}
               <div className="pt-2">
                 <CTAButton
                   label="Get Started"

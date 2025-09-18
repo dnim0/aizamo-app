@@ -165,19 +165,21 @@ export default function Hero({
             </p>
           </div>
 
-          {/* CTAs — dark primary and light secondary (Services page styling) */}
+          {/* CTAs — dark primary and light secondary with larger primary button */}
           <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
             <CTAButton
               label={primaryLabel}
               to={primaryTo}
               variant="dark"
               size="lg"
+              style={primaryCta?.style}
             />
             <CTAButton
               label={secondaryLabel}
               to={secondaryTo}
               variant="light"
               size="lg"
+              style={secondaryCta?.style}
             />
           </div>
 

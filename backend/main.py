@@ -98,6 +98,8 @@ class ContactFormSubmission(BaseModel):
     phone: Optional[str] = Field(None, max_length=32)
     service: str = Field(..., min_length=1)
     message: str = Field(..., min_length=2, max_length=2000)
+    # NEW: capture discovery source from client
+    hearAbout: Optional[str] = Field(None, max_length=200)
     timestamp: datetime = Field(default_factory=datetime.utcnow)
     status: str = Field(default="new")
 
@@ -122,6 +124,8 @@ class ContactFormCreate(BaseModel):
     phone: Optional[str] = Field(None, max_length=32)
     service: str = Field(..., min_length=1)
     message: str = Field(..., min_length=2, max_length=2000)
+    # NEW: allow optional hearAbout from client
+    hearAbout: Optional[str] = Field(None, max_length=200)
 
     @validator("phone", pre=True)
     def format_phone(cls, v):
@@ -156,7 +160,19 @@ async def parse_contact_request(request: Request) -> ContactFormCreate:
         data = await request.json()
     else:
         form = await request.form()
-        data = {k: form.get(k) for k in ("firstName", "lastName", "email", "company", "phone", "service", "message")}
+        data = {
+            k: form.get(k)
+            for k in (
+                "firstName",
+                "lastName",
+                "email",
+                "company",
+                "phone",
+                "service",
+                "message",
+                "hearAbout",  # NEW: include discovery source when form-encoded
+            )
+        }
     try:
         return ContactFormCreate(**data)
     except Exception as e:
@@ -247,6 +263,7 @@ async def send_email(contact: ContactFormSubmission) -> bool:
         f"Phone: {contact.phone or ''}",
         f"Company: {contact.company or ''}",
         f"Service: {contact.service}",
+        f"How did you discover us: {contact.hearAbout or ''}",  # NEW: include in SMTP body
         "",
         "Message:",
         contact.message,
@@ -263,6 +280,7 @@ async def send_email(contact: ContactFormSubmission) -> bool:
                 "phone": contact.phone or "",
                 "time": _now_local_str(),
                 "message": contact.message,
+                "hear_about": contact.hearAbout or "",  # NEW: map to template var
             }
         )
     except Exception as e:
@@ -333,6 +351,7 @@ async def test_emailjs_get():
             "email": "test@aizamo.com",
             "message": "Server test /api/test-emailjs",
             "time": _now_local_str(),
+            "hear_about": "Test Source",  # NEW: quick smoke for template var
         },
     }
     if EMAILJS_PRIVATE_KEY:

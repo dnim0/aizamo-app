@@ -2,6 +2,7 @@
 import React, { useState, useMemo } from 'react';
 import { Mail, Phone, MapPin, ArrowUp } from 'lucide-react';
 import Modal from './Modal';
+import CTAButton from '@/components/CTAButton';
 import { Link, useLocation } from 'react-router-dom';
 
 // Pull from the same data as Navigation (keeps things in sync)
@@ -24,20 +25,22 @@ const Footer = () => {
 
   const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' });
 
-  // If already on "/", allow smooth scroll to home sections (kept from your original)
+  // If already on "/", allow smooth scroll to home sections
   const scrollToSection = (sectionId) => {
     if (location.pathname === '/') {
       const el = document.getElementById(sectionId);
       if (el) el.scrollIntoView({ behavior: 'smooth' });
     } else {
-      // Navigate with hash; your Home can pick this up if needed
       window.location.href = `/#${sectionId}`;
     }
   };
 
   // Keep the footer small: show a few highlights only.
   const { topSolutions, topIndustries } = useMemo(() => {
-    const allSolutions = [...SOLUTIONS.filter(s => s.group === 'core'), ...SOLUTIONS.filter(s => s.group === 'plug')];
+    const allSolutions = [
+      ...SOLUTIONS.filter(s => s.group === 'core'),
+      ...SOLUTIONS.filter(s => s.group === 'plug'),
+    ];
     return {
       topSolutions: allSolutions.slice(0, 3),
       topIndustries: INDUSTRIES.slice(0, 3),
@@ -142,29 +145,29 @@ const Footer = () => {
               </div>
             </div>
 
-            {/* Small actions */}
-            <div className="mt-5 flex gap-3">
-              <Link
+            {/* Actions (CTAButton themed) */}
+            <div className="mt-5 flex flex-wrap gap-3">
+              <CTAButton
                 to="/get-started"
-                className="px-4 py-2 rounded-lg font-semibold transition-all hover:opacity-90"
-                style={{ backgroundColor: 'var(--medium-brown)', color: 'white' }}
+                label="Get Started"
+                variant="dark"
+                size="md"
                 onClick={() => {
+                  // WHY: keep analytics consistent with existing site
                   try {
                     window.gtag?.('event', 'footer_cta_click', { from: 'footer_company' });
                     window.plausible?.('footer_cta_click', { props: { from: 'footer_company' } });
                   } catch {}
                 }}
-              >
-                Get Started
-              </Link>
-              <button
-                type="button"
-                className="px-4 py-2 rounded-lg border hover:opacity-80 transition-all text-sm"
-                style={{ borderColor: 'var(--medium-brown)', color: 'white' }}
+                aria-label="Get Started with AIzamo"
+              />
+              <CTAButton
+                label="Our Services"
+                variant="light"
+                size="md"
                 onClick={() => scrollToSection('services')}
-              >
-                Our Services
-              </button>
+                aria-label="View our services"
+              />
             </div>
           </div>
 
@@ -244,16 +247,14 @@ const Footer = () => {
               <input
                 type="email"
                 placeholder="Enter your email"
-                className="flex-1 px-4 py-3 rounded-lg border-2 bg-transparent focus:outline-none transition-colors text-white placeholder-gray-400"
+                className="flex-1 px-4 py-3 rounded-lg border-2 bg-transparent focus:outline-none text-white placeholder-gray-400"
                 style={{ borderColor: 'var(--dark-brown)' }}
               />
-              <button 
-                type="button"
-                className="px-6 py-3 rounded-lg font-semibold transition-all hover:opacity-80"
-                style={{ backgroundColor: 'var(--medium-brown)', color: 'white' }}
-              >
-                Subscribe
-              </button>
+              <CTAButton
+                label="Subscribe"
+                variant="dark"
+                size="md"
+              />
             </div>
           </div>
         </div>

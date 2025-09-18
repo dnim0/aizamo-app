@@ -10,18 +10,22 @@ import {
   Clock,
   Lock,
   Users,
-  Sparkles,
   Target,
   Mail,
   Phone,
   MapPin,
+  Zap,
+  Award,
+  TrendingUp,
+  ArrowRight,
+  Star,
 } from "lucide-react";
 import CalendlyButton from "../components/CalendlyButton";
 import ThankYouModal from "../components/ThankYouModal";
 import CTAButton from "../components/CTAButton";
 import { mockData } from "../data/mock";
 
-// ----- helpers -----
+/* ----------------------------- helpers ----------------------------- */
 const onlyDigits = (s) => (s || "").replace(/\D/g, "");
 const formatUSPhone = (value) => {
   const s = String(value || "").trim();
@@ -34,9 +38,10 @@ const formatUSPhone = (value) => {
   return `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6, 10)}`;
 };
 
-// API base resolver (Vite → VITE_API_BASE, CRA → REACT_APP_BACKEND_URL, or window.__API_BASE__)
+// API base resolver
 const getApiBase = () => {
-  if (typeof window !== "undefined" && window.__API_BASE__) return String(window.__API_BASE__).trim();
+  if (typeof window !== "undefined" && window.__API_BASE__)
+    return String(window.__API_BASE__).trim();
   const vite =
     (typeof import.meta !== "undefined" &&
       import.meta.env &&
@@ -58,29 +63,26 @@ const joinUrl = (base, path) => {
   return `${b}${p}`;
 };
 
-// minimal analytics multiplexer
+// analytics
 const track = (name, params = {}) => {
   try {
     const page = typeof window !== "undefined" ? window.location.pathname : "";
     const common = { page, ...params };
     if (typeof window !== "undefined") {
-      if (typeof window.gtag === "function") {
-        window.gtag("event", name, { ...common, debug_mode: window.location.search.includes("debug=1") });
-      }
-      if (typeof window.plausible === "function") {
-        window.plausible(name, { props: common });
-      }
-      if (window.posthog?.capture) {
-        window.posthog.capture(name, common);
-      }
+      window.gtag?.("event", name, {
+        ...common,
+        debug_mode: window.location.search.includes("debug=1"),
+      });
+      window.plausible?.(name, { props: common });
+      window.posthog?.capture?.(name, common);
     }
   } catch {}
 };
 
 const STORAGE_KEY = "aizamo:get-started";
 
+/* ----------------------------- component ----------------------------- */
 const GetStarted = () => {
-  // ----- form state -----
   const [formData, setFormData] = useState({
     firstName: "",
     lastName: "",
@@ -93,56 +95,59 @@ const GetStarted = () => {
     timeline: "",
     website: "",
     hearAbout: "",
-    // tracking
     source: "get-started",
     utm_source: "",
     utm_medium: "",
     utm_campaign: "",
     consent: true,
-    // anti-spam
     hp: "",
   });
+
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitMessage, setSubmitMessage] = useState("");
   const [showThanks, setShowThanks] = useState(false);
-
-  // debug banner state
   const [debugInfo, setDebugInfo] = useState(null);
-  const debugMode = typeof window !== "undefined" && window.location.search.includes("debug=1");
 
-  // anti-spam time-to-complete
+  const debugMode =
+    typeof window !== "undefined" && window.location.search.includes("debug=1");
   const firstInteractTsRef = useRef(null);
 
-  // ----- options -----
+  // options
   const serviceField = mockData?.contactFields?.find((f) => f?.name === "service");
-  const serviceOptions = Array.isArray(serviceField?.options) ? serviceField.options : [];
-  const budgetOptions = ["Exploring / Not sure", "Under $2,500", "$2,500 – $5,000", "$5,000 – $15,000", "$15,000+"];
+  const serviceOptions = Array.isArray(serviceField?.options)
+    ? serviceField.options
+    : [];
+  const budgetOptions = [
+    "Exploring / Not sure",
+    "Under $2,500",
+    "$2,500 – $5,000",
+    "$5,000 – $15,000",
+    "$15,000+",
+  ];
   const timelineOptions = ["ASAP", "2–4 weeks", "1–3 months", "3+ months"];
 
-  // ----- validation -----
+  // validation
   const emailStr = (formData.email || "").trim();
   const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   const isEmailValid = emailPattern.test(emailStr);
   const showEmailHint = emailStr.length > 0 && !isEmailValid;
   const isMessageValid = (formData.message || "").trim().length >= 2;
   const isFormValid =
-    ["firstName", "lastName", "service"].every((k) => (formData[k] || "").trim().length > 0) &&
+    ["firstName", "lastName", "service"].every(
+      (k) => (formData[k] || "").trim().length > 0
+    ) &&
     isEmailValid &&
     isMessageValid &&
     !!formData.consent;
 
-  // ----- hydrate from localStorage -----
+  // effects
   useEffect(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const saved = JSON.parse(raw);
-        setFormData((prev) => ({ ...prev, ...saved }));
-      }
+      if (raw) setFormData((prev) => ({ ...prev, ...JSON.parse(raw) }));
     } catch {}
   }, []);
 
-  // ----- UTM capture (if present) -----
   useEffect(() => {
     try {
       const usp = new URLSearchParams(window.location.search);
@@ -155,16 +160,15 @@ const GetStarted = () => {
     } catch {}
   }, []);
 
-  // ----- persist to localStorage -----
   useEffect(() => {
     try {
       const toSave = { ...formData };
-      delete toSave.hp; // don't persist honeypot
+      delete toSave.hp;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
     } catch {}
   }, [formData]);
 
-  // ----- handlers -----
+  // handlers
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
     if (!firstInteractTsRef.current) firstInteractTsRef.current = Date.now();
@@ -180,7 +184,8 @@ const GetStarted = () => {
   };
 
   const handlePhonePaste = (e) => {
-    const clip = (e.clipboardData || window.clipboardData)?.getData("text") || "";
+    const clip =
+      (e.clipboardData || window.clipboardData)?.getData("text") || "";
     e.preventDefault();
     if (!firstInteractTsRef.current) firstInteractTsRef.current = Date.now();
     setFormData((prev) => ({ ...prev, phone: formatUSPhone(clip) }));
@@ -196,7 +201,7 @@ const GetStarted = () => {
     });
   };
 
-  // ----- submit -----
+  // submit
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsSubmitting(true);
@@ -206,10 +211,10 @@ const GetStarted = () => {
     const now = Date.now();
     const ttc_ms = firstInteractTsRef.current ? now - firstInteractTsRef.current : null;
     const page_path = typeof window !== "undefined" ? window.location.pathname : "";
-       const referrer = typeof document !== "undefined" ? document.referrer : "";
+    const referrer = typeof document !== "undefined" ? document.referrer : "";
     const user_agent = typeof navigator !== "undefined" ? navigator.userAgent : "";
 
-    const endpoint = joinUrl(getApiBase(), "/api/contact"); // unified API base
+    const endpoint = joinUrl(getApiBase(), "/api/contact");
     const isBot = !!formData.hp || (ttc_ms !== null && ttc_ms < 4000);
 
     let respStatus = null;
@@ -218,10 +223,7 @@ const GetStarted = () => {
     try {
       const response = await fetch(endpoint, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({
           ...formData,
           ttc_ms,
@@ -250,12 +252,9 @@ const GetStarted = () => {
         }
       }
 
-      if (!response.ok) {
+      if (!response.ok)
         throw new Error((data && (data.detail || data.error)) || `HTTP ${response.status}`);
-      }
-      if (!data?.success) {
-        throw new Error("Unexpected response from server (missing success=true).");
-      }
+      if (!data?.success) throw new Error("Unexpected response from server (missing success=true).");
 
       setIsSubmitting(false);
       setSubmitMessage("Thanks! We received your message.");
@@ -272,9 +271,7 @@ const GetStarted = () => {
         bot_flag: isBot ? 1 : 0,
       });
 
-      // clear form + storage
-      setFormData((prev) => ({
-        ...prev,
+      setFormData({
         firstName: "",
         lastName: "",
         email: "",
@@ -286,9 +283,14 @@ const GetStarted = () => {
         timeline: "",
         website: "",
         hearAbout: "",
+        source: "get-started",
+        utm_source: "",
+        utm_medium: "",
+        utm_campaign: "",
         consent: true,
         hp: "",
-      }));
+      });
+
       try {
         localStorage.removeItem(STORAGE_KEY);
       } catch {}
@@ -302,11 +304,7 @@ const GetStarted = () => {
         `Error: ${error.message}. Please try again or contact us directly at automate@aizamo.com`
       );
       if (debugMode) {
-        setDebugInfo({
-          endpoint,
-          status: respStatus,
-          preview: respBodyPreview,
-        });
+        setDebugInfo({ endpoint, status: respStatus, preview: respBodyPreview });
       }
       setTimeout(() => setSubmitMessage(""), 10000);
       track("contact_submit_error", {
@@ -321,11 +319,14 @@ const GetStarted = () => {
     () => `${formData.firstName} ${formData.lastName}`.trim(),
     [formData.firstName, formData.lastName]
   );
-  const calendlyUrl = "https://calendly.com/dnizamov/aizamo-website-appointment-booking";
+  const calendlyUrl =
+    "https://calendly.com/dnizamov/aizamo-website-appointment-booking";
   const pageUrl =
-    typeof window !== "undefined" ? window.location.href : "https://www.aizamo.com/get-started";
+    typeof window !== "undefined"
+      ? window.location.href
+      : "https://www.aizamo.com/get-started";
 
-  // ----- JSON-LD -----
+  // JSON-LD
   const orgJsonLd = {
     "@context": "https://schema.org",
     "@type": "Organization",
@@ -361,7 +362,7 @@ const GetStarted = () => {
         name: "How soon can we start?",
         acceptedAnswer: {
           "@type": "Answer",
-          text: "Typically within 1–2 weeks after scoping. We’ll confirm timeline on our first call.",
+          text: "Typically within 1–2 weeks after scoping. We'll confirm timeline on our first call.",
         },
       },
       {
@@ -390,18 +391,16 @@ const GetStarted = () => {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(contactPageJsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
 
-      {/* Optional debug banner */}
+      {/* Debug banner */}
       {debugMode && debugInfo && (
         <div className="container mt-4">
           <pre
             className="p-3 rounded-lg overflow-auto text-xs"
             style={{ background: "#fff4f4", border: "1px solid #fca5a5", color: "#7f1d1d" }}
-          >
-{`[DEBUG] contact POST failed
+          >{`[DEBUG] contact POST failed
 endpoint: ${debugInfo.endpoint}
 status: ${debugInfo.status}
-body preview: ${debugInfo.preview}`}
-          </pre>
+body preview: ${debugInfo.preview}`}</pre>
         </div>
       )}
 
@@ -414,308 +413,303 @@ body preview: ${debugInfo.preview}`}
         prefillEmail={formData.email}
       />
 
-      {/* PAGE WRAPPER */}
-      <section id="get-started-page" className="section" style={{ backgroundColor: "var(--cream)" }}>
-        <div className="container page-pad">
-          {/* Header — match About page */}
-          <div className="text-center mb-16">
-            <h1
-              className="text-4xl md:text-5xl font-bold mb-6 section-header-underline animate-in"
-              style={{ color: "var(--darkest-brown)" }}
-            >
-              Get Started
-            </h1>
-            <p className="text-xl max-w-3xl mx-auto" style={{ color: "var(--text-secondary)" }}>
-              Share your goals and constraints—We’ll propose the fastest path to value with automation tailored to your
-              workflows.
-            </p>
-          </div>
-
-          {/* Quick facts */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-10">
-            {[
-              { icon: <Clock size={18} />, title: "Response Time", text: "Under 24 hours" },
-              { icon: <BadgeCheck size={18} />, title: "Kickoff Speed", text: "1–2 weeks from scoping" },
-              { icon: <Lock size={18} />, title: "Privacy-First", text: "NDA available on request" },
-            ].map((item, i) => (
-              <div
-                key={i}
-                className="p-4 rounded-xl border-2 text-center"
-                style={{ backgroundColor: "var(--white)", borderColor: "var(--light-brown)" }}
-              >
-                <div
-                  className="mx-auto mb-2 w-8 h-8 rounded-full flex items-center justify-center"
-                  style={{ backgroundColor: "var(--medium-brown)", color: "#fff" }}
-                >
-                  {item.icon}
-                </div>
-                <div className="font-semibold" style={{ color: "var(--darkest-brown)" }}>
-                  {item.title}
-                </div>
-                <div style={{ color: "var(--text-secondary)" }}>{item.text}</div>
-              </div>
-            ))}
-          </div>
-
-          {/* Trusted strip */}
+      {/* HERO SECTION */}
+      <section
+        className="relative min-h-screen flex items-center justify-center overflow-hidden"
+        style={{
+          background: `
+            radial-gradient(circle at 20% 80%, rgba(219, 193, 172, 0.3) 0%, transparent 50%),
+            radial-gradient(circle at 80% 20%, rgba(150, 114, 89, 0.2) 0%, transparent 50%),
+            radial-gradient(circle at 40% 40%, rgba(236, 224, 209, 0.4) 0%, transparent 50%),
+            linear-gradient(135deg, var(--cream) 0%, var(--light-brown) 100%)
+          `,
+        }}
+      >
+        {/* Floating Elements */}
+        <div className="absolute inset-0 opacity-10">
           <div
-            className="p-4 rounded-xl mb-14"
-            style={{ backgroundColor: "var(--white)", border: "2px solid var(--light-brown)" }}
-          >
-            <div className="text-center mb-3" style={{ color: "var(--text-light)" }}>
-              Trusted by teams who value speed and security
+            className="absolute top-20 left-20 w-64 h-64 rounded-full"
+            style={{ background: "linear-gradient(45deg, var(--medium-brown), transparent)" }}
+          />
+          <div
+            className="absolute bottom-20 right-20 w-48 h-48 rounded-full"
+            style={{ background: "linear-gradient(135deg, var(--dark-brown), transparent)" }}
+          />
+        </div>
+
+        <div className="container mx-auto px-6 py-32 text-center relative z-10">
+          <div className="max-w-5xl mx-auto">
+            {/* Premium Badge */}
+            <div
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-full border-2 mb-8 backdrop-blur-sm"
+              style={{ borderColor: "var(--medium-brown)", backgroundColor: "rgba(255,255,255,0.8)" }}
+            >
+              <Award size={20} style={{ color: "var(--medium-brown)" }} />
+              <span className="text-sm font-semibold" style={{ color: "var(--darkest-brown)" }}>
+                Enterprise AI Automation
+              </span>
             </div>
-            <div className="flex flex-wrap items-center justify-center gap-6 opacity-80">
-              <span className="text-sm">• Fintech</span>
-              <span className="text-sm">• Childcare</span>
-              <span className="text-sm">• Housing Services</span>
-              <span className="text-sm">• Real Estate</span>
-              <span className="text-sm">• SaaS</span>
-            </div>
-          </div>
 
-          {/* Process */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-14">
-            {[
-              { icon: <CheckCircle size={28} />, title: "Tell Us Your Goals", text: "A few quick fields help us understand workflows and outcomes." },
-              { icon: <Calendar size={28} />, title: "Book a Call", text: "Align on scope, timeline, and success metrics together." },
-              { icon: <BadgeCheck size={28} />, title: "Start Fast", text: "Kick off with a clear plan and a pilot that proves ROI early." },
-            ].map((s, i) => (
-              <div key={i} className="p-6 rounded-2xl border-2" style={{ backgroundColor: "var(--white)", borderColor: "var(--light-brown)" }}>
-                <div className="w-12 h-12 rounded-full flex items-center justify-center mb-4" style={{ backgroundColor: "var(--medium-brown)", color: "#fff" }}>
-                  {s.icon}
-                </div>
-                <h3 className="text-xl font-semibold mb-2" style={{ color: "var(--darkest-brown)" }}>
-                  {s.title}
-                </h3>
-                <p style={{ color: "var(--text-secondary)" }}>{s.text}</p>
-              </div>
-            ))}
-          </div>
-
-          {/* Typical engagements */}
-          <div className="mb-14">
-            <h2 className="text-2xl font-bold mb-4" style={{ color: "var(--darkest-brown)" }}>
-              Typical Engagements
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {[
-                { icon: <Sparkles size={22} />, title: "Pilot & Prove", text: "2–4 weeks to prove impact on one high-leverage workflow." },
-                { icon: <Target size={22} />, title: "Rev-Ops & Lead Flow", text: "Routing, scoring, nurturing, and follow-ups that convert." },
-                { icon: <Users size={22} />, title: "Team-wide Automation", text: "From support to ops: consolidate repetitive tasks with guardrails." },
-              ].map((c, i) => (
-                <div key={i} className="p-6 rounded-2xl border-2" style={{ backgroundColor: "var(--cream)", borderColor: "var(--light-brown)" }}>
-                  <div className="flex items-center gap-2 mb-2" style={{ color: "var(--darkest-brown)" }}>
-                    <div className="w-9 h-9 rounded-full flex items-center justify-center" style={{ backgroundColor: "var(--medium-brown)", color: "#fff" }}>
-                      {c.icon}
-                    </div>
-                    <div className="font-semibold">{c.title}</div>
-                  </div>
-                  <p style={{ color: "var(--text-secondary)" }}>{c.text}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* What you get */}
-          <div className="p-6 rounded-2xl mb-14" style={{ backgroundColor: "var(--white)", border: "2px solid var(--light-brown)" }}>
-            <h2 className="text-2xl font-bold mb-4" style={{ color: "var(--darkest-brown)" }}>
-              What You’ll Get
-            </h2>
-            <ul className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {[
-                "Clear success metrics & milestones",
-                "Outcome-driven pilot where it counts",
-                "Documentation & handover (no black boxes)",
-                "Privacy-first data handling; NDA available",
-                "Async check-ins + weekly progress",
-                "Post-launch support & measurement",
-              ].map((li, idx) => (
-                <li key={idx} className="flex items-center">
-                  <div className="w-5 h-5 rounded-full flex items-center justify-center mr-3" style={{ backgroundColor: "var(--medium-brown)", color: "#fff" }}>
-                    <Shield size={14} />
-                  </div>
-                  <span style={{ color: "var(--text-secondary)" }}>{li}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Main grid: Form + Calendly/Contact/Why/FAQs */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
-            {/* Form */}
-            <div className="p-8 rounded-2xl" style={{ backgroundColor: "var(--white)" }}>
-              <h2 className="text-2xl font-bold mb-6" style={{ color: "var(--darkest-brown)" }}>
-                Tell us about your project
-              </h2>
-
-              {submitMessage && (
-                <div
-                  className="p-4 rounded-lg mb-6 border"
-                  style={{
-                    backgroundColor: "var(--light-brown)",
-                    borderColor: "var(--medium-brown)",
-                    color: "var(--darkest-brown)",
-                  }}
-                >
-                  {submitMessage}
-                </div>
-              )}
-
-              <form
-                onSubmit={handleSubmit}
-                className="space-y-6"
-                noValidate
-                onFocusCapture={() => !firstInteractTsRef.current && (firstInteractTsRef.current = Date.now())}
+            {/* Main Headline */}
+            <h1 className="text-5xl md:text-7xl font-bold mb-8 leading-snug">
+              <span className="block" style={{ color: "var(--darkest-brown)" }}>
+                Transform Your
+              </span>
+              <span
+                className="block"
+                style={{
+                  background: `linear-gradient(135deg, var(--medium-brown) 0%, var(--dark-brown) 100%)`,
+                  backgroundClip: "text",
+                  WebkitBackgroundClip: "text",
+                  WebkitTextFillColor: "transparent",
+                  color: "var(--medium-brown)",
+                  paddingBottom: "0.1em",
+                }}
               >
-                {/* honeypot (visually hidden) */}
-                <div
-                  aria-hidden="true"
-                  style={{ position: "absolute", left: "-10000px", top: "auto", width: "1px", height: "1px", overflow: "hidden" }}
-                >
-                  <label htmlFor="company_website">Company Website</label>
-                  <input
-                    id="company_website"
-                    type="text"
-                    name="hp"
-                    tabIndex={-1}
-                    autoComplete="off"
-                    value={formData.hp}
-                    onChange={handleChange}
-                  />
+                Business Intelligence
+              </span>
+            </h1>
+
+            <p
+              className="text-xl md:text-2xl mb-12 max-w-3xl mx-auto leading-relaxed"
+              style={{ color: "var(--text-secondary)" }}
+            >
+              Partner with our elite AI automation team to scale operations, accelerate growth,
+              and unlock competitive advantages through intelligent systems.
+            </p>
+
+            {/* Trust Indicators */}
+            <div className="flex flex-wrap items-center justify-center gap-8 mb-12 opacity-75">
+              <div className="flex items-center gap-2">
+                <TrendingUp size={18} style={{ color: "var(--medium-brown)" }} />
+                <span className="text-sm font-medium" style={{ color: "var(--text-secondary)" }}>
+                  340% Avg ROI
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Clock size={18} style={{ color: "var(--medium-brown)" }} />
+                <span className="text-sm font-medium" style={{ color: "var(--text-secondary)" }}>
+                  24hr Response
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Shield size={18} style={{ color: "var(--medium-brown)" }} />
+                <span className="text-sm font-medium" style={{ color: "var(--text-secondary)" }}>
+                  Enterprise Security
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Star size={18} style={{ color: "var(--medium-brown)" }} />
+                <span className="text-sm font-medium" style={{ color: "var(--text-secondary)" }}>
+                  100% Satisfaction
+                </span>
+              </div>
+            </div>
+
+            {/* Scroll Indicator */}
+            <div className="animate-bounce">
+              <ArrowRight size={24} className="mx-auto transform rotate-90" style={{ color: "var(--medium-brown)" }} />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* MAIN CONTENT */}
+      <section className="py-20" style={{ backgroundColor: "var(--white)" }}>
+        <div className="container mx-auto px-6">
+          {/* Process Overview */}
+          <div className="text-center mb-16">
+            <h2 className="text-3xl font-bold mb-6" style={{ color: "var(--darkest-brown)" }}>
+              Your Path to AI Excellence
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-4xl mx-auto">
+              {[
+                { icon: <Target size={32} />, title: "Strategic Discovery", desc: "Deep-dive analysis of your workflows and automation opportunities" },
+                { icon: <Zap size={32} />, title: "Rapid Deployment", desc: "MVP implementation within 2-4 weeks with measurable outcomes" },
+                { icon: <TrendingUp size={32} />, title: "Scale & Optimize", desc: "Continuous improvement and expansion across your organization" },
+              ].map((step, i) => (
+                <div key={i} className="relative">
+                  <div
+                    className="w-20 h-20 mx-auto mb-4 rounded-full flex items-center justify-center"
+                    style={{ backgroundColor: "var(--cream)", border: "2px solid var(--medium-brown)" }}
+                  >
+                    <div style={{ color: "var(--medium-brown)" }}>{step.icon}</div>
+                  </div>
+                  <h3 className="text-xl font-semibold mb-3" style={{ color: "var(--darkest-brown)" }}>
+                    {step.title}
+                  </h3>
+                  <p style={{ color: "var(--text-secondary)" }}>{step.desc}</p>
+                  {i < 2 && (
+                    <ArrowRight className="hidden md:block absolute top-10 -right-4 transform translate-x-full" size={20} style={{ color: "var(--medium-brown)" }} />
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Main Content Grid */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-12 max-w-7xl mx-auto">
+            {/* Contact Form - 2/3 width */}
+            <div className="lg:col-span-2">
+              <div className="rounded-3xl p-8 shadow-2xl border-2" style={{ backgroundColor: "var(--white)", borderColor: "var(--light-brown)" }}>
+                <div className="mb-8">
+                  <h2 className="text-3xl font-bold mb-4" style={{ color: "var(--darkest-brown)" }}>
+                    Start Your AI Transformation
+                  </h2>
+                  <p className="text-lg" style={{ color: "var(--text-secondary)" }}>
+                    Share your vision and we'll craft a custom automation strategy that delivers results.
+                  </p>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-sm font-medium mb-2" style={{ color: "var(--text-secondary)" }}>
-                      First Name *
-                    </label>
-                    <input
-                      type="text"
-                      name="firstName"
-                      value={formData.firstName}
-                      onChange={handleChange}
-                      required
-                      className="w-full px-4 py-3 rounded-lg border-2 focus:outline-none focus:border-medium-brown transition-colors"
-                      style={{ backgroundColor: "var(--cream)", borderColor: "var(--light-brown)" }}
-                      placeholder="John"
-                    />
+                {submitMessage && (
+                  <div className="p-4 rounded-xl mb-6 border-2" style={{ backgroundColor: "var(--cream)", borderColor: "var(--medium-brown)" }}>
+                    <div className="flex items-center gap-2">
+                      <CheckCircle size={20} style={{ color: "var(--medium-brown)" }} />
+                      <span className="font-medium" style={{ color: "var(--darkest-brown)" }}>{submitMessage}</span>
+                    </div>
                   </div>
-                  <div>
-                    <label className="block text-sm font-medium mb-2" style={{ color: "var(--text-secondary)" }}>
-                      Last Name *
-                    </label>
-                    <input
-                      type="text"
-                      name="lastName"
-                      value={formData.lastName}
-                      onChange={handleChange}
-                      required
-                      className="w-full px-4 py-3 rounded-lg border-2 focus:outline-none focus:border-medium-brown transition-colors"
-                      style={{ backgroundColor: "var(--cream)", borderColor: "var(--light-brown)" }}
-                      placeholder="Doe"
-                    />
-                  </div>
-                </div>
+                )}
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-sm font-medium mb-2" style={{ color: "var(--text-secondary)" }}>
-                      Email Address *
-                    </label>
-                    <input
-                      type="email"
-                      name="email"
-                      value={formData.email}
-                      onChange={handleChange}
-                      required
-                      aria-invalid={showEmailHint ? "true" : "false"}
-                      aria-describedby="email-hint"
-                      className="w-full px-4 py-3 rounded-lg border-2 focus:outline-none focus:border-medium-brown transition-colors"
-                      style={{
-                        backgroundColor: "var(--cream)",
-                        borderColor: showEmailHint ? "#ef4444" : "var(--light-brown)",
-                      }}
-                      placeholder="john@company.com"
-                    />
-                    <div className="min-h-[20px]">
-                      <p
-                        id="email-hint"
-                        className={`text-sm transition-opacity duration-200 ${showEmailHint ? "opacity-100" : "opacity-0"}`}
-                        style={{ color: "#ef4444" }}
-                        aria-live="polite"
-                      >
-                        Enter a valid email (name@domain).
-                      </p>
+                <form onSubmit={handleSubmit} className="space-y-6" noValidate>
+                  {/* honeypot */}
+                  <div aria-hidden="true" style={{ position: "absolute", left: "-10000px", top: "auto", width: "1px", height: "1px", overflow: "hidden" }}>
+                    <input type="text" name="hp" tabIndex={-1} autoComplete="off" value={formData.hp} onChange={handleChange} />
+                  </div>
+
+                  {/* Name Fields */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                      <label className="block text-sm font-semibold mb-2" style={{ color: "var(--text-secondary)" }}>
+                        First Name *
+                      </label>
+                      <input
+                        type="text"
+                        name="firstName"
+                        value={formData.firstName}
+                        onChange={handleChange}
+                        required
+                        className="w-full px-4 py-4 rounded-xl border-2 focus:outline-none transition-all duration-300 text-lg"
+                        style={{ backgroundColor: "var(--cream)", borderColor: "var(--light-brown)", boxShadow: "0 4px 6px rgba(0,0,0,0.05)" }}
+                        onFocus={(e) => (e.target.style.borderColor = "var(--medium-brown)")}
+                        onBlur={(e) => (e.target.style.borderColor = "var(--light-brown)")}
+                        placeholder="John"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-semibold mb-2" style={{ color: "var(--text-secondary)" }}>
+                        Last Name *
+                      </label>
+                      <input
+                        type="text"
+                        name="lastName"
+                        value={formData.lastName}
+                        onChange={handleChange}
+                        required
+                        className="w-full px-4 py-4 rounded-xl border-2 focus:outline-none transition-all duration-300 text-lg"
+                        style={{ backgroundColor: "var(--cream)", borderColor: "var(--light-brown)", boxShadow: "0 4px 6px rgba(0,0,0,0.05)" }}
+                        onFocus={(e) => (e.target.style.borderColor = "var(--medium-brown)")}
+                        onBlur={(e) => (e.target.style.borderColor = "var(--light-brown)")}
+                        placeholder="Doe"
+                      />
                     </div>
                   </div>
 
-                  <div>
-                    <label className="block text-sm font-medium mb-2" style={{ color: "var(--text-secondary)" }}>
-                      Phone
-                    </label>
-                    <input
-                      type="tel"
-                      name="phone"
-                      value={formData.phone}
-                      onChange={handleChange}
-                      onPaste={handlePhonePaste}
-                      inputMode="tel"
-                      autoComplete="tel"
-                      maxLength={formData.phone.startsWith("+") ? 25 : 14}
-                      className="w-full px-4 py-3 rounded-lg border-2 focus:outline-none focus:border-medium-brown transition-colors"
-                      style={{ backgroundColor: "var(--cream)", borderColor: "var(--light-brown)" }}
-                      placeholder="(555) 123-4567"
-                    />
+                  {/* Contact Info */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                      <label className="block text-sm font-semibold mb-2" style={{ color: "var(--text-secondary)" }}>
+                        Email Address *
+                      </label>
+                      <input
+                        type="email"
+                        name="email"
+                        value={formData.email}
+                        onChange={handleChange}
+                        required
+                        className="w-full px-4 py-4 rounded-xl border-2 focus:outline-none transition-all duration-300 text-lg"
+                        style={{ backgroundColor: "var(--cream)", borderColor: showEmailHint ? "#ef4444" : "var(--light-brown)", boxShadow: "0 4px 6px rgba(0,0,0,0.05)" }}
+                        onFocus={(e) => (e.target.style.borderColor = showEmailHint ? "#ef4444" : "var(--medium-brown)")}
+                        onBlur={(e) => (e.target.style.borderColor = showEmailHint ? "#ef4444" : "var(--light-brown)")}
+                        placeholder="john@company.com"
+                      />
+                      {showEmailHint && (
+                        <p className="text-sm mt-1" style={{ color: "#ef4444" }}>
+                          Please enter a valid email address
+                        </p>
+                      )}
+                    </div>
+                    <div>
+                      <label className="block text-sm font-semibold mb-2" style={{ color: "var(--text-secondary)" }}>
+                        Phone Number
+                      </label>
+                      <input
+                        type="tel"
+                        name="phone"
+                        value={formData.phone}
+                        onChange={handleChange}
+                        onPaste={handlePhonePaste}
+                        className="w-full px-4 py-4 rounded-xl border-2 focus:outline-none transition-all duration-300 text-lg"
+                        style={{ backgroundColor: "var(--cream)", borderColor: "var(--light-brown)", boxShadow: "0 4px 6px rgba(0,0,0,0.05)" }}
+                        onFocus={(e) => (e.target.style.borderColor = "var(--medium-brown)")}
+                        onBlur={(e) => (e.target.style.borderColor = "var(--light-brown)")}
+                        placeholder="(555) 123-4567"
+                      />
+                    </div>
                   </div>
-                </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-sm font-medium mb-2" style={{ color: "var(--text-secondary)" }}>
-                      Company
-                    </label>
-                    <input
-                      type="text"
-                      name="company"
-                      value={formData.company}
-                      onChange={handleChange}
-                      className="w-full px-4 py-3 rounded-lg border-2 focus:outline-none focus:border-medium-brown transition-colors"
-                      style={{ backgroundColor: "var(--cream)", borderColor: "var(--light-brown)" }}
-                      placeholder="Your Company"
-                    />
+                  {/* Company Info */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                      <label className="block text-sm font-semibold mb-2" style={{ color: "var(--text-secondary)" }}>
+                        Company Name
+                      </label>
+                      <input
+                        type="text"
+                        name="company"
+                        value={formData.company}
+                        onChange={handleChange}
+                        className="w-full px-4 py-4 rounded-xl border-2 focus:outline-none transition-all duration-300 text-lg"
+                        style={{ backgroundColor: "var(--cream)", borderColor: "var(--light-brown)", boxShadow: "0 4px 6px rgba(0,0,0,0.05)" }}
+                        onFocus={(e) => (e.target.style.borderColor = "var(--medium-brown)")}
+                        onBlur={(e) => (e.target.style.borderColor = "var(--light-brown)")}
+                        placeholder="Acme Corporation"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-semibold mb-2" style={{ color: "var(--text-secondary)" }}>
+                        Website / LinkedIn
+                      </label>
+                      <input
+                        type="url"
+                        name="website"
+                        value={formData.website}
+                        onChange={handleChange}
+                        className="w-full px-4 py-4 rounded-xl border-2 focus:outline-none transition-all duration-300 text-lg"
+                        style={{ backgroundColor: "var(--cream)", borderColor: "var(--light-brown)", boxShadow: "0 4px 6px rgba(0,0,0,0.05)" }}
+                        onFocus={(e) => (e.target.style.borderColor = "var(--medium-brown)")}
+                        onBlur={(e) => (e.target.style.borderColor = "var(--light-brown)")}
+                        placeholder="https://yourcompany.com"
+                      />
+                    </div>
                   </div>
 
+                  {/* Service Selection */}
                   <div>
-                    <label className="block text-sm font-medium mb-2" style={{ color: "var(--text-secondary)" }}>
-                      Website / LinkedIn
-                    </label>
-                    <input
-                      type="url"
-                      name="website"
-                      value={formData.website}
-                      onChange={handleChange}
-                      className="w-full px-4 py-3 rounded-lg border-2 focus:outline-none focus:border-medium-brown transition-colors"
-                      style={{ backgroundColor: "var(--cream)", borderColor: "var(--light-brown)" }}
-                      placeholder="https://yourcompany.com"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-sm font-medium mb-2" style={{ color: "var(--text-secondary)" }}>
-                      Service Interest *
+                    <label className="block text-sm font-semibold mb-2" style={{ color: "var(--text-secondary)" }}>
+                      Primary Interest *
                     </label>
                     <select
                       name="service"
                       value={formData.service}
                       onChange={handleChange}
                       required
-                      className="w-full px-4 py-3 rounded-lg border-2 focus:outline-none focus:border-medium-brown transition-colors"
-                      style={{ backgroundColor: "var(--cream)", borderColor: "var(--light-brown)" }}
+                      className="w-full px-4 py-4 rounded-xl border-2 focus:outline-none transition-all duration-300 text-lg"
+                      style={{ backgroundColor: "var(--cream)", borderColor: "var(--light-brown)", boxShadow: "0 4px 6px rgba(0,0,0,0.05)" }}
+                      onFocus={(e) => (e.target.style.borderColor = "var(--medium-brown)")}
+                      onBlur={(e) => (e.target.style.borderColor = "var(--light-brown)")}
                     >
-                      <option value="">Select a service</option>
+                      <option value="">Select your primary need</option>
                       {serviceOptions.map((option, index) => (
                         <option key={index} value={option}>
                           {option}
@@ -724,261 +718,261 @@ body preview: ${debugInfo.preview}`}
                     </select>
                   </div>
 
-                  <div>
-                    <label className="block text-sm font-medium mb-2" style={{ color: "var(--text-secondary)" }}>
-                      Budget Range
-                    </label>
-                    <select
-                      name="budget"
-                      value={formData.budget}
-                      onChange={handleChange}
-                      className="w-full px-4 py-3 rounded-lg border-2 focus:outline-none focus:border-medium-brown transition-colors"
-                      style={{ backgroundColor: "var(--cream)", borderColor: "var(--light-brown)" }}
-                    >
-                      <option value="">Select budget</option>
-                      {budgetOptions.map((b) => (
-                        <option key={b} value={b}>
-                          {b}
-                        </option>
-                      ))}
-                    </select>
+                  {/* Budget & Timeline */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                      <label className="block text-sm font-semibold mb-2" style={{ color: "var(--text-secondary)" }}>
+                        Investment Range
+                      </label>
+                      <select
+                        name="budget"
+                        value={formData.budget}
+                        onChange={handleChange}
+                        className="w-full px-4 py-4 rounded-xl border-2 focus:outline-none transition-all duration-300 text-lg"
+                        style={{ backgroundColor: "var(--cream)", borderColor: "var(--light-brown)", boxShadow: "0 4px 6px rgba(0,0,0,0.05)" }}
+                        onFocus={(e) => (e.target.style.borderColor = "var(--medium-brown)")}
+                        onBlur={(e) => (e.target.style.borderColor = "var(--light-brown)")}
+                      >
+                        <option value="">Select investment range</option>
+                        {budgetOptions.map((b) => (
+                          <option key={b} value={b}>
+                            {b}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-semibold mb-2" style={{ color: "var(--text-secondary)" }}>
+                        Timeline
+                      </label>
+                      <select
+                        name="timeline"
+                        value={formData.timeline}
+                        onChange={handleChange}
+                        className="w-full px-4 py-4 rounded-xl border-2 focus:outline-none transition-all duration-300 text-lg"
+                        style={{ backgroundColor: "var(--cream)", borderColor: "var(--light-brown)", boxShadow: "0 4px 6px rgba(0,0,0,0.05)" }}
+                        onFocus={(e) => (e.target.style.borderColor = "var(--medium-brown)")}
+                        onBlur={(e) => (e.target.style.borderColor = "var(--light-brown)")}
+                      >
+                        <option value="">Select timeline</option>
+                        {timelineOptions.map((t) => (
+                          <option key={t} value={t}>
+                            {t}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
                   </div>
-                </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {/* Message */}
                   <div>
-                    <label className="block text-sm font-medium mb-2" style={{ color: "var(--text-secondary)" }}>
-                      Timeline
+                    <label className="block text-sm font-semibold mb-2" style={{ color: "var(--text-secondary)" }}>
+                      Tell us about your goals *
                     </label>
-                    <select
-                      name="timeline"
-                      value={formData.timeline}
+                    <textarea
+                      name="message"
+                      value={formData.message}
                       onChange={handleChange}
-                      className="w-full px-4 py-3 rounded-lg border-2 focus:outline-none focus:border-medium-brown transition-colors"
-                      style={{ backgroundColor: "var(--cream)", borderColor: "var(--light-brown)" }}
-                    >
-                      <option value="">Select timeline</option>
-                      {timelineOptions.map((t) => (
-                        <option key={t} value={t}>
-                          {t}
-                        </option>
-                      ))}
-                    </select>
+                      required
+                      rows={5}
+                      className="w-full px-4 py-4 rounded-xl border-2 focus:outline-none transition-all duration-300 text-lg resize-vertical"
+                      style={{ backgroundColor: "var(--cream)", borderColor: "var(--light-brown)", boxShadow: "0 4px 6px rgba(0,0,0,0.05)" }}
+                      onFocus={(e) => (e.target.style.borderColor = "var(--medium-brown)")}
+                      onBlur={(e) => (e.target.style.borderColor = "var(--light-brown)")}
+                      placeholder="Describe your automation challenges, current workflows, and success metrics."
+                    />
                   </div>
 
+                  {/* How did you hear about us */}
                   <div>
-                    <label className="block text-sm font-medium mb-2" style={{ color: "var(--text-secondary)" }}>
-                      How did you hear about us?
+                    <label className="block text-sm font-semibold mb-2" style={{ color: "var(--text-secondary)" }}>
+                      How did you discover us?
                     </label>
                     <input
                       type="text"
                       name="hearAbout"
                       value={formData.hearAbout}
                       onChange={handleChange}
-                      className="w-full px-4 py-3 rounded-lg border-2 focus:outline-none focus:border-medium-brown transition-colors"
-                      style={{ backgroundColor: "var(--cream)", borderColor: "var(--light-brown)" }}
-                      placeholder="Google, LinkedIn, referral, etc."
+                      className="w-full px-4 py-4 rounded-xl border-2 focus:outline-none transition-all duration-300 text-lg"
+                      style={{ backgroundColor: "var(--cream)", borderColor: "var(--light-brown)", boxShadow: "0 4px 6px rgba(0,0,0,0.05)" }}
+                      onFocus={(e) => (e.target.style.borderColor = "var(--medium-brown)")}
+                      onBlur={(e) => (e.target.style.borderColor = "var(--light-brown)")}
+                      placeholder="Google search, LinkedIn, referral, industry event..."
                     />
                   </div>
-                </div>
 
-                <div>
-                  <label className="block text-sm font-medium mb-2" style={{ color: "var(--text-secondary)" }}>
-                    {"We're listening - Start typing! *"}
+                  {/* Consent */}
+                  <label className="flex items-start gap-3 text-sm cursor-pointer">
+                    <input
+                      type="checkbox"
+                      name="consent"
+                      checked={!!formData.consent}
+                      onChange={handleChange}
+                      className="mt-1 w-5 h-5 rounded border-2"
+                      style={{ borderColor: "var(--medium-brown)" }}
+                    />
+                    <span style={{ color: "var(--text-secondary)" }}>
+                      I agree to be contacted about my inquiry. AIzamo respects your privacy and follows enterprise-grade security practices.
+                      View our{" "}
+                      <a href="/#privacy" className="underline" style={{ color: "var(--medium-brown)" }}>
+                        Privacy Policy
+                      </a>
+                      .
+                    </span>
                   </label>
-                  <textarea
-                    name="message"
-                    value={formData.message}
-                    onChange={handleChange}
-                    required
-                    minLength={2}
-                    rows={4}
-                    aria-invalid={!isMessageValid ? "true" : "false"}
-                    aria-describedby="message-hint"
-                    className="w-full px-4 py-3 rounded-lg border-2 focus:outline-none focus:border-medium-brown transition-colors resize-vertical"
-                    style={{ backgroundColor: "var(--cream)", borderColor: "var(--light-brown)" }}
-                    placeholder="What challenges are you hoping to solve?"
-                  />
-                  <div className="min-h-[20px]">
-                    <p
-                      id="message-hint"
-                      className={`text-sm transition-opacity duration-200 ${isMessageValid ? "opacity-0" : "opacity-100"}`}
-                      style={{ color: "var(--text-secondary)" }}
-                      aria-live="polite"
+
+                  {/* Submit Button */}
+                  <div className="pt-6">
+                    <button
+                      type="submit"
+                      disabled={isSubmitting || !isFormValid}
+                      className="w-full btn btn-primary text-xl py-6 disabled:opacity-50 disabled:cursor-not-allowed transform transition-all duration-300 hover:scale-105 rounded-xl"
+                      style={{ display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 10px 25px rgba(148, 124, 112, 0.3)" }}
                     >
-                      Minimum 2 characters required.
-                    </p>
+                      {isSubmitting ? (
+                        <div className="flex items-center gap-3">
+                          <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-white" />
+                          <span>Sending Your Request...</span>
+                        </div>
+                      ) : (
+                        <div className="flex items-center gap-3">
+                          <span>Start Your AI Transformation</span>
+                          <Send size={24} />
+                        </div>
+                      )}
+                    </button>
                   </div>
-                </div>
-
-                {/* Consent + legal links */}
-                <label className="flex items-start gap-2 text-sm" style={{ color: "var(--text-secondary)" }}>
-                  <input type="checkbox" name="consent" checked={!!formData.consent} onChange={handleChange} className="mt-1" />
-                  <span>
-                    I agree to be contacted about my inquiry and understand AIzamo’s privacy-first approach.{" "}
-                    <a
-                      href="/#privacy"
-                      className="underline"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
-                      }}
-                    >
-                      Privacy Policy
-                    </a>{" "}
-                    &{" "}
-                    <a
-                      href="/#terms"
-                      className="underline"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
-                      }}
-                    >
-                      Terms &amp; Conditions
-                    </a>
-                    .
-                  </span>
-                </label>
-
-                <button
-                  type="submit"
-                  disabled={isSubmitting || !isFormValid}
-                  className="w-full btn btn-primary text-lg py-4 disabled:opacity-50 disabled:cursor-not-allowed"
-                  style={{ display: "flex", alignItems: "center", justifyContent: "center" }}
-                >
-                  {isSubmitting ? (
-                    <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                      <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
-                      <span>Sending...</span>
-                    </div>
-                  ) : (
-                    <div style={{ display: "flex", alignItems: "center", gap: "4px" }}>
-                      <span>Send Message</span>
-                      <Send size={20} />
-                    </div>
-                  )}
-                </button>
-              </form>
+                </form>
+              </div>
             </div>
 
-            {/* Side: Calendly + Get in Touch + Why + FAQs + extra CTAs */}
-            <div className="space-y-8">
-              {/* Book a call */}
-              <div className="p-8 rounded-2xl text-center" style={{ backgroundColor: "var(--light-brown)" }}>
-                <Calendar size={48} className="mx-auto mb-4" style={{ color: "var(--medium-brown)" }} />
-                <h3 className="text-2xl font-bold mb-4" style={{ color: "var(--darkest-brown)" }}>
-                  Prefer to talk?
+            {/* Sidebar - 1/3 width */}
+            <div className="lg:col-span-1 space-y-8">
+              {/* Instant Consultation */}
+              <div className="rounded-2xl p-8 text-center border-2" style={{ backgroundColor: "var(--cream)", borderColor: "var(--medium-brown)" }}>
+                <div className="w-16 h-16 mx-auto mb-4 rounded-full flex items-center justify-center" style={{ backgroundColor: "var(--medium-brown)" }}>
+                  <Calendar size={28} color="white" />
+                </div>
+                <h3 className="text-xl font-bold mb-3" style={{ color: "var(--darkest-brown)" }}>
+                  Prefer to Talk?
                 </h3>
-                <p className="text-lg mb-6" style={{ color: "var(--text-secondary)" }}>
-                  Book a free 30-minute consultation to discuss priorities and next steps.
+                <p className="mb-6" style={{ color: "var(--text-secondary)" }}>
+                  Schedule a strategic consultation with our AI automation experts.
                 </p>
-
                 <CalendlyButton
                   url={calendlyUrl}
                   name={prefillName}
                   email={formData.email}
                   utm={{ source: "website", campaign: "get-started-cta" }}
-                  className="btn btn-primary text-lg px-8 py-4"
+                  className="btn btn-secondary-light w-full py-3 rounded-xl"
                   onClick={handleCalendlyClick}
                 >
-                  Book Free Consultation
+                  Book Strategy Call
                 </CalendlyButton>
               </div>
 
-              {/* NEW: Get in Touch (direct contact info) */}
-              <div className="p-8 rounded-2xl" style={{ backgroundColor: "var(--white)" }}>
-                <h3 className="text-2xl font-bold mb-6" style={{ color: "var(--darkest-brown)" }}>
-                  Get in Touch
+              {/* Direct Contact */}
+              <div className="rounded-2xl p-8 border-2" style={{ backgroundColor: "var(--white)", borderColor: "var(--light-brown)" }}>
+                <h3 className="text-xl font-bold mb-6" style={{ color: "var(--darkest-brown)" }}>
+                  Direct Contact
                 </h3>
                 <div className="space-y-4">
-                  <div className="flex items-center">
-                    <Mail size={20} className="mr-4" style={{ color: "var(--medium-brown)" }} />
-                    <a
-                      href="mailto:automate@aizamo.com"
-                      style={{ color: "var(--text-secondary)" }}
-                      className="hover:underline"
-                      onClick={() => track("contact_link_click", { type: "email", location: "get-started-sidebar" })}
-                    >
-                      automate@aizamo.com
-                    </a>
+                  <div className="flex items-center gap-4">
+                    <div className="w-10 h-10 rounded-full flex items-center justify-center" style={{ backgroundColor: "var(--cream)" }}>
+                      <Mail size={18} style={{ color: "var(--medium-brown)" }} />
+                    </div>
+                    <div>
+                      <div className="text-sm font-medium" style={{ color: "var(--text-light)" }}>Email</div>
+                      <a href="mailto:automate@aizamo.com" className="hover:underline" style={{ color: "var(--darkest-brown)" }}>
+                        automate@aizamo.com
+                      </a>
+                    </div>
                   </div>
-                  <div className="flex items-center">
-                    <Phone size={20} className="mr-4" style={{ color: "var(--medium-brown)" }} />
-                    <a
-                      href="tel:+14038003135"
-                      style={{ color: "var(--text-secondary)" }}
-                      className="hover:underline"
-                      onClick={() => track("contact_link_click", { type: "phone", location: "get-started-sidebar" })}
-                    >
-                      +1 (403) 800-3135
-                    </a>
+                  <div className="flex items-center gap-4">
+                    <div className="w-10 h-10 rounded-full flex items-center justify-center" style={{ backgroundColor: "var(--cream)" }}>
+                      <Phone size={18} style={{ color: "var(--medium-brown)" }} />
+                    </div>
+                    <div>
+                      <div className="text-sm font-medium" style={{ color: "var(--text-light)" }}>Phone</div>
+                      <a href="tel:+14038003135" className="hover:underline" style={{ color: "var(--darkest-brown)" }}>
+                        +1 (403) 800-3135
+                      </a>
+                    </div>
                   </div>
-                  <div className="flex items-center">
-                    <MapPin size={20} className="mr-4" style={{ color: "var(--medium-brown)" }} />
-                    <span style={{ color: "var(--text-secondary)" }}>Remote Services Globally</span>
+                  <div className="flex items-center gap-4">
+                    <div className="w-10 h-10 rounded-full flex items-center justify-center" style={{ backgroundColor: "var(--cream)" }}>
+                      <MapPin size={18} style={{ color: "var(--medium-brown)" }} />
+                    </div>
+                    <div>
+                      <div className="text-sm font-medium" style={{ color: "var(--text-light)" }}>Service Area</div>
+                      <span style={{ color: "var(--darkest-brown)" }}>Global Remote Services</span>
+                    </div>
                   </div>
-                </div>
-
-                <div className="mt-6 pt-6 border-t" style={{ borderColor: "var(--light-brown)" }}>
-                  <h4 className="font-semibold mb-2" style={{ color: "var(--darkest-brown)" }}>
-              
-                  </h4>
-                  
                 </div>
               </div>
 
-              {/* Why choose us */}
-              <div className="p-8 rounded-2xl" style={{ backgroundColor: "var(--white)" }}>
-                <h3 className="text-2xl font-bold mb-4" style={{ color: "var(--darkest-brown)" }}>
-                  Why AIzamo?
+              {/* Enterprise Features */}
+              <div className="rounded-2xl p-8 border-2" style={{ backgroundColor: "var(--white)", borderColor: "var(--light-brown)" }}>
+                <h3 className="text-xl font-bold mb-6" style={{ color: "var(--darkest-brown)" }}>
+                  Enterprise Advantages
                 </h3>
-                <ul className="space-y-3">
+                <div className="space-y-4">
                   {[
-                    { icon: <Shield size={18} />, text: "Privacy-first approach to your data." },
-                    { icon: <BadgeCheck size={18} />, text: "Outcome-driven pilots that show ROI early." },
-                    { icon: <BookOpen size={18} />, text: "Clear documentation and handover—no black boxes." },
-                  ].map((item, idx) => (
-                    <li key={idx} className="flex items-center">
-                      <div className="w-6 h-6 rounded-full flex items-center justify-center mr-3" style={{ backgroundColor: "var(--medium-brown)", color: "#fff" }}>
-                        {item.icon}
+                    { icon: <Shield size={16} />, text: "SOC 2 compliant infrastructure" },
+                    { icon: <Lock size={16} />, text: "NDA available upon request" },
+                    { icon: <BadgeCheck size={16} />, text: "Dedicated success manager" },
+                    { icon: <Clock size={16} />, text: "24/7 monitoring & support" },
+                    { icon: <BookOpen size={16} />, text: "Complete documentation handover" },
+                  ].map((feature, i) => (
+                    <div key={i} className="flex items-center gap-3">
+                      <div className="w-8 h-8 rounded-full flex items-center justify-center" style={{ backgroundColor: "var(--cream)" }}>
+                        <div style={{ color: "var(--medium-brown)" }}>{feature.icon}</div>
                       </div>
-                      <span style={{ color: "var(--text-secondary)" }}>{item.text}</span>
-                    </li>
+                      <span className="text-sm" style={{ color: "var(--text-secondary)" }}>{feature.text}</span>
+                    </div>
                   ))}
-                </ul>
+                </div>
               </div>
 
-              {/* FAQs */}
-              <div className="p-6 rounded-2xl" style={{ backgroundColor: "var(--white)" }}>
-                <h4 className="text-lg font-semibold mb-3" style={{ color: "var(--darkest-brown)" }}>
-                  FAQs
-                </h4>
-                <details className="mb-2" onToggle={(e) => e.currentTarget.open && track("faq_expand", { question: "How soon can we start?" })}>
-                  <summary className="cursor-pointer">How soon can we start?</summary>
-                  <p style={{ color: "var(--text-secondary)" }} className="mt-2">
-                    Typically within 1–2 weeks after scoping. We’ll confirm timeline on our first call.
-                  </p>
-                </details>
-                <details className="mb-2" onToggle={(e) => e.currentTarget.open && track("faq_expand", { question: "Do you work with our stack?" })}>
-                  <summary className="cursor-pointer">Do you work with our stack?</summary>
-                  <p style={{ color: "var(--text-secondary)" }} className="mt-2">
-                    Most likely. We integrate with popular CRMs, ERPs, data tools, and custom systems.
-                  </p>
-                </details>
-                <details onToggle={(e) => e.currentTarget.open && track("faq_expand", { question: "Can you sign an NDA?" })}>
-                  <summary className="cursor-pointer">Can you sign an NDA?</summary>
-                  <p style={{ color: "var(--text-secondary)" }} className="mt-2">
-                    Yes—our privacy-first approach includes NDA on request prior to deep scoping.
-                  </p>
-                </details>
-              </div>
-
-              {/* Extra CTAs */}
-              <div className="flex flex-col sm:flex-row gap-3">
+              {/* Quick Links */}
+              <div className="space-y-3">
                 <CTAButton to="/solutions" label="View Solutions" variant="light" fullWidth />
-                <CTAButton to="/pricing" label="View Pricing" variant="light" fullWidth />
+                <CTAButton to="/case-studies" label="Success Stories" variant="light" fullWidth />
+                <CTAButton to="/pricing" label="Pricing Guide" variant="light" fullWidth />
               </div>
+            </div>
+          </div>
+
+          {/* What You Get Section */}
+          <div className="mt-20 max-w-6xl mx-auto">
+            <h2 className="text-3xl font-bold text-center mb-12" style={{ color: "var(--darkest-brown)" }}>
+              What You Can Expect
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {[
+                { icon: <TrendingUp size={24} />, title: "Measurable ROI", desc: "Track concrete improvements in efficiency, revenue, and cost savings" },
+                { icon: <Zap size={24} />, title: "Rapid Implementation", desc: "See results within weeks, not months, with our proven methodologies" },
+                { icon: <Shield size={24} />, title: "Enterprise Security", desc: "Bank-level security protocols and compliance standards" },
+                { icon: <Users size={24} />, title: "Expert Team", desc: "Work directly with senior AI engineers and automation specialists" },
+                { icon: <BookOpen size={24} />, title: "Knowledge Transfer", desc: "Complete documentation and team training for long-term success" },
+                { icon: <Target size={24} />, title: "Strategic Alignment", desc: "Solutions designed specifically for your industry and business model" },
+              ].map((item, i) => (
+                <div
+                  key={i}
+                  className="text-center p-6 rounded-xl border-2 hover:shadow-lg transition-all duration-300"
+                  style={{ backgroundColor: "var(--white)", borderColor: "var(--light-brown)" }}
+                >
+                  <div className="w-16 h-16 mx-auto mb-4 rounded-full flex items-center justify-center" style={{ backgroundColor: "var(--cream)" }}>
+                    <div style={{ color: "var(--medium-brown)" }}>{item.icon}</div>
+                  </div>
+                  <h3 className="text-lg font-semibold mb-2" style={{ color: "var(--darkest-brown)" }}>
+                    {item.title}
+                  </h3>
+                  <p className="text-sm" style={{ color: "var(--text-secondary)" }}>
+                    {item.desc}
+                  </p>
+                </div>
+              ))}
             </div>
           </div>
         </div>

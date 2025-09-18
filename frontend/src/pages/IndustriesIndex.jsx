@@ -1,8 +1,8 @@
 // frontend/src/pages/IndustriesIndex.jsx
 import React from 'react';
-import { Link } from 'react-router-dom';
 import { industries } from '@/data/industries';
-import { Home, Wrench, GraduationCap, ArrowRight, Clock, TrendingUp, Users } from 'lucide-react';
+import CTAButton from '@/components/CTAButton';
+import { Home, Wrench, GraduationCap, Clock, TrendingUp, Users } from 'lucide-react';
 
 const industryIcons = {
   'real-estate': Home,
@@ -17,13 +17,13 @@ const industryStats = {
     timeSaved: '40-120 hrs/mo'
   },
   'home-services': {
-    leadTime: '< 2 minutes', 
+    leadTime: '< 2 minutes',
     conversion: '20-50%',
     timeSaved: '25+ hrs/mo'
   },
   'childcare-education': {
     leadTime: '< 5 minutes',
-    conversion: '30-60%', 
+    conversion: '30-60%',
     timeSaved: '30+ hrs/week'
   }
 };
@@ -41,7 +41,7 @@ export default function IndustriesIndex() {
             Industries We Serve
           </h1>
           <p className="text-xl max-w-4xl mx-auto leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-            Deploy proven automation workflows specifically designed for your industry—without the guesswork, 
+            Deploy proven automation workflows specifically designed for your industry—without the guesswork,
             trial and error, or months of development time.
           </p>
         </div>
@@ -53,7 +53,7 @@ export default function IndustriesIndex() {
               Why Industry-Specific Automation Matters
             </h2>
             <p className="text-lg max-w-3xl mx-auto" style={{ color: 'var(--text-secondary)' }}>
-              Generic automation tools require months of customization. Our industry-specific solutions 
+              Generic automation tools require months of customization. Our industry-specific solutions
               deploy in weeks because we understand your unique workflows, customer journey, and business challenges.
             </p>
           </div>
@@ -102,7 +102,7 @@ export default function IndustriesIndex() {
           {industries.map((industry) => {
             const IconComponent = industryIcons[industry.slug] || Home;
             const stats = industryStats[industry.slug] || {};
-            
+
             return (
               <div
                 key={industry.slug}
@@ -119,8 +119,10 @@ export default function IndustriesIndex() {
                   {/* Main Content */}
                   <div className="md:col-span-2 p-8">
                     <div className="flex items-start gap-4 mb-6">
-                      <div className="flex-shrink-0 w-16 h-16 rounded-full flex items-center justify-center" 
-                           style={{ backgroundColor: 'var(--medium-brown)' }}>
+                      <div
+                        className="flex-shrink-0 w-16 h-16 rounded-full flex items-center justify-center"
+                        style={{ backgroundColor: 'var(--medium-brown)' }}
+                      >
                         <IconComponent size={28} color="white" />
                       </div>
                       <div className="flex-grow">
@@ -128,8 +130,10 @@ export default function IndustriesIndex() {
                           <h2 className="text-2xl md:text-3xl font-bold" style={{ color: 'var(--darkest-brown)' }}>
                             {industry.title}
                           </h2>
-                          <span className="text-xs font-medium px-3 py-1 rounded-full border" 
-                                style={{ borderColor: 'var(--medium-brown)', color: 'var(--medium-brown)', backgroundColor: 'rgba(148, 124, 112, 0.1)' }}>
+                          <span
+                            className="text-xs font-medium px-3 py-1 rounded-full border"
+                            style={{ borderColor: 'var(--medium-brown)', color: 'var(--medium-brown)', backgroundColor: 'rgba(148, 124, 112, 0.1)' }}
+                          >
                             Specialized
                           </span>
                         </div>
@@ -144,97 +148,74 @@ export default function IndustriesIndex() {
                       {industry.slug === 'real-estate' && (
                         <>
                           <div className="flex items-center gap-3">
-                            <div className="w-2 h-2 rounded-full" style={{ backgroundColor: 'var(--medium-brown)' }}></div>
-                            <span className="text-sm" style={{ color: 'var(--text-secondary)' }}>
-                              Sub-60s speed-to-lead response
-                            </span>
+                            <div className="w-2 h-2 rounded-full" style={{ backgroundColor: 'var(--medium-brown)' }} />
+                            <span className="text-sm" style={{ color: 'var(--text-secondary)' }}>Sub-60s speed-to-lead response</span>
                           </div>
                           <div className="flex items-center gap-3">
-                            <div className="w-2 h-2 rounded-full" style={{ backgroundColor: 'var(--medium-brown)' }}></div>
-                            <span className="text-sm" style={{ color: 'var(--text-secondary)' }}>
-                              Automated listing alerts & follow-ups
-                            </span>
+                            <div className="w-2 h-2 rounded-full" style={{ backgroundColor: 'var(--medium-brown)' }} />
+                            <span className="text-sm" style={{ color: 'var(--text-secondary)' }}>Automated listing alerts & follow-ups</span>
                           </div>
                           <div className="flex items-center gap-3">
-                            <div className="w-2 h-2 rounded-full" style={{ backgroundColor: 'var(--medium-brown)' }}></div>
-                            <span className="text-sm" style={{ color: 'var(--text-secondary)' }}>
-                              Smart appointment scheduling
-                            </span>
+                            <div className="w-2 h-2 rounded-full" style={{ backgroundColor: 'var(--medium-brown)' }} />
+                            <span className="text-sm" style={{ color: 'var(--text-secondary)' }}>Smart appointment scheduling</span>
                           </div>
                           <div className="flex items-center gap-3">
-                            <div className="w-2 h-2 rounded-full" style={{ backgroundColor: 'var(--medium-brown)' }}></div>
-                            <span className="text-sm" style={{ color: 'var(--text-secondary)' }}>
-                              Review generation & management
-                            </span>
+                            <div className="w-2 h-2 rounded-full" style={{ backgroundColor: 'var(--medium-brown)' }} />
+                            <span className="text-sm" style={{ color: 'var(--text-secondary)' }}>Review generation & management</span>
                           </div>
                         </>
                       )}
                       {industry.slug === 'home-services' && (
                         <>
                           <div className="flex items-center gap-3">
-                            <div className="w-2 h-2 rounded-full" style={{ backgroundColor: 'var(--medium-brown)' }}></div>
-                            <span className="text-sm" style={{ color: 'var(--text-secondary)' }}>
-                              Instant quote request handling
-                            </span>
+                            <div className="w-2 h-2 rounded-full" style={{ backgroundColor: 'var(--medium-brown)' }} />
+                            <span className="text-sm" style={{ color: 'var(--text-secondary)' }}>Instant quote request handling</span>
                           </div>
                           <div className="flex items-center gap-3">
-                            <div className="w-2 h-2 rounded-full" style={{ backgroundColor: 'var(--medium-brown)' }}></div>
-                            <span className="text-sm" style={{ color: 'var(--text-secondary)' }}>
-                              Tech dispatch & routing
-                            </span>
+                            <div className="w-2 h-2 rounded-full" style={{ backgroundColor: 'var(--medium-brown)' }} />
+                            <span className="text-sm" style={{ color: 'var(--text-secondary)' }}>Tech dispatch & routing</span>
                           </div>
                           <div className="flex items-center gap-3">
-                            <div className="w-2 h-2 rounded-full" style={{ backgroundColor: 'var(--medium-brown)' }}></div>
-                            <span className="text-sm" style={{ color: 'var(--text-secondary)' }}>
-                              Service reminders & follow-ups
-                            </span>
+                            <div className="w-2 h-2 rounded-full" style={{ backgroundColor: 'var(--medium-brown)' }} />
+                            <span className="text-sm" style={{ color: 'var(--text-secondary)' }}>Service reminders & follow-ups</span>
                           </div>
                           <div className="flex items-center gap-3">
-                            <div className="w-2 h-2 rounded-full" style={{ backgroundColor: 'var(--medium-brown)' }}></div>
-                            <span className="text-sm" style={{ color: 'var(--text-secondary)' }}>
-                              Customer satisfaction tracking
-                            </span>
+                            <div className="w-2 h-2 rounded-full" style={{ backgroundColor: 'var(--medium-brown)' }} />
+                            <span className="text-sm" style={{ color: 'var(--text-secondary)' }}>Customer satisfaction tracking</span>
                           </div>
                         </>
                       )}
                       {industry.slug === 'childcare-education' && (
                         <>
                           <div className="flex items-center gap-3">
-                            <div className="w-2 h-2 rounded-full" style={{ backgroundColor: 'var(--medium-brown)' }}></div>
-                            <span className="text-sm" style={{ color: 'var(--text-secondary)' }}>
-                              Tour booking & reminders
-                            </span>
+                            <div className="w-2 h-2 rounded-full" style={{ backgroundColor: 'var(--medium-brown)' }} />
+                            <span className="text-sm" style={{ color: 'var(--text-secondary)' }}>Tour booking & reminders</span>
                           </div>
                           <div className="flex items-center gap-3">
-                            <div className="w-2 h-2 rounded-full" style={{ backgroundColor: 'var(--medium-brown)' }}></div>
-                            <span className="text-sm" style={{ color: 'var(--text-secondary)' }}>
-                              Enrollment waitlist management
-                            </span>
+                            <div className="w-2 h-2 rounded-full" style={{ backgroundColor: 'var(--medium-brown)' }} />
+                            <span className="text-sm" style={{ color: 'var(--text-secondary)' }}>Enrollment waitlist management</span>
                           </div>
                           <div className="flex items-center gap-3">
-                            <div className="w-2 h-2 rounded-full" style={{ backgroundColor: 'var(--medium-brown)' }}></div>
-                            <span className="text-sm" style={{ color: 'var(--text-secondary)' }}>
-                              Parent communication automation
-                            </span>
+                            <div className="w-2 h-2 rounded-full" style={{ backgroundColor: 'var(--medium-brown)' }} />
+                            <span className="text-sm" style={{ color: 'var(--text-secondary)' }}>Parent communication automation</span>
                           </div>
                           <div className="flex items-center gap-3">
-                            <div className="w-2 h-2 rounded-full" style={{ backgroundColor: 'var(--medium-brown)' }}></div>
-                            <span className="text-sm" style={{ color: 'var(--text-secondary)' }}>
-                              Billing & payment processing
-                            </span>
+                            <div className="w-2 h-2 rounded-full" style={{ backgroundColor: 'var(--medium-brown)' }} />
+                            <span className="text-sm" style={{ color: 'var(--text-secondary)' }}>Billing & payment processing</span>
                           </div>
                         </>
                       )}
                     </div>
 
-                    <Link
+                    {/* Primary CTA — now clipped to show flowing bg */}
+                    <CTAButton
+                      label="View Industry Solutions"
                       to={`/industries/${industry.slug}`}
-                      className="inline-flex items-center gap-2 px-6 py-3 rounded-xl font-semibold transition-all hover:shadow-lg transform hover:-translate-y-0.5"
-                      style={{ backgroundColor: 'var(--medium-brown)', color: 'white' }}
-                    >
-                      View Industry Solutions
-                      <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
-                    </Link>
+                      variant="dark"
+                      size="md"
+                      useNavLink
+                      className="rounded-xl transform hover:-translate-y-0.5"
+                    />
                   </div>
 
                   {/* Stats Sidebar */}
@@ -242,7 +223,7 @@ export default function IndustriesIndex() {
                     <h3 className="text-lg font-semibold mb-6" style={{ color: 'var(--darkest-brown)' }}>
                       Typical Results
                     </h3>
-                    
+
                     <div className="space-y-6">
                       <div className="text-center">
                         <div className="text-2xl font-bold mb-1" style={{ color: 'var(--darkest-brown)' }}>
@@ -252,7 +233,7 @@ export default function IndustriesIndex() {
                           Response Time
                         </div>
                       </div>
-                      
+
                       <div className="text-center">
                         <div className="text-2xl font-bold mb-1" style={{ color: 'var(--darkest-brown)' }}>
                           +{stats.conversion}
@@ -261,7 +242,7 @@ export default function IndustriesIndex() {
                           Conversion Lift
                         </div>
                       </div>
-                      
+
                       <div className="text-center">
                         <div className="text-2xl font-bold mb-1" style={{ color: 'var(--darkest-brown)' }}>
                           {stats.timeSaved}
@@ -288,31 +269,32 @@ export default function IndustriesIndex() {
         </section>
 
         {/* CTA Section */}
-        <section className="text-center py-12 px-8 rounded-2xl border-2" 
-                 style={{ backgroundColor: 'var(--white)', borderColor: 'var(--light-brown)' }}>
+        <section className="text-center py-12 px-8 rounded-2xl border-2" style={{ backgroundColor: 'var(--white)', borderColor: 'var(--light-brown)' }}>
           <h2 className="text-2xl font-bold mb-4" style={{ color: 'var(--darkest-brown)' }}>
             Don't See Your Industry?
           </h2>
           <p className="text-lg mb-8 max-w-2xl mx-auto" style={{ color: 'var(--text-secondary)' }}>
-            We work with businesses across many verticals. Get a custom strategy consultation 
+            We work with businesses across many verticals. Get a custom strategy consultation
             to see how our automation approach can transform your specific business model.
           </p>
 
           <div className="flex flex-wrap gap-4 justify-center">
-            <Link
+            <CTAButton
+              label="Get Custom Strategy"
               to="/get-started"
-              className="px-8 py-4 rounded-xl text-white font-semibold hover:shadow-lg transition-all transform hover:-translate-y-0.5"
-              style={{ background: 'var(--medium-brown)' }}
-            >
-              Get Custom Strategy
-            </Link>
-            <Link
+              variant="dark"
+              size="lg"
+              useNavLink
+              className="rounded-xl transform hover:-translate-y-0.5"
+            />
+            <CTAButton
+              label="Browse All Solutions"
               to="/solutions"
-              className="px-8 py-4 rounded-xl border-2 font-semibold hover:shadow-lg transition-all transform hover:-translate-y-0.5"
-              style={{ borderColor: 'var(--medium-brown)', color: 'var(--medium-brown)' }}
-            >
-              Browse All Solutions
-            </Link>
+              variant="light"
+              size="lg"
+              useNavLink
+              className="rounded-xl transform hover:-translate-y-0.5"
+            />
           </div>
         </section>
       </div>

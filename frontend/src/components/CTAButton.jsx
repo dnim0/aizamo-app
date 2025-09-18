@@ -3,9 +3,9 @@ import React from "react";
 import { Link, NavLink } from "react-router-dom";
 
 /**
- * CTAButton (arrowless)
- * - variant: "dark"  -> .btn .btn-primary
- *            "light" -> .btn .btn-secondary-dark
+ * CTAButton - Two main variants with clear visual contrast
+ * - variant: "dark"  -> .btn .btn-primary (dark button with light border)
+ *            "light" -> .btn .btn-secondary-light (light button with dark border)
  * - size: "sm" | "md" | "lg"
  * - to: route path for Link/NavLink (e.g., "/get-started")
  * - useNavLink: true to use NavLink instead of Link
@@ -23,8 +23,18 @@ const CTAButton = ({
   style,
   ...rest
 }) => {
-  const variantClass =
-    variant === "light" ? "btn-secondary-dark" : "btn-primary";
+  // Map variant to CSS class - Updated to use new secondary-light class
+  const getVariantClass = (variant) => {
+    switch (variant) {
+      case "light":
+        return "btn-secondary-light"; // Light secondary CTA with dark border
+      case "dark":
+      default:
+        return "btn-primary"; // Dark primary CTA with light border
+    }
+  };
+
+  const variantClass = getVariantClass(variant);
 
   const sizeClass =
     size === "sm"

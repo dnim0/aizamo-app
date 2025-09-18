@@ -1,8 +1,8 @@
 // frontend/src/pages/CaseStudies.jsx
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, TrendingUp, Clock, Users, Target, CheckCircle, Play, Building, Home, GraduationCap } from 'lucide-react';
-import CTAButton from '@/components/CTAButton';
+import { ArrowRight, TrendingUp, Clock, Users, Target, CheckCircle, Play, Building, Home, GraduationCap, Wrench } from 'lucide-react';
+import CTAButton from '../components/CTAButton';
 
 export default function CaseStudies() {
   const [activeFilter, setActiveFilter] = useState('all');
@@ -91,8 +91,8 @@ export default function CaseStudies() {
 
   const industries = [
     { key: 'all', label: 'All Industries', icon: Target },
-    { key: 'real-estate', label: 'Real Estate', icon: Building },
-    { key: 'home-services', label: 'Home Services', icon: Home },
+    { key: 'real-estate', label: 'Real Estate', icon: Home },
+    { key: 'home-services', label: 'Home Services', icon: Wrench },
     { key: 'childcare-education', label: 'Childcare & Education', icon: GraduationCap }
   ];
 
@@ -115,12 +115,13 @@ export default function CaseStudies() {
         }}
         onClick={() => onClick(isExpanded ? null : caseStudy.id)}
       >
-        {/* Header */}
+        {/* Header with Industry Icon */}
         <div className="flex items-start justify-between mb-6">
           <div className="flex items-center gap-4">
-            <div className="w-12 h-12 rounded-full flex items-center justify-center" 
+            {/* Industry Icon */}
+            <div className="w-16 h-16 rounded-full flex items-center justify-center flex-shrink-0" 
                  style={{ backgroundColor: 'var(--medium-brown)' }}>
-              <IconComponent size={24} color="white" />
+              <IconComponent size={28} color="white" />
             </div>
             <div>
               <h3 className="text-xl font-bold" style={{ color: 'var(--darkest-brown)' }}>
@@ -358,16 +359,13 @@ export default function CaseStudies() {
               to="/get-started"
               variant="dark"
               size="lg"
-              useNavLink
             />
-            <Link 
-              to="/industries" 
-              className="inline-flex items-center gap-2 px-8 py-4 rounded-xl border-2 font-semibold hover:shadow-lg transition-all transform hover:-translate-y-0.5"
-              style={{ borderColor: 'var(--medium-brown)', color: 'var(--medium-brown)' }}
-            >
-              View Industry Solutions
-              <ArrowRight size={16} />
-            </Link>
+            <CTAButton
+              label="View Industry Solutions"
+              to="/industries"
+              variant="light"
+              size="lg"
+            />
           </div>
 
           {/* Trust Indicators */}
@@ -378,11 +376,11 @@ export default function CaseStudies() {
             </div>
             <div className="flex items-center justify-center gap-2" style={{ color: 'var(--text-light)' }}>
               <CheckCircle size={16} />
-              <span>Complete system ownership & documentation</span>
+              <span>Expert monitoring & optimization included</span>
             </div>
             <div className="flex items-center justify-center gap-2" style={{ color: 'var(--text-light)' }}>
               <CheckCircle size={16} />
-              <span>30-day optimization & training included</span>
+              <span>30-day training & support period</span>
             </div>
           </div>
         </section>
