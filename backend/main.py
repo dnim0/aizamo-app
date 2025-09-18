@@ -73,7 +73,7 @@ BUILD_DIR = os.getenv("BUILD_DIR", "build")
 app = FastAPI(
     title="AIzamo AI Solutions",
     description="Full-Stack Website - AIzamo AI Solutions",
-    version="1.4.2",
+    version="1.4.3",
 )
 api_router = APIRouter(prefix="/api")
 
@@ -98,8 +98,9 @@ class ContactFormSubmission(BaseModel):
     phone: Optional[str] = Field(None, max_length=32)
     service: str = Field(..., min_length=1)
     message: str = Field(..., min_length=2, max_length=2000)
-    # NEW: capture discovery source from client
+    # NEW: capture discovery + investment range
     hearAbout: Optional[str] = Field(None, max_length=200)
+    budget: Optional[str] = Field(None, max_length=100)
     timestamp: datetime = Field(default_factory=datetime.utcnow)
     status: str = Field(default="new")
 
@@ -124,8 +125,9 @@ class ContactFormCreate(BaseModel):
     phone: Optional[str] = Field(None, max_length=32)
     service: str = Field(..., min_length=1)
     message: str = Field(..., min_length=2, max_length=2000)
-    # NEW: allow optional hearAbout from client
+    # NEW: allow optional hearAbout + budget from client
     hearAbout: Optional[str] = Field(None, max_length=200)
+    budget: Optional[str] = Field(None, max_length=100)
 
     @validator("phone", pre=True)
     def format_phone(cls, v):
@@ -170,7 +172,8 @@ async def parse_contact_request(request: Request) -> ContactFormCreate:
                 "phone",
                 "service",
                 "message",
-                "hearAbout",  # NEW: include discovery source when form-encoded
+                "hearAbout",  # NEW
+                "budget",     # NEW
             )
         }
     try:
@@ -263,7 +266,8 @@ async def send_email(contact: ContactFormSubmission) -> bool:
         f"Phone: {contact.phone or ''}",
         f"Company: {contact.company or ''}",
         f"Service: {contact.service}",
-        f"How did you discover us: {contact.hearAbout or ''}",  # NEW: include in SMTP body
+        f"Investment Range: {contact.budget or ''}",   # NEW
+        f"How did you discover us: {contact.hearAbout or ''}",
         "",
         "Message:",
         contact.message,
@@ -280,7 +284,8 @@ async def send_email(contact: ContactFormSubmission) -> bool:
                 "phone": contact.phone or "",
                 "time": _now_local_str(),
                 "message": contact.message,
-                "hear_about": contact.hearAbout or "",  # NEW: map to template var
+                "hear_about": contact.hearAbout or "",
+                "budget": contact.budget or "",           # NEW
             }
         )
     except Exception as e:
@@ -351,7 +356,8 @@ async def test_emailjs_get():
             "email": "test@aizamo.com",
             "message": "Server test /api/test-emailjs",
             "time": _now_local_str(),
-            "hear_about": "Test Source",  # NEW: quick smoke for template var
+            "hear_about": "Test Source",
+            "budget": "Under $2,500",  # NEW smoke value
         },
     }
     if EMAILJS_PRIVATE_KEY:
