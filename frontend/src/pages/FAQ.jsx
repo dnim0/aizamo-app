@@ -1,6 +1,5 @@
 // File: frontend/src/pages/FAQ.jsx
 import React, { useState, useEffect } from "react";
-import { Helmet } from "react-helmet-async";
 import { Search, MessageCircle, Clock, Users, Zap, Shield, BookOpen, Phone } from "lucide-react";
 import FAQAccordion from "@/components/faq/FAQAccordion";
 import { faqItems } from "@/components/faq/faqItems";
@@ -74,25 +73,24 @@ export default function FAQ() {
 
   return (
     <>
-      <Helmet>
-        <title>Frequently Asked Questions - AIzamo AI Automation Solutions</title>
-        <meta name="description" content="Get answers to common questions about AIzamo's AI automation solutions, pricing, implementation, integrations, and support. Learn how we help SMBs automate workflows, CRM, and business processes." />
-        <meta name="keywords" content="AIzamo FAQ, AI automation questions, business automation help, CRM integration, workflow automation support, pricing questions" />
-        
-        {/* Open Graph tags */}
-        <meta property="og:title" content="FAQ - AIzamo AI Automation Solutions" />
-        <meta property="og:description" content="Common questions about AI automation solutions for SMBs. Learn about pricing, integrations, implementation, and support." />
-        <meta property="og:url" content="https://aizamo.com/faq" />
-        <meta property="og:type" content="website" />
-        
-        {/* Twitter tags */}
-        <meta name="twitter:card" content="summary" />
-        <meta name="twitter:title" content="FAQ - AIzamo AI Automation Solutions" />
-        <meta name="twitter:description" content="Common questions about AI automation solutions for SMBs" />
-        
-        {/* Canonical URL */}
-        <link rel="canonical" href="https://aizamo.com/faq" />
-      </Helmet>
+      {/* React 19 Native Metadata - these will be hoisted to <head> automatically */}
+      <title>Frequently Asked Questions - AIzamo AI Automation Solutions</title>
+      <meta name="description" content="Get answers to common questions about AIzamo's AI automation solutions, pricing, implementation, integrations, and support. Learn how we help SMBs automate workflows, CRM, and business processes." />
+      <meta name="keywords" content="AIzamo FAQ, AI automation questions, business automation help, CRM integration, workflow automation support, pricing questions" />
+      
+      {/* Open Graph tags */}
+      <meta property="og:title" content="FAQ - AIzamo AI Automation Solutions" />
+      <meta property="og:description" content="Common questions about AI automation solutions for SMBs. Learn about pricing, integrations, implementation, and support." />
+      <meta property="og:url" content="https://aizamo.com/faq" />
+      <meta property="og:type" content="website" />
+      
+      {/* Twitter tags */}
+      <meta name="twitter:card" content="summary" />
+      <meta name="twitter:title" content="FAQ - AIzamo AI Automation Solutions" />
+      <meta name="twitter:description" content="Common questions about AI automation solutions for SMBs" />
+      
+      {/* Canonical URL */}
+      <link rel="canonical" href="https://aizamo.com/faq" />
 
       <section className="section" style={{ backgroundColor: 'var(--cream)' }}>
         <BreadcrumbJsonLd />
