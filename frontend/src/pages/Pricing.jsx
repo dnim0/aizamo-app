@@ -14,8 +14,8 @@ export default function Pricing() {
       tiers: [
         {
           name: 'Starter',
-          price: '$1.5k-$3k',
-          monthly: '$300-$600',
+          price: '$800-$1.5k',
+          monthly: '$200-$400',
           timeline: '2 weeks',
           ideal: 'Solo agents / new teams',
           features: [
@@ -29,8 +29,8 @@ export default function Pricing() {
         },
         {
           name: 'Growth',
-          price: '$3k-$6k', 
-          monthly: '$600-$1.2k',
+          price: '$1.5k-$3.5k', 
+          monthly: '$400-$800',
           timeline: '3 weeks',
           ideal: 'Established agents / teams',
           popular: true,
@@ -46,8 +46,8 @@ export default function Pricing() {
         },
         {
           name: 'Scale',
-          price: '$6k-$12k',
-          monthly: '$1.2k-$3k', 
+          price: '$3k-$7k',
+          monthly: '$700-$1.5k', 
           timeline: '4 weeks',
           ideal: 'Teams / brokerages',
           features: [
@@ -68,8 +68,8 @@ export default function Pricing() {
       tiers: [
         {
           name: 'Starter',
-          price: '$1.5k-$3k',
-          monthly: '$300-$600',
+          price: '$800-$1.5k',
+          monthly: '$200-$400',
           timeline: '2 weeks', 
           ideal: 'Small crews',
           features: [
@@ -82,8 +82,8 @@ export default function Pricing() {
         },
         {
           name: 'Growth',
-          price: '$3k-$6k',
-          monthly: '$600-$1.2k',
+          price: '$1.5k-$3.5k',
+          monthly: '$400-$800',
           timeline: '3 weeks',
           ideal: 'Growing teams',
           popular: true,
@@ -98,8 +98,8 @@ export default function Pricing() {
         },
         {
           name: 'Scale',
-          price: '$6k-$12k',
-          monthly: '$1.2k-$3k',
+          price: '$3k-$7k',
+          monthly: '$700-$1.5k',
           timeline: '4 weeks',
           ideal: 'Multi-crew ops',
           features: [
@@ -119,8 +119,8 @@ export default function Pricing() {
       tiers: [
         {
           name: 'Starter',
-          price: '$1.5k-$3k',
-          monthly: '$300-$600',
+          price: '$800-$1.5k',
+          monthly: '$200-$400',
           timeline: '2 weeks',
           ideal: 'Single location',
           features: [
@@ -133,8 +133,8 @@ export default function Pricing() {
         },
         {
           name: 'Growth', 
-          price: '$3k-$6k',
-          monthly: '$600-$1.2k',
+          price: '$1.5k-$3.5k',
+          monthly: '$400-$800',
           timeline: '3 weeks',
           ideal: 'Multi-programs',
           popular: true,
@@ -149,8 +149,8 @@ export default function Pricing() {
         },
         {
           name: 'Scale',
-          price: '$6k-$12k',
-          monthly: '$1.2k-$3k',
+          price: '$3k-$7k',
+          monthly: '$700-$1.5k',
           timeline: '4 weeks',
           ideal: 'Multi-site orgs',
           features: [
@@ -169,25 +169,25 @@ export default function Pricing() {
     {
       name: 'Lead Response System',
       description: 'Sub-60 second automated replies with smart routing',
-      price: 'From $2k setup',
+      price: 'From $1.2k setup',
       features: ['Instant SMS/Email', 'Lead scoring', 'CRM integration', 'Follow-up sequences']
     },
     {
       name: 'Appointment Automation',
       description: 'Self-service booking with intelligent reminders',
-      price: 'From $1.5k setup', 
+      price: 'From $900 setup', 
       features: ['Calendar sync', 'No-show reduction', 'Confirmation flows', 'Rescheduling']
     },
     {
       name: 'Review Generation Engine',
       description: 'Systematic reputation building on autopilot',
-      price: 'From $1k setup',
+      price: 'From $600 setup',
       features: ['Trigger automation', 'Multi-platform posting', 'Response management', 'Analytics']
     },
     {
       name: 'Multi-Channel Nurture',
       description: 'Keep prospects engaged across all touchpoints',  
-      price: 'From $2.5k setup',
+      price: 'From $1.5k setup',
       features: ['Email sequences', 'SMS campaigns', 'Voice drops', 'Social follow-up']
     }
   ];
