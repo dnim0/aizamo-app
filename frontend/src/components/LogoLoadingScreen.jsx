@@ -8,14 +8,53 @@ const LOADING_PHASES = [
   { text: 'Finalizing architecture', duration: 500 }
 ];
 
+// Bot detection function
+const isBotUserAgent = () => {
+  if (typeof navigator === 'undefined') return false;
+  
+  const botPatterns = [
+    'googlebot', 'bingbot', 'slurp', 'duckduckbot', 'baiduspider',
+    'yandexbot', 'facebookexternalhit', 'twitterbot', 'rogerbot',
+    'linkedinbot', 'embedly', 'quora link preview', 'showyoubot',
+    'outbrain', 'pinterest', 'developers.google.com', 'slackbot',
+    'vkshare', 'w3c_validator', 'redditbot', 'applebot', 'whatsapp',
+    'flipboard', 'tumblr', 'bitlybot', 'skypeuripreview', 'nuzzel',
+    'discordbot', 'google page speed', 'qwantify', 'pinterestbot',
+    'chrome-lighthouse', 'headlesschrome', 'phantomjs', 'selenium'
+  ];
+  
+  const userAgent = navigator.userAgent.toLowerCase();
+  return botPatterns.some(pattern => userAgent.includes(pattern));
+};
+
 const EnhancedAIzamoLoader = ({ onComplete }) => {
   const [isAnimating, setIsAnimating] = useState(true);
   const [currentPhase, setCurrentPhase] = useState(0);
   const [progress, setProgress] = useState(0);
   const [showContent, setShowContent] = useState(false);
+  const [isBot] = useState(() => isBotUserAgent());
 
   useEffect(() => {
-    // Fade in content after initial mount
+    // If it's a bot, skip the loading screen immediately
+    if (isBot) {
+      // Signal that content is ready for bots
+      if (typeof window !== 'undefined') {
+        window.prerenderReady = true;
+        
+        // Add prerender status code
+        const meta = document.createElement('meta');
+        meta.name = 'prerender-status-code';
+        meta.content = '200';
+        document.head.appendChild(meta);
+      }
+      
+      // Immediately complete loading for bots
+      setIsAnimating(false);
+      onComplete?.();
+      return;
+    }
+
+    // Original human user loading experience
     setTimeout(() => setShowContent(true), 0);
 
     const totalDuration = 4000; // 4 seconds total
@@ -37,6 +76,11 @@ const EnhancedAIzamoLoader = ({ onComplete }) => {
       if (newProgress < 100) {
         requestAnimationFrame(updateProgress);
       } else {
+        // Signal content is ready
+        if (typeof window !== 'undefined') {
+          window.prerenderReady = true;
+        }
+        
         // Smooth exit animation
         setTimeout(() => {
           setIsAnimating(false);
@@ -46,9 +90,10 @@ const EnhancedAIzamoLoader = ({ onComplete }) => {
     };
 
     requestAnimationFrame(updateProgress);
-  }, [onComplete]);
+  }, [onComplete, isBot]);
 
-  if (!isAnimating) return null;
+  // Don't render anything for bots
+  if (isBot || !isAnimating) return null;
 
   return (
     <div
