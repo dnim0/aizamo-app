@@ -2,9 +2,10 @@
 # WHY comments: explain only decisions impacting deploy/caching/security.
 
 from fastapi import FastAPI, APIRouter, HTTPException, BackgroundTasks, Request
-from fastapi.responses import JSONResponse, PlainTextResponse, RedirectResponse
+from fastapi.responses import JSONResponse, PlainTextResponse, RedirectResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.cors import CORSMiddleware
+from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import FileResponse  # WHY: serve SPA index.html on deep-link 404s
 
 try:
@@ -38,14 +39,7 @@ from email.mime.text import MIMEText
 from email.utils import formataddr
 from starlette.concurrency import run_in_threadpool
 
-# ⬇️ NEW: prerender + robots + sitemap
-try:
-    # WHY: support package runs (uvicorn module) and local script runs.
-    from .seo import apply_seo  # type: ignore
-except Exception:
-    from seo import apply_seo  # type: ignore
-
-# ── Env ────────────────────────────────────────────────────────────────────────
+# ── Env ──────────────────────────────────────────────────────────────────────────────────────────
 load_dotenv()
 
 EMAILJS_SERVICE_ID = os.getenv("EMAILJS_SERVICE_ID", "")
@@ -69,7 +63,10 @@ PHONE_DEFAULT_REGION = os.getenv("PHONE_DEFAULT_REGION", "US")
 # CRA/Vite build dir produced by Heroku postbuild script
 BUILD_DIR = os.getenv("BUILD_DIR", "build")
 
-# ── App ────────────────────────────────────────────────────────────────────────
+# Prerender.io configuration
+PRERENDER_TOKEN = os.getenv("PRERENDER_TOKEN", "3wbm7Ytx23WWbogKAb5j")
+
+# ── App ─────────────────────────────────────────────────────────────────────────────────────────
 app = FastAPI(
     title="AIzamo AI Solutions",
     description="Full-Stack Website - AIzamo AI Solutions",
@@ -80,7 +77,84 @@ api_router = APIRouter(prefix="/api")
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 logger = logging.getLogger(__name__)
 
-# ── Models ─────────────────────────────────────────────────────────────────────
+# ── Prerender.io Middleware ─────────────────────────────────────────────────────────────────────
+class PrerenderMiddleware(BaseHTTPMiddleware):
+    """
+    WHY: Prerender.io serves fully rendered HTML to search engine bots and social media crawlers
+    while serving the normal React SPA to human users. This ensures perfect SEO without changing
+    the user experience.
+    """
+    
+    def __init__(self, app, token: str):
+        super().__init__(app)
+        self.token = token
+        # Common bot user agents that need pre-rendered content
+        self.bot_user_agents = [
+            'googlebot', 'bingbot', 'facebookexternalhit', 'twitterbot', 'rogerbot', 
+            'linkedinbot', 'embedly', 'quora link preview', 'showyoubot', 'outbrain', 
+            'pinterest', 'developers.google.com', 'slackbot', 'vkshare', 'w3c_validator', 
+            'redditbot', 'applebot', 'whatsapp', 'flipboard', 'tumblr', 'bitlybot', 
+            'skypeuripreview', 'nuzzel', 'discordbot', 'google page speed', 'qwantify',
+            'pinterestbot', 'bitrix link preview', 'xing-contenttabreceiver', 
+            'chrome-lighthouse'
+        ]
+
+    async def dispatch(self, request, call_next):
+        # Skip prerendering for API routes, assets, and non-GET requests
+        if (request.url.path.startswith('/api') or 
+            request.method != 'GET' or
+            self._is_asset_request(request.url.path)):
+            return await call_next(request)
+
+        user_agent = request.headers.get('user-agent', '').lower()
+        
+        # Check if request is from a bot that needs pre-rendered content
+        is_bot = any(bot in user_agent for bot in self.bot_user_agents)
+        
+        if is_bot and self.token:
+            try:
+                # Request pre-rendered content from Prerender.io
+                url = str(request.url)
+                prerender_url = f"https://service.prerender.io/{url}"
+                headers = {
+                    'X-Prerender-Token': self.token,
+                    'User-Agent': 'Prerender (+https://prerender.io/)'
+                }
+                
+                async with httpx.AsyncClient(timeout=30.0) as client:
+                    response = await client.get(prerender_url, headers=headers)
+                    
+                    if response.status_code == 200:
+                        logger.info(f"Prerender.io: served pre-rendered content for {user_agent}")
+                        return HTMLResponse(
+                            content=response.text,
+                            status_code=200,
+                            headers={
+                                'Content-Type': 'text/html; charset=utf-8',
+                                'Cache-Control': 'public, max-age=3600'  # Cache for 1 hour
+                            }
+                        )
+                    else:
+                        logger.warning(f"Prerender.io returned status {response.status_code}")
+                        
+            except Exception as e:
+                logger.error(f"Prerender.io failed: {e}")
+        
+        # Fallback to normal response for humans and when prerender fails
+        return await call_next(request)
+    
+    def _is_asset_request(self, path: str) -> bool:
+        """Check if the request is for a static asset that doesn't need prerendering"""
+        asset_extensions = (
+            '.js', '.css', '.png', '.jpg', '.jpeg', '.svg', '.ico', '.webmanifest', 
+            '.json', '.map', '.txt', '.xml', '.pdf', '.woff', '.woff2', '.ttf', 
+            '.eot', '.mp4', '.webm', '.gif'
+        )
+        return (path.startswith('/static/') or 
+                path.startswith('/assets/') or 
+                any(path.endswith(ext) for ext in asset_extensions))
+
+# ── Models ──────────────────────────────────────────────────────────────────────────────────────
 class StatusCheck(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     client_name: str
@@ -147,7 +221,7 @@ class ContactFormResponse(BaseModel):
     message: str
     contact_id: Optional[str] = None
 
-# ── Helpers ────────────────────────────────────────────────────────────────────
+# ── Helpers ─────────────────────────────────────────────────────────────────────────────────────
 def _now_local_str() -> str:
     now_utc = datetime.now(ZoneInfo("UTC"))
     try:
@@ -192,7 +266,7 @@ def _phone_to_e164(phone: Optional[str]) -> Optional[str]:
         pass
     return None
 
-# ── Email: EmailJS → SMTP fallback ─────────────────────────────────────────────
+# ── Email: EmailJS → SMTP fallback ─────────────────────────────────────────────────────────────
 def _emailjs_config_ok() -> bool:
     if not (EMAILJS_SERVICE_ID and EMAILJS_TEMPLATE_ID and EMAILJS_PUBLIC_KEY):
         logger.error("EmailJS needs SERVICE_ID, TEMPLATE_ID, and PUBLIC_KEY")
@@ -254,7 +328,7 @@ async def _smtp_send(subject: str, body: str) -> bool:
     return await run_in_threadpool(_smtp_send_sync, subject, body)
 
 async def send_email(contact: ContactFormSubmission) -> bool:
-    subject = f"New Contact — {contact.firstName} {contact.lastName} ({contact.service})"
+    subject = f"New Contact – {contact.firstName} {contact.lastName} ({contact.service})"
     e164 = _phone_to_e164(contact.phone)
     if e164:
         logger.info(f"Contact phone E.164 (backend-only): {e164}")
@@ -304,7 +378,7 @@ async def send_email(contact: ContactFormSubmission) -> bool:
     logger.error("All email transports failed (EmailJS + SMTP)")
     return False
 
-# ── API Routes ─────────────────────────────────────────────────────────────────
+# ── API Routes ──────────────────────────────────────────────────────────────────────────────────
 @api_router.get("/health")
 async def health_check():
     return {"status": "healthy", "timestamp": datetime.utcnow().isoformat()}
@@ -377,6 +451,14 @@ async def test_smtp():
         raise HTTPException(status_code=500, detail="SMTP send failed (check logs)")
     return {"ok": True}
 
+# Test endpoint for prerender functionality
+@api_router.get("/test-prerender")
+async def test_prerender():
+    return {
+        "prerender_token_configured": bool(PRERENDER_TOKEN),
+        "message": "Prerender.io middleware is active. Bots will receive pre-rendered content."
+    }
+
 _status_checks: List[StatusCheck] = []
 
 @api_router.post("/status", response_model=StatusCheck)
@@ -392,7 +474,7 @@ async def get_status_checks():
 # Mount API
 app.include_router(api_router)
 
-# ── CORS / Middleware / Security ───────────────────────────────────────────────
+# ── CORS / Middleware / Security ───────────────────────────────────────────────────────────────
 _allowed = os.getenv("ALLOWED_ORIGINS", "*")
 origins = ["*"] if _allowed == "*" else [o.strip() for o in _allowed.split(",") if o.strip()]
 allow_creds = False if origins == ["*"] else True
@@ -413,9 +495,13 @@ app.add_middleware(
     allowed_hosts=["aizamo.com", "www.aizamo.com", "*.herokuapp.com"]
 )
 
-# ⬇️ NEW: add prerender AFTER other add_middleware calls so it runs outermost.
-# WHY: last-added middleware handles requests first in Starlette; bots get HTML early.
-apply_seo(app)
+# Add Prerender.io middleware (should be added AFTER other middleware)
+# WHY: Last-added middleware handles requests first in Starlette; bots get pre-rendered HTML early
+if PRERENDER_TOKEN:
+    app.add_middleware(PrerenderMiddleware, token=PRERENDER_TOKEN)
+    logger.info("✅ Prerender.io middleware enabled")
+else:
+    logger.warning("⚠️ PRERENDER_TOKEN not configured; bots will receive React shell")
 
 # Request hardening + caching policy
 SUSPECT_PREFIXES = ("/.", "/wp-", "/wp/", "/xmlrpc.php", "/telescope")
@@ -462,7 +548,7 @@ async def hardening_middleware(request: Request, call_next):
 
     return resp
 
-# ── SPA 404 fallback (serve index.html on client-side routes) ──────────────────
+# ── SPA 404 fallback (serve index.html on client-side routes) ─────────────────────────────────
 _ASSET_EXTS = (
     ".js", ".css", ".png", ".jpg", ".jpeg", ".svg", ".ico",
     ".webmanifest", ".json", ".map", ".txt", ".xml", ".pdf",
@@ -501,7 +587,7 @@ async def spa_index_fallback(request: Request, call_next):
 
     return response
 
-# ── Health + Static ────────────────────────────────────────────────────────────
+# ── Health + Static ─────────────────────────────────────────────────────────────────────────────
 @app.get("/healthz")
 async def healthz():
     return {"ok": True}
