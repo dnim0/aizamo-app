@@ -90,7 +90,7 @@ export default function FAQ() {
       <meta name="twitter:description" content="Common questions about AI automation solutions for SMBs" />
       
       {/* Canonical URL */}
-      <link rel="canonical" href="https://aizamo.com/faq" />
+      <link rel="canonical" href="https://aizamo.com/resources/faq" />
 
       <section className="section" style={{ backgroundColor: 'var(--cream)' }}>
         <BreadcrumbJsonLd />
