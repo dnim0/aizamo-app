@@ -103,7 +103,11 @@ class PrerenderMiddleware(BaseHTTPMiddleware):
             'gptbot', 'chatgpt-user', 'openai/chatgpt', 'anthropic/claude', 'anthropic-ai',
             'google-extended', 'googleother', 'perplexitybot', 'perplexity', 'cohere-ai',
             'cohere', 'cohere-crawler', 'ccbot', 'diffbot', 'airesearchbot', 'research-crawler',
-            'baiduspider-ai', 'bytespider', 'huggingfacebot', 'you-bot', 'neevabot'
+            'baiduspider-ai', 'bytespider', 'huggingfacebot', 'you-bot', 'neevabot',
+            
+            # Generic AI assistant patterns to catch various tools
+            'claude-web', 'anthropic', 'openai', 'ai-assistant', 'assistant', 'bot',
+            'crawler', 'scraper', 'fetch', 'spider'
         ]
 
     async def dispatch(self, request, call_next):
