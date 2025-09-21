@@ -31,7 +31,7 @@ const EnhancedAIzamoLoader = ({ onComplete }) => {
   const [isAnimating, setIsAnimating] = useState(true);
   const [currentPhase, setCurrentPhase] = useState(0);
   const [progress, setProgress] = useState(0);
-  const [showContent, setShowContent] = useState(false);
+  const [showContent, setShowContent] = useState(true); // Start visible to prevent flash
   const [isBot] = useState(() => isBotUserAgent());
 
   useEffect(() => {
@@ -55,8 +55,6 @@ const EnhancedAIzamoLoader = ({ onComplete }) => {
     }
 
     // Original human user loading experience
-    setTimeout(() => setShowContent(true), 0);
-
     const totalDuration = 4000; // 4 seconds total
     let startTime = Date.now();
     
@@ -97,9 +95,7 @@ const EnhancedAIzamoLoader = ({ onComplete }) => {
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex flex-col items-center justify-center px-4 transition-opacity duration-500 ${
-        showContent ? 'opacity-100' : 'opacity-0'
-      }`}
+      className="fixed inset-0 z-50 flex flex-col items-center justify-center px-4 opacity-100 transition-opacity duration-500"
       style={{
         backgroundColor: '#EDE3DB',
       }}
