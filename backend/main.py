@@ -89,15 +89,22 @@ class PrerenderMiddleware(BaseHTTPMiddleware):
         super().__init__(app)
         self.token = token
         # Common bot user agents that need pre-rendered content
-        self.bot_user_agents = [
-            'googlebot', 'bingbot', 'facebookexternalhit', 'twitterbot', 'rogerbot', 
-            'linkedinbot', 'embedly', 'quora link preview', 'showyoubot', 'outbrain', 
-            'pinterest', 'developers.google.com', 'slackbot', 'vkshare', 'w3c_validator', 
-            'redditbot', 'applebot', 'whatsapp', 'flipboard', 'tumblr', 'bitlybot', 
-            'skypeuripreview', 'nuzzel', 'discordbot', 'google page speed', 'qwantify',
-            'pinterestbot', 'bitrix link preview', 'xing-contenttabreceiver', 
-            'chrome-lighthouse'
-        ]
+       self.bot_user_agents = [
+    # Standard search engines and social media
+    'googlebot', 'bingbot', 'facebookexternalhit', 'twitterbot', 'rogerbot', 
+    'linkedinbot', 'embedly', 'quora link preview', 'showyoubot', 'outbrain', 
+    'pinterest', 'developers.google.com', 'slackbot', 'vkshare', 'w3c_validator', 
+    'redditbot', 'applebot', 'whatsapp', 'flipboard', 'tumblr', 'bitlybot', 
+    'skypeuripreview', 'nuzzel', 'discordbot', 'google page speed', 'qwantify',
+    'pinterestbot', 'bitrix link preview', 'xing-contenttabreceiver', 
+    'chrome-lighthouse',
+    
+    # AI Crawlers - Add these new ones
+    'gptbot', 'chatgpt-user', 'openai/chatgpt', 'anthropic/claude', 'anthropic-ai',
+    'google-extended', 'googleother', 'perplexitybot', 'perplexity', 'cohere-ai',
+    'cohere', 'cohere-crawler', 'ccbot', 'diffbot', 'airesearchbot', 'research-crawler',
+    'baiduspider-ai', 'bytespider', 'huggingfacebot', 'you-bot', 'neevabot'
+]
 
     async def dispatch(self, request, call_next):
         # Skip prerendering for API routes, assets, and non-GET requests
