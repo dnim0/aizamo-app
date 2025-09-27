@@ -207,7 +207,7 @@ export default function IndustriesIndex() {
                       )}
                     </div>
 
-                    {/* Primary CTA — now clipped to show flowing bg */}
+                    {/* Primary CTA */}
                     <CTAButton
                       label="View Industry Solutions"
                       to={`/industries/${industry.slug}`}
@@ -281,7 +281,7 @@ export default function IndustriesIndex() {
           <div className="flex flex-wrap gap-4 justify-center">
             <CTAButton
               label="Get Custom Strategy"
-              to="/get-started"
+              to={`/get-started?source=industries-index&interest=${encodeURIComponent('Industry: Other / Custom Strategy')}`}
               variant="dark"
               size="lg"
               useNavLink

@@ -15,10 +15,21 @@
   margin: 0;
   padding: 0;
   box-sizing: border-box;
+  /* Force disable smooth scrolling globally */
+  scroll-behavior: auto !important;
 }
 
 /* Import Google Fonts - IBM Plex Sans */
 @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap');
+
+/* Disable all scroll animations globally */
+html {
+  scroll-behavior: auto !important;
+}
+
+html, body {
+  scroll-behavior: auto !important;
+}
 
 body {
   /* Using IBM Plex Sans - Clear corporate feel with excellent I vs l distinction */
@@ -28,6 +39,8 @@ body {
   background-color: var(--cream);
   color: var(--text-primary);
   line-height: 1.6;
+  /* Force disable smooth scrolling */
+  scroll-behavior: auto !important;
 }
 
 .App {
@@ -646,9 +659,33 @@ p {
   }
 }
 
-/* Smooth scrolling */
+/* Force disable all scroll animations globally */
 html {
-  scroll-behavior: smooth;
+  scroll-behavior: auto !important;
+}
+
+html, body {
+  scroll-behavior: auto !important;
+}
+
+/* Page transition effects to prevent glitches */
+.App {
+  min-height: 100vh;
+  opacity: 1;
+  transition: opacity 0.2s ease-in-out;
+}
+
+/* Smooth page content transitions */
+main {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.3s ease-in-out, transform 0.3s ease-in-out;
+}
+
+/* Prevent flash of content during navigation */
+main.transitioning {
+  opacity: 0.98;
+  transform: translateY(2px);
 }
 
 /* Custom scrollbar */

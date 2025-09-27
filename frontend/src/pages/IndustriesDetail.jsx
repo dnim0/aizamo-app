@@ -197,16 +197,16 @@ function InteractiveAutomationDemo({ automationFlow, headline = 'Live Automation
 /* -------------------------------------------------------------------------- */
 /* Enhanced Modern Sections                                                   */
 /* -------------------------------------------------------------------------- */
-function ModernPackages({ packages }) {
+function ModernPackages({ packages, industry }) {
   return (
-    <div className="grid lg:grid-cols-3 gap-8">
+    <div className="grid lg:grid-cols-4 gap-8 items-stretch">
       {packages.map((pkg) => (
         <div
           key={pkg.key}
-          className={`relative rounded-3xl border-2 p-8 transition-all duration-300 hover:shadow-2xl hover:-translate-y-2 ${pkg.popular ? 'ring-2 ring-opacity-50 scale-105' : 'hover:scale-102'}`}
+          className={`relative rounded-3xl border-2 p-8 transition-all duration-300 hover:shadow-2xl hover:-translate-y-2 ${pkg.popular ? 'ring-2 ring-opacity-50 scale-105' : pkg.pilot ? 'border-dashed' : 'hover:scale-102'} h-full flex flex-col`}
           style={{
             backgroundColor: 'var(--white)',
-            borderColor: pkg.popular ? 'var(--medium-brown)' : 'var(--light-brown)',
+            borderColor: pkg.popular ? 'var(--medium-brown)' : pkg.pilot ? 'var(--medium-brown)' : 'var(--light-brown)',
             ...(pkg.popular && { ringColor: 'var(--medium-brown)' })
           }}
         >
@@ -218,6 +218,15 @@ function ModernPackages({ packages }) {
             </div>
           )}
 
+          {pkg.pilot && (
+            <div className="absolute -top-4 left-1/2 -translate-x-1/2">
+              <span className="px-4 py-1 rounded-full text-xs font-semibold text-white" style={{ backgroundColor: 'var(--medium-brown)' }}>
+                Try First
+              </span>
+            </div>
+          )}
+
+          {/* TOP — Title & Price */}
           <div className="text-center mb-6">
             <h3 className="text-xl font-bold mb-2" style={{ color: 'var(--darkest-brown)' }}>{pkg.name}</h3>
             <div className="text-xs px-3 py-1 rounded-full border inline-block mb-4" style={{ borderColor: 'var(--light-brown)', color: 'var(--text-light)' }}>
@@ -225,11 +234,14 @@ function ModernPackages({ packages }) {
             </div>
             <div className="space-y-1">
               <div className="text-3xl font-bold" style={{ color: 'var(--darkest-brown)' }}>{pkg.setup}</div>
-              <div className="text-base" style={{ color: 'var(--text-light)' }}>setup + {pkg.monthly}/month</div>
+              <div className="text-base" style={{ color: 'var(--text-light)' }}>
+                {pkg.monthly === 'one-time' ? 'one-time' : `setup + ${pkg.monthly}/month`}
+              </div>
               <div className="text-sm" style={{ color: 'var(--text-light)' }}>~{pkg.weeks} weeks implementation</div>
             </div>
           </div>
 
+          {/* MIDDLE — Outcomes */}
           <div className="mb-6">
             <h4 className="text-sm font-semibold mb-3" style={{ color: 'var(--darkest-brown)' }}>Key Outcomes:</h4>
             <div className="flex flex-wrap gap-2">
@@ -241,6 +253,7 @@ function ModernPackages({ packages }) {
             </div>
           </div>
 
+          {/* MIDDLE — Features */}
           <div className="mb-8 space-y-3">
             {pkg.includes.map((feature, i) => (
               <div key={i} className="flex items-start gap-3">
@@ -250,7 +263,17 @@ function ModernPackages({ packages }) {
             ))}
           </div>
 
-          <CTAButton label="Get Started" to="/get-started" variant={pkg.popular ? 'dark' : 'light'} size="md" fullWidth useNavLink />
+          {/* BOTTOM — CTA anchored */}
+          <div className="mt-auto pt-2">
+            <CTAButton
+              label={pkg.pilot ? "Start Trial" : "Get Started"}
+              to={`/get-started?source=pricing&package=${encodeURIComponent(pkg.name)}&industry=${encodeURIComponent(industry)}`}
+              variant={pkg.popular ? 'dark' : 'light'}
+              size="md"
+              fullWidth
+              useNavLink
+            />
+          </div>
         </div>
       ))}
     </div>
@@ -487,7 +510,7 @@ const HOME_SERVICES_AUTOMATION = {
       description: 'Multi-reminder SMS/email before visit',
       duration: 600,
       channels: ['sms', 'email'],
-      details: ['24h + 2h reminders', '“On my way” text', 'Easy reschedule'],
+      details: ['24h + 2h reminders', '"On my way" text', 'Easy reschedule'],
       action: 'REMINDERS_SCHEDULED',
       log: 'Reminders queued; link to reschedule included'
     },
@@ -595,63 +618,83 @@ const CHILDCARE_AUTOMATION = {
 const CONTENT = {
   'real-estate': {
     heroTitle: 'Automations that win more deals in Real Estate',
-    heroSub: 'From lead capture to follow-up and bookings — done for you in weeks, not months.',
+    heroSub: 'From lead capture to follow-up and bookings – done for you in weeks, not months.',
     outcomes: ['Sub-60s speed-to-lead with 24/7 replies', '+25–60% more booked appointments', '40–120 admin hours saved per month'],
     packages: [
+      {
+        key: 'pilot',
+        name: 'Pilot',
+        who: 'Test our results first',
+        pilot: true,
+        outcomes: ['Risk-free trial', 'Quick setup', 'Proven results'],
+        includes: [
+          'Missed-call text-back system',
+          'Basic listing inquiry forms',
+          'Simple showing scheduler',
+          'Review collection for agent profiles',
+          '30-day trial period'
+        ],
+        weeks: 1, setup: '$497', monthly: 'one-time'
+      },
       {
         key: 'starter',
         name: 'Starter',
         who: 'Solo agents / new teams',
-        outcomes: ['Faster reply times', 'Cleaner pipeline', 'Fewer no-shows'],
+        outcomes: ['Faster reply times', 'Professional presence', 'Fewer no-shows'],
         includes: [
-          'Lead capture pages + forms',
-          'GHL pipeline with stages + alerts',
-          'Immediate SMS/email + 2-day smart follow-up',
-          'Booking page + calendar sync',
-          'Review booster + Google Business prompts'
+          'Professional agent website with IDX integration',
+          'Lead capture pages + property valuation tools',
+          'CRM pipeline (Lead → Showing → Under Contract)',
+          'Immediate SMS/email + 2-day follow-up',
+          'Showing scheduler with calendar sync',
+          'Review booster + Google Business optimization'
         ],
-        weeks: 2, setup: '$1.5k–$3k', monthly: '$300–$600'
+        weeks: 2, setup: '$1,000', monthly: '$300'
       },
       {
         key: 'growth',
         name: 'Growth',
         who: 'Established agents / teams',
         popular: true,
-        outcomes: ['Lead-to-appointment up', 'Hands-off nurture', 'Stronger brand'],
+        outcomes: ['Lead-to-appointment up', 'Hands-off nurture', 'Always-on growth'],
         includes: [
           'Everything in Starter',
+          'Advanced website with neighborhood pages',
+          'Open-house kiosk mode (QR sign-in)',
+          'AI agents for listing inquiries (chat/SMS)',
           'Multi-channel nurture (SMS/email/VM)',
-          'No-show reduction (smart reminders)',
-          'Listings/landing page templates',
+          'Inventory/listing sync automation',
           'Ads pipeline + lead routing rules',
-          'Lightweight SEO + GMB optimization'
+          'Reactivation campaigns for old leads'
         ],
-        weeks: 3, setup: '$3k–$6k', monthly: '$600–$1.2k'
+        weeks: 3, setup: '$1,400', monthly: '$600'
       },
       {
         key: 'scale',
         name: 'Scale',
         who: 'Teams / brokerages',
-        outcomes: ['Team routing', 'Reporting & QA', 'Always-on growth'],
+        outcomes: ['Team coordination', 'Advanced reporting', 'Scalable systems'],
         includes: [
           'Everything in Growth',
-          'Round-robin + lead scoring',
-          'AI agent for listing inquiries (beta)',
-          'Call tracking + whisper + recordings',
-          'Quarterly campaign sprints (ads + email)',
-          'Dashboards (appointments, speed-to-lead, ROI)'
+          'Team/brokerage website with agent profiles',
+          'Real Estate Growth OS bundle',
+          'Team lead routing by territory/specialty',
+          'Attribution tracking (ad → closing)',
+          'QA & call coaching for agent teams',
+          'Multi-location management',
+          'Quarterly campaign sprints'
         ],
-        weeks: 4, setup: '$6k–$12k', monthly: '$1.2k–$3k'
+        weeks: 4, setup: '$2,000', monthly: '$1,000'
       }
     ],
     timeline: [
-      { w: 'Week 1 — Discover', before: 'Leads scattered, slow replies, mixed adoption.', after: 'Clear goals, mapped stack, audit + intake complete.' },
-      { w: 'Week 2 — Design', before: 'No shared flows or templates.', after: 'Approved flowchart + copy + booking play, roles set.' },
-      { w: 'Week 3–4 — Build', before: 'Manual follow-ups, missed handoffs.', after: 'Automations live: instant reply, nurture, routing, reminders.' },
-      { w: 'Week 5 — Launch', before: 'No visibility on ROI.', after: 'Dashboards + training + 30-day optimization window.' }
+      { w: 'Week 1 – Discover', before: 'Leads scattered, slow replies, mixed adoption.', after: 'Clear goals, mapped stack, audit + intake complete.' },
+      { w: 'Week 2 – Design', before: 'No shared flows or templates.', after: 'Approved flowchart + copy + booking play, roles set.' },
+      { w: 'Week 3–4 – Build', before: 'Manual follow-ups, missed handoffs.', after: 'Automations live: instant reply, nurture, routing, reminders.' },
+      { w: 'Week 5 – Launch', before: 'No visibility on ROI.', after: 'Dashboards + training + 30-day optimization window.' }
     ],
     impact: {
-      client: 'Comox Realty — Calgary',
+      client: 'Comox Realty – Calgary',
       problem: 'Leads slipping through cracks; slow response; event engagement underperforming.',
       solution: 'Growth package: unified capture, sub-60s replies, GHL pipeline, booking + reminders, event follow-ups.',
       metrics: [{ k: 'Speed-to-lead', v: '-58%' }, { k: 'Booked appts', v: '+44%' }, { k: 'Open-house RSVPs', v: '+27%' }],
@@ -689,57 +732,79 @@ const CONTENT = {
     outcomes: ['Sub-2m speed-to-lead + instant SMS', 'Fewer no-shows with smart reminders', 'Auto-dispatch + reviews after every job'],
     packages: [
       {
+        key: 'pilot',
+        name: 'Pilot',
+        who: 'Test our results first',
+        pilot: true,
+        outcomes: ['Risk-free trial', 'Quick setup', 'Proven results'],
+        includes: [
+          'Missed-call text-back system',
+          'Basic estimate request forms',
+          'Simple job scheduler',
+          'Review collection system',
+          '30-day trial period'
+        ],
+        weeks: 1, setup: '$497', monthly: 'one-time'
+      },
+      {
         key: 'starter',
         name: 'Starter',
-        who: 'Solo operators / small teams',
-        outcomes: ['Faster responses', 'More bookings', 'Cleaner CRM'],
+        who: 'Small crews',
+        outcomes: ['Faster replies', 'Professional image', 'On-my-way texts'],
         includes: [
-          'Quote/intake form + chat-to-CRM',
-          'Immediate SMS/email reply',
-          'Self-serve booking page + buffers',
-          'Basic pipeline with alerts',
-          'Post-job review request'
+          'Professional service website with galleries',
+          'Estimate request forms + photo upload',
+          'CRM pipeline (Lead → Estimate → Complete)',
+          'Immediate SMS/email + 2-day follow-up',
+          'Job booking + tech arrival notifications',
+          'Review booster system'
         ],
-        weeks: 2, setup: '$1.5k–$3k', monthly: '$300–$600'
+        weeks: 2, setup: '$1,000', monthly: '$300'
       },
       {
         key: 'growth',
         name: 'Growth',
-        who: 'Growing teams with dispatch',
+        who: 'Growing teams',
         popular: true,
-        outcomes: ['Auto-routing', 'Higher conversion', 'Lower no-shows'],
+        outcomes: ['More booked jobs', 'Reduced no-shows', 'Higher conversion'],
         includes: [
           'Everything in Starter',
-          'Dispatch calendar + round-robin',
-          '7-day nurture for unbooked quotes',
-          'No-show reduction (multi-reminders)',
-          'Google Business review booster'
+          'Advanced website with service calculators',
+          'Service dispatch & "on my way" texts',
+          'AI agents for service inquiries',
+          'Multi-channel follow-up sequences',
+          'Intake & eSign for service agreements',
+          'Local SEO + Google My Business optimization',
+          'Lead scoring by job value/urgency'
         ],
-        weeks: 3, setup: '$3k–$6k', monthly: '$600–$1.2k'
+        weeks: 3, setup: '$1,400', monthly: '$600'
       },
       {
         key: 'scale',
         name: 'Scale',
-        who: 'Multi-crew / multi-location',
-        outcomes: ['Reporting', 'QA + recordings', 'Always-on growth'],
+        who: 'Multi-crew ops',
+        outcomes: ['Crew coordination', 'Quality control', 'Operational excellence'],
         includes: [
           'Everything in Growth',
-          'Call tracking + whisper + recordings',
-          'Tech utilization dashboards',
-          'Seasonal campaigns (email/SMS)',
-          'Accounting sync (QB/Xero) + deposits'
+          'Multi-location website with territories',
+          'Multi-crew routing and job assignment',
+          'Call tracking + recordings for QC',
+          'Payments & invoicing automation',
+          'QA scorecards for technician performance',
+          'Multi-location management for franchises',
+          'Inventory sync for parts/materials'
         ],
-        weeks: 4, setup: '$6k–$12k', monthly: '$1.2k–$3k'
+        weeks: 4, setup: '$2,000', monthly: '$1,000'
       }
     ],
     timeline: [
-      { w: 'Week 1 — Discover', before: 'Manual quoting, delayed replies, missed jobs.', after: 'Goals set, stack mapped, intake confirmed.' },
-      { w: 'Week 2 — Design', before: 'Unclear booking process.', after: 'Approved flow, copy, and booking UX.' },
-      { w: 'Week 3–4 — Build', before: 'No automations or routing.', after: 'Live: instant replies, dispatch, reminders.' },
-      { w: 'Week 5 — Launch', before: 'No tracking or reviews.', after: 'Dashboards + review engine + training.' }
+      { w: 'Week 1 – Discover', before: 'Manual quoting, delayed replies, missed jobs.', after: 'Goals set, stack mapped, intake confirmed.' },
+      { w: 'Week 2 – Design', before: 'Unclear booking process.', after: 'Approved flow, copy, and booking UX.' },
+      { w: 'Week 3–4 – Build', before: 'No automations or routing.', after: 'Live: instant replies, dispatch, reminders.' },
+      { w: 'Week 5 – Launch', before: 'No tracking or reviews.', after: 'Dashboards + review engine + training.' }
     ],
     impact: {
-      client: 'Local HVAC Co. — Alberta',
+      client: 'Local HVAC Co. – Alberta',
       problem: 'Slow responses and manual dispatch caused lost jobs and low review volume.',
       solution: 'Instant SMS + booking link, round-robin dispatch, multi-reminder prevention, review automation.',
       metrics: [{ k: 'Speed-to-lead', v: '-65%' }, { k: 'Booked jobs', v: '+32%' }, { k: 'No-shows', v: '-22%' }],
@@ -771,53 +836,76 @@ const CONTENT = {
     outcomes: ['Instant replies via SMS + email', 'More tours booked, fewer no-shows', 'Clear pipeline across campuses'],
     packages: [
       {
+        key: 'pilot',
+        name: 'Pilot',
+        who: 'Test our results first',
+        pilot: true,
+        outcomes: ['Risk-free trial', 'Quick setup', 'Proven results'],
+        includes: [
+          'Missed-call text-back system',
+          'Basic program inquiry forms',
+          'Simple tour scheduler',
+          'Parent review collection',
+          '30-day trial period'
+        ],
+        weeks: 1, setup: '$497', monthly: 'one-time'
+      },
+      {
         key: 'starter',
         name: 'Starter',
-        who: 'Single-campus centers',
-        outcomes: ['Faster responses', 'More tours', 'Simpler follow-up'],
+        who: 'Single location',
+        outcomes: ['Faster replies', 'Professional presence', 'More tours'],
         includes: [
-          'Inquiry form + chat-to-CRM',
-          'Instant SMS/email reply with FAQs',
-          'Self-serve tour scheduling',
-          'Basic pipeline + alerts'
+          'Professional childcare website with programs',
+          'Program pages + enrollment forms',
+          'CRM pipeline (Inquiry → Tour → Enrolled)',
+          'Immediate SMS/email + 2-day follow-up',
+          'Tour booking + reminder system',
+          'Review prompts for parent testimonials'
         ],
-        weeks: 2, setup: '$1.5k–$3k', monthly: '$300–$600'
+        weeks: 2, setup: '$1,000', monthly: '$300'
       },
       {
         key: 'growth',
         name: 'Growth',
-        who: 'Multi-class / growing centers',
+        who: 'Multi-programs',
         popular: true,
-        outcomes: ['Higher conversion to tours', 'Less admin load', 'Better parent experience'],
+        outcomes: ['Automated enrollment', 'Parent engagement', 'Hands-off nurture'],
         includes: [
           'Everything in Starter',
-          'Age/campus-specific info packs',
-          '48h follow-up if no tour booked',
-          'No-show reduction reminders',
-          'Post-tour next steps automation'
+          'Enhanced website with virtual tours',
+          'Waitlist & enrollment automation',
+          'AI agents for enrollment inquiries',
+          'Multi-language communications (Spanish+)',
+          'Client/parent portals for updates',
+          'No-show reduction for tours',
+          'Email templates for seasonal campaigns'
         ],
-        weeks: 3, setup: '$3k–$6k', monthly: '$600–$1.2k'
+        weeks: 3, setup: '$1,400', monthly: '$600'
       },
       {
         key: 'scale',
         name: 'Scale',
-        who: 'Multi-campus networks',
-        outcomes: ['Routing by campus', 'Dashboards + QA', 'Always-on growth'],
+        who: 'Multi-site orgs',
+        outcomes: ['Multi-site coordination', 'Compliance management', 'Scalable operations'],
         includes: [
           'Everything in Growth',
-          'Campus routing rules + load balancing',
-          'Director dashboards by campus',
-          'Enrollment packet automation',
-          'Quarterly outreach sprints'
+          'Multi-site website with locations',
+          'Multi-site management for chains',
+          'Lead routing by program/age/location',
+          'Compliance & consent management',
+          'Payment & billing automation (tuition)',
+          'Customer feedback & NPS tracking',
+          'Staff onboarding & training automation'
         ],
-        weeks: 4, setup: '$6k–$12k', monthly: '$1.2k–$3k'
+        weeks: 4, setup: '$2,000', monthly: '$1,000'
       }
     ],
     timeline: [
-      { w: 'Week 1 — Discover', before: 'Leads stuck in inbox/chat; slow response.', after: 'Goals set, stack mapped, campus intake aligned.' },
-      { w: 'Week 2 — Design', before: 'Parents confused about programs/fees.', after: 'Approved info packs + tour booking flow.' },
-      { w: 'Week 3–4 — Build', before: 'Manual follow-ups; missed opportunities.', after: 'Live: instant replies, tour booking, reminders, nurture.' },
-      { w: 'Week 5 — Launch', before: 'No clear metrics.', after: 'Dashboards + training + 30-day optimizations.' }
+      { w: 'Week 1 – Discover', before: 'Leads stuck in inbox/chat; slow response.', after: 'Goals set, stack mapped, campus intake aligned.' },
+      { w: 'Week 2 – Design', before: 'Parents confused about programs/fees.', after: 'Approved info packs + tour booking flow.' },
+      { w: 'Week 3–4 – Build', before: 'Manual follow-ups; missed opportunities.', after: 'Live: instant replies, tour booking, reminders, nurture.' },
+      { w: 'Week 5 – Launch', before: 'No clear metrics.', after: 'Dashboards + training + 30-day optimizations.' }
     ],
     impact: {
       client: 'Sunvalley Kids Montessori',
@@ -916,7 +1004,7 @@ export default function IndustriesDetail() {
             <h2 className="text-3xl font-bold mb-4" style={{ color: 'var(--darkest-brown)' }}>Industry Packages</h2>
             <p className="text-lg max-w-3xl mx-auto" style={{ color: 'var(--text-secondary)' }}>Choose the package that fits your current business size and growth goals.</p>
           </div>
-          <ModernPackages packages={content.packages} />
+          <ModernPackages packages={content.packages} industry={meta.title} />
         </section>
 
         <section className="grid lg:grid-cols-5 gap-8 items-start">
@@ -959,7 +1047,13 @@ export default function IndustriesDetail() {
             Get a detailed proposal with exact pricing, timeline, and expected ROI for your specific business.
           </p>
           <div className="flex flex-wrap gap-4 justify-center">
-            <CTAButton label="Get Custom Proposal" to="/get-started" variant="dark" size="lg" useNavLink />
+            <CTAButton
+              label="Get Custom Proposal"
+              to={`/get-started?source=industry&industry=${encodeURIComponent(meta.title)}`}
+              variant="dark"
+              size="lg"
+              useNavLink
+            />
             <Link to="/solutions" className="inline-flex items-center gap-2 px-8 py-4 rounded-xl border-2 font-semibold hover:shadow-lg transition-all transform hover:-translate-y-0.5" style={{ borderColor: 'var(--medium-brown)', color: 'var(--medium-brown)' }}>
               Browse All Solutions
               <ArrowRight size={16} />

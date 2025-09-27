@@ -1,5 +1,5 @@
 // File: frontend/src/App.js
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import "./App.css";
 import { Routes, Route, useLocation, Navigate } from "react-router-dom";
 
@@ -44,6 +44,13 @@ export default function App() {
   const [isLoading, setIsLoading] = useState(true);
   const location = useLocation();
   const isHome = location.pathname === "/";
+
+  // Disable browser scroll restoration to prevent scroll position conflicts
+  useEffect(() => {
+    if ('scrollRestoration' in history) {
+      history.scrollRestoration = 'manual';
+    }
+  }, []);
 
   return (
     <div className="App">

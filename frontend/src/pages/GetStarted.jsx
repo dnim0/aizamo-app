@@ -81,6 +81,42 @@ const track = (name, params = {}) => {
 
 const STORAGE_KEY = "aizamo:get-started";
 
+// Prefill data parser
+const getPrefillData = () => {
+  if (typeof window === "undefined") return {};
+  
+  const params = new URLSearchParams(window.location.search);
+  const prefillData = {};
+  
+  // Handle different prefill sources
+  const source = params.get('source');
+  const module = params.get('module');
+  const package_type = params.get('package');
+  const industry = params.get('industry');
+  
+  if (source === 'core-modules' && module) {
+    prefillData.service = `Individual Module: ${decodeURIComponent(module)}`;
+    prefillData.message = `I'm interested in the ${decodeURIComponent(module)} module. Please provide more details about implementation and pricing.`;
+    prefillData.source = 'core-modules';
+  } else if (source === 'pricing' && package_type && industry) {
+    // NOTE: This may not match an <option> exactly; a mapping effect below fixes it.
+    prefillData.service = `${decodeURIComponent(package_type)} Package - ${decodeURIComponent(industry)}`;
+    prefillData.message = `I'm interested in the ${decodeURIComponent(package_type)} package for my ${decodeURIComponent(industry)} business. Please send me a detailed proposal.`;
+    prefillData.source = 'pricing-packages';
+  } else if (source === 'pricing' && package_type) {
+    prefillData.service = `${decodeURIComponent(package_type)} Package`;
+    prefillData.message = `I'm interested in the ${decodeURIComponent(package_type)} package. Please provide more information about what's included and next steps.`;
+    prefillData.source = 'pricing-packages';
+  }
+  
+  // Add other URL parameters
+  prefillData.utm_source = params.get('utm_source') || '';
+  prefillData.utm_medium = params.get('utm_medium') || '';
+  prefillData.utm_campaign = params.get('utm_campaign') || '';
+  
+  return prefillData;
+};
+
 /* ----------------------------- component ----------------------------- */
 const GetStarted = () => {
   const [formData, setFormData] = useState({
@@ -114,17 +150,59 @@ const GetStarted = () => {
 
   // options
   const serviceField = mockData?.contactFields?.find((f) => f?.name === "service");
-  const serviceOptions = Array.isArray(serviceField?.options)
+  const baseServiceOptions = Array.isArray(serviceField?.options)
     ? serviceField.options
     : [];
+  
+  // Add core module options to service dropdown
+  const coreModuleOptions = [
+    "Individual Module: Starter Automation Trial ($497)",
+    "Individual Module: AI Agents (Chat & Phone) ($1,497)",
+    "Individual Module: Lead Response System ($897)", 
+    "Individual Module: Professional Website + Lead Capture ($1,297)",
+    "Individual Module: Appointment Automation ($697)",
+    "Individual Module: Review Generation Engine ($597)",
+    "Individual Module: Multi-Channel Nurture ($997)",
+    "Individual Module: Team Management & Routing ($1,097)",
+    "Individual Module: Marketing Attribution & Analytics ($797)"
+  ];
+  
+  // Add package options to service dropdown
+  const packageOptions = [
+    "Real Estate - Pilot Package ($497 one-time)",
+    "Real Estate - Starter Package ($1,000 setup + $300/month)",
+    "Real Estate - Growth Package ($1,400 setup + $600/month)",
+    "Real Estate - Scale Package ($2,000 setup + $1,000/month)",
+    "Home Services - Pilot Package ($497 one-time)",
+    "Home Services - Starter Package ($1,000 setup + $300/month)",
+    "Home Services - Growth Package ($1,400 setup + $600/month)", 
+    "Home Services - Scale Package ($2,000 setup + $1,000/month)",
+    "Childcare & Education - Pilot Package ($497 one-time)",
+    "Childcare & Education - Starter Package ($1,000 setup + $300/month)",
+    "Childcare & Education - Growth Package ($1,400 setup + $600/month)",
+    "Childcare & Education - Scale Package ($2,000 setup + $1,000/month)"
+  ];
+  
+  // General service options for those who don't fit the specific packages
+  const generalOptions = [
+    "Custom AI Automation Solution",
+    "Website Design & Development",
+    "CRM Integration & Setup",
+    "Marketing Automation Strategy",
+    "Business Process Optimization",
+    "Other - Please specify in message"
+  ];
+  
+  const serviceOptions = [...packageOptions, ...coreModuleOptions, ...generalOptions];
+  
   const budgetOptions = [
     "Exploring / Not sure",
     "Under $2,500",
-    "$2,500 – $5,000",
-    "$5,000 – $15,000",
+    "$2,500 — $5,000",
+    "$5,000 — $15,000",
     "$15,000+",
   ];
-  const timelineOptions = ["ASAP", "2–4 weeks", "1–3 months", "3+ months"];
+  const timelineOptions = ["ASAP", "2—4 weeks", "1—3 months", "3+ months"];
 
   // validation
   const emailStr = (formData.email || "").trim();
@@ -144,7 +222,14 @@ const GetStarted = () => {
   useEffect(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) setFormData((prev) => ({ ...prev, ...JSON.parse(raw) }));
+      const storedData = raw ? JSON.parse(raw) : {};
+      const prefillData = getPrefillData();
+      
+      setFormData((prev) => ({ 
+        ...prev, 
+        ...storedData,
+        ...prefillData // Prefill data takes precedence
+      }));
     } catch {}
   }, []);
 
@@ -159,6 +244,76 @@ const GetStarted = () => {
       }));
     } catch {}
   }, []);
+
+  // ---- PREFILL MAPPING FIX ----
+  // Ensures the "service" string from URL actually matches one of the <select> options.
+  useEffect(() => {
+    try {
+      // Do not override if already set (e.g., from localStorage or previous prefill)
+      if ((formData.service || "").trim()) return;
+
+      const usp = new URLSearchParams(window.location.search);
+      const source = (usp.get("source") || "").toLowerCase();
+      const pkg = usp.get("package");      // "Starter", "Growth", "Pilot", "Scale", "Custom Proposal"
+      const industry = usp.get("industry"); // "Real Estate", "Home Services", "Childcare & Education"
+
+      // Handle bottom CTA: source=industry (custom proposal)
+      if (source === "industry") {
+        const mapped = "Custom AI Automation Solution";
+        setFormData((prev) => ({
+          ...prev,
+          service: mapped,
+          message:
+            prev.message ||
+            (industry
+              ? `I'm interested in a custom proposal for our ${industry} business. Please send details.`
+              : "I'm interested in a custom proposal. Please send details."),
+          source: "industry",
+        }));
+        return;
+      }
+
+      // Handle package CTAs: source=pricing
+      if (source === "pricing" && pkg) {
+        // Special case: "Custom Proposal" passed via package
+        if (pkg.toLowerCase() === "custom proposal") {
+          const mapped = "Custom AI Automation Solution";
+          setFormData((prev) => ({
+            ...prev,
+            service: mapped,
+            message:
+              prev.message ||
+              (industry
+                ? `I'm interested in a custom proposal for our ${industry} business. Please send details.`
+                : "I'm interested in a custom proposal. Please send details."),
+            source: "pricing-packages",
+          }));
+          return;
+        }
+
+        // Try to match real option like: "Real Estate - Starter Package (…)"
+        const prefix = industry
+          ? `${industry} - ${pkg} Package`
+          : `${pkg} Package`;
+
+        const match = serviceOptions.find((opt) => opt.startsWith(prefix));
+        if (match) {
+          setFormData((prev) => ({
+            ...prev,
+            service: match,
+            message:
+              prev.message ||
+              (industry
+                ? `I'm interested in the ${pkg} package for my ${industry} business. Please send me a detailed proposal.`
+                : `I'm interested in the ${pkg} package. Please provide more information about what's included and next steps.`),
+            source: "pricing-packages",
+          }));
+        }
+      }
+    } catch {}
+    // Re-run if "service" becomes empty again; otherwise run once.
+  }, [formData.service]); 
+  // ---- /PREFILL MAPPING FIX ----
 
   useEffect(() => {
     try {
@@ -362,7 +517,7 @@ const GetStarted = () => {
         name: "How soon can we start?",
         acceptedAnswer: {
           "@type": "Answer",
-          text: "Typically within 1–2 weeks after scoping. We'll confirm timeline on our first call.",
+          text: "Typically within 1—2 weeks after scoping. We'll confirm timeline on our first call.",
         },
       },
       {
