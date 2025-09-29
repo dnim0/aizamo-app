@@ -23,14 +23,14 @@ const CTAButton = ({
   style,
   ...rest
 }) => {
-  // Map variant to CSS class - Updated to use new secondary-light class
+  // Map variant to CSS class with inline hover fix for light variant
   const getVariantClass = (variant) => {
     switch (variant) {
       case "light":
-        return "btn-secondary-light"; // Light secondary CTA with dark border
+        return "btn-secondary-light"; 
       case "dark":
       default:
-        return "btn-primary"; // Dark primary CTA with light border
+        return "btn-primary"; 
     }
   };
 
@@ -41,7 +41,17 @@ const CTAButton = ({
       ? "text-sm px-4 py-2"
       : size === "lg"
       ? "text-lg px-8 py-4"
+      : size === "xl"
+      ? "text-xl px-10 py-5"
       : "text-base px-5 py-3"; // md default
+
+  // Fix for light variant hover - override with better hover colors
+  const lightVariantStyle = variant === "light" ? {
+    backgroundColor: 'transparent',
+    color: 'var(--medium-brown)',
+    borderColor: 'var(--medium-brown)',
+    ...style
+  } : style;
 
   const baseClasses = `btn ${variantClass} ${sizeClass} ${fullWidth ? "w-full" : ""} ${className}`;
 
@@ -51,17 +61,48 @@ const CTAButton = ({
     </span>
   );
 
+  // Add hover fix for light variant via inline styles
+  const handleMouseEnter = (e) => {
+    if (variant === "light") {
+      e.target.style.backgroundColor = 'var(--light-brown)';
+      e.target.style.color = 'var(--darkest-brown)';
+      e.target.style.borderColor = 'var(--medium-brown)';
+    }
+  };
+
+  const handleMouseLeave = (e) => {
+    if (variant === "light") {
+      e.target.style.backgroundColor = 'transparent';
+      e.target.style.color = 'var(--medium-brown)';
+      e.target.style.borderColor = 'var(--medium-brown)';
+    }
+  };
+
   if (to) {
     const LinkComp = useNavLink ? NavLink : Link;
     return (
-      <LinkComp to={to} className={baseClasses} style={style} {...rest}>
+      <LinkComp 
+        to={to} 
+        className={baseClasses} 
+        style={lightVariantStyle}
+        onMouseEnter={handleMouseEnter}
+        onMouseLeave={handleMouseLeave}
+        {...rest}
+      >
         <Content />
       </LinkComp>
     );
   }
 
   return (
-    <button onClick={onClick} className={baseClasses} style={style} {...rest}>
+    <button 
+      onClick={onClick} 
+      className={baseClasses} 
+      style={lightVariantStyle}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
+      {...rest}
+    >
       <Content />
     </button>
   );

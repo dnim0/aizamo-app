@@ -86,7 +86,7 @@ const Footer = () => {
       </section>
       <section>
         <h3 className="text-white font-semibold mb-1">3. User Responsibilities</h3>
-        <p>No unlawful use. Don’t disrupt the service or infringe rights.</p>
+        <p>No unlawful use. Don't disrupt the service or infringe rights.</p>
       </section>
       <section>
         <h3 className="text-white font-semibold mb-1">4. IP</h3>
@@ -94,7 +94,7 @@ const Footer = () => {
       </section>
       <section>
         <h3 className="text-white font-semibold mb-1">5. Liability</h3>
-        <p>Provided “as is.” We disclaim warranties and limit liability to the extent allowed by law.</p>
+        <p>Provided "as is." We disclaim warranties and limit liability to the extent allowed by law.</p>
       </section>
       <section>
         <h3 className="text-white font-semibold mb-1">6. Governing Law</h3>
@@ -112,48 +112,62 @@ const Footer = () => {
       className="relative" 
       style={{ backgroundColor: 'var(--darkest-brown)' }}
     >
-      {/* subtle top band (kept for rhythm) */}
-      <div className="pt-12">
-        <div className="container py-10">{/* intentionally minimal */}</div>
-      </div>
-
-      {/* Main Footer Content (compact) */}
-      <div className="container py-12">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
+      {/* Main Footer Content */}
+      <div className="container py-16">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-12">
           {/* Company */}
-          <div>
-            <h3 className="text-3xl font-bold mb-4 text-white">AIzamo</h3>
-            <p className="mb-5" style={{ color: 'var(--light-brown)' }}>
-              SMB automation & AI solutions. Save time, boost revenue.
+          <div className="md:col-span-2">
+            <h3 className="text-3xl font-bold mb-6 text-white">AIzamo</h3>
+            <p className="mb-6 text-lg leading-relaxed" style={{ color: 'var(--light-brown)' }}>
+              Transform your business with intelligent automation systems. Save time, boost revenue, and scale without the complexity.
             </p>
-            <div className="space-y-3 text-sm">
+            
+            <div className="space-y-4 text-sm mb-8">
               <div className="flex items-center">
-                <Mail size={18} className="mr-3" style={{ color: 'var(--medium-brown)' }} />
-                <a href="mailto:automate@aizamo.com" style={{ color: 'var(--light-brown)' }} className="hover:underline">
-                  automate@aizamo.com
-                </a>
+                <div className="w-10 h-10 rounded-full flex items-center justify-center mr-4" style={{ backgroundColor: 'var(--medium-brown)' }}>
+                  <Mail size={18} color="white" />
+                </div>
+                <div>
+                  <a href="mailto:automate@aizamo.com" style={{ color: 'var(--light-brown)' }} className="hover:underline text-base font-medium">
+                    automate@aizamo.com
+                  </a>
+                  <p className="text-xs text-gray-400">Get in touch for automation consulting</p>
+                </div>
               </div>
+              
               <div className="flex items-center">
-                <Phone size={18} className="mr-3" style={{ color: 'var(--medium-brown)' }} />
-                <a href="tel:+14038003135" style={{ color: 'var(--light-brown)' }} className="hover:underline">
-                  +1 (403) 800-3135
-                </a>
+                <div className="w-10 h-10 rounded-full flex items-center justify-center mr-4" style={{ backgroundColor: 'var(--medium-brown)' }}>
+                  <Phone size={18} color="white" />
+                </div>
+                <div>
+                  <a href="tel:+14038003135" style={{ color: 'var(--light-brown)' }} className="hover:underline text-base font-medium">
+                    +1 (403) 800-3135
+                  </a>
+                  <p className="text-xs text-gray-400">Free consultation calls available</p>
+                </div>
               </div>
+              
               <div className="flex items-center">
-                <MapPin size={18} className="mr-3" style={{ color: 'var(--medium-brown)' }} />
-                <span style={{ color: 'var(--light-brown)' }}>Remote Services Globally</span>
+                <div className="w-10 h-10 rounded-full flex items-center justify-center mr-4" style={{ backgroundColor: 'var(--medium-brown)' }}>
+                  <MapPin size={18} color="white" />
+                </div>
+                <div>
+                  <span style={{ color: 'var(--light-brown)' }} className="text-base font-medium">Remote Services Globally</span>
+                  <p className="text-xs text-gray-400">Serving businesses worldwide</p>
+                </div>
               </div>
             </div>
 
-            {/* Actions (CTAButton themed) */}
-            <div className="mt-5 flex flex-wrap gap-3">
+            {/* Enhanced CTAs */}
+            <div className="flex flex-col sm:flex-row gap-4">
               <CTAButton
                 to="/get-started"
-                label="Get Started"
+                label="Get Started Today"
                 variant="dark"
-                size="md"
+                size="lg"
+                useNavLink
+                className="rounded-xl"
                 onClick={() => {
-                  // WHY: keep analytics consistent with existing site
                   try {
                     window.gtag?.('event', 'footer_cta_click', { from: 'footer_company' });
                     window.plausible?.('footer_cta_click', { props: { from: 'footer_company' } });
@@ -162,42 +176,43 @@ const Footer = () => {
                 aria-label="Get Started with AIzamo"
               />
               <CTAButton
-                label="Our Services"
+                to="/solutions"
+                label="View Solutions"
                 variant="light"
-                size="md"
-                onClick={() => scrollToSection('services')}
-                aria-label="View our services"
+                size="lg"
+                useNavLink
+                className="rounded-xl"
+                aria-label="View our automation solutions"
               />
             </div>
           </div>
 
-          {/* Explore (mirrors main nav items, concise) */}
+          {/* Quick Links */}
           <div>
-            <h4 className="text-xl font-bold mb-4 text-white">Explore</h4>
-            <ul className="space-y-2">
-              <li><Link to="/" className="hover:opacity-80" style={{ color: 'var(--light-brown)' }}>Home</Link></li>
-              <li><Link to="/solutions" className="hover:opacity-80" style={{ color: 'var(--light-brown)' }}>Solutions</Link></li>
-              <li><Link to="/industries" className="hover:opacity-80" style={{ color: 'var(--light-brown)' }}>Industries</Link></li>
-              <li><Link to="/pricing" className="hover:opacity-80" style={{ color: 'var(--light-brown)' }}>Pricing</Link></li>
-              <li><Link to="/case-studies" className="hover:opacity-80" style={{ color: 'var(--light-brown)' }}>Case Studies</Link></li>
-              <li><Link to="/about" className="hover:opacity-80" style={{ color: 'var(--light-brown)' }}>About</Link></li>
-              <li><Link to="/resources" className="hover:opacity-80" style={{ color: 'var(--light-brown)' }}>Resources</Link></li>
-              <li><Link to="/resources/faq" className="hover:opacity-80" style={{ color: 'var(--light-brown)' }}>FAQ</Link></li>
+            <h4 className="text-xl font-bold mb-6 text-white">Quick Links</h4>
+            <ul className="space-y-3">
+              <li><Link to="/" className="hover:opacity-80 transition-opacity text-base" style={{ color: 'var(--light-brown)' }}>Home</Link></li>
+              <li><Link to="/solutions" className="hover:opacity-80 transition-opacity text-base" style={{ color: 'var(--light-brown)' }}>Solutions</Link></li>
+              <li><Link to="/industries" className="hover:opacity-80 transition-opacity text-base" style={{ color: 'var(--light-brown)' }}>Industries</Link></li>
+              <li><Link to="/pricing" className="hover:opacity-80 transition-opacity text-base" style={{ color: 'var(--light-brown)' }}>Pricing</Link></li>
+              <li><Link to="/case-studies" className="hover:opacity-80 transition-opacity text-base" style={{ color: 'var(--light-brown)' }}>Case Studies</Link></li>
+              <li><Link to="/about" className="hover:opacity-80 transition-opacity text-base" style={{ color: 'var(--light-brown)' }}>About</Link></li>
+              <li><Link to="/resources/faq" className="hover:opacity-80 transition-opacity text-base" style={{ color: 'var(--light-brown)' }}>FAQ</Link></li>
             </ul>
           </div>
 
-          {/* Highlights (tiny, dynamic; keeps footer small) */}
+          {/* Popular Solutions & Industries */}
           <div>
-            <h4 className="text-xl font-bold mb-4 text-white">Highlights</h4>
-            <div className="grid grid-cols-1 gap-5">
+            <h4 className="text-xl font-bold mb-6 text-white">Popular</h4>
+            <div className="space-y-6">
               <div>
-                <div className="text-sm uppercase tracking-wide text-gray-400 mb-2">Solutions</div>
+                <div className="text-sm uppercase tracking-wide text-gray-400 mb-3">Solutions</div>
                 <ul className="space-y-2">
                   {topSolutions.map(s => (
                     <li key={s.slug}>
                       <Link
                         to={`/solutions/${s.slug}`}
-                        className="hover:opacity-80"
+                        className="hover:opacity-80 transition-opacity text-sm"
                         style={{ color: 'var(--light-brown)' }}
                       >
                         {s.title}
@@ -205,20 +220,21 @@ const Footer = () => {
                     </li>
                   ))}
                   <li className="pt-1">
-                    <Link to="/solutions" className="text-sm underline hover:opacity-90" style={{ color: 'var(--light-brown)' }}>
-                      All Solutions →
+                    <Link to="/solutions" className="text-sm underline hover:opacity-90" style={{ color: 'var(--medium-brown)' }}>
+                      View All Solutions →
                     </Link>
                   </li>
                 </ul>
               </div>
+              
               <div>
-                <div className="text-sm uppercase tracking-wide text-gray-400 mb-2">Industries</div>
+                <div className="text-sm uppercase tracking-wide text-gray-400 mb-3">Industries</div>
                 <ul className="space-y-2">
                   {topIndustries.map(i => (
                     <li key={i.slug}>
                       <Link
                         to={`/industries/${i.slug}`}
-                        className="hover:opacity-80"
+                        className="hover:opacity-80 transition-opacity text-sm"
                         style={{ color: 'var(--light-brown)' }}
                       >
                         {i.title}
@@ -226,8 +242,8 @@ const Footer = () => {
                     </li>
                   ))}
                   <li className="pt-1">
-                    <Link to="/industries" className="text-sm underline hover:opacity-90" style={{ color: 'var(--light-brown)' }}>
-                      All Industries →
+                    <Link to="/industries" className="text-sm underline hover:opacity-90" style={{ color: 'var(--medium-brown)' }}>
+                      View All Industries →
                     </Link>
                   </li>
                 </ul>
@@ -236,40 +252,42 @@ const Footer = () => {
           </div>
         </div>
 
-        {/* Newsletter (kept slim) */}
-        <div className="mt-10 pt-8 border-t" style={{ borderColor: 'var(--dark-brown)' }}>
-          <div className="text-center max-w-2xl mx-auto">
-            <h4 className="text-2xl font-bold mb-3 text-white">Stay Updated with AI Trends</h4>
-            <p className="mb-5" style={{ color: 'var(--light-brown)' }}>
-              Tips on automation and growth — straight to your inbox.
+        {/* Newsletter Section */}
+        <div className="mt-16 pt-12 border-t" style={{ borderColor: 'var(--dark-brown)' }}>
+          <div className="text-center max-w-3xl mx-auto">
+            <h4 className="text-3xl font-bold mb-4 text-white">Stay Ahead with AI Automation</h4>
+            <p className="mb-8 text-lg" style={{ color: 'var(--light-brown)' }}>
+              Get the latest insights on business automation, AI trends, and growth strategies delivered to your inbox.
             </p>
-            <div className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
+            <div className="flex flex-col sm:flex-row gap-4 max-w-lg mx-auto">
               <input
                 type="email"
-                placeholder="Enter your email"
-                className="flex-1 px-4 py-3 rounded-lg border-2 bg-transparent focus:outline-none text-white placeholder-gray-400"
+                placeholder="Enter your email address"
+                className="flex-1 px-6 py-4 rounded-xl border-2 bg-transparent focus:outline-none text-white placeholder-gray-400 text-base"
                 style={{ borderColor: 'var(--dark-brown)' }}
               />
               <CTAButton
                 label="Subscribe"
                 variant="dark"
-                size="md"
+                size="lg"
+                className="rounded-xl whitespace-nowrap"
               />
             </div>
+            <p className="text-xs text-gray-400 mt-4">No spam. Unsubscribe anytime.</p>
           </div>
         </div>
       </div>
 
       {/* Bottom Bar */}
-      <div className="border-t py-6" style={{ borderColor: 'var(--dark-brown)' }}>
+      <div className="border-t py-8" style={{ borderColor: 'var(--dark-brown)' }}>
         <div className="container flex flex-col md:flex-row justify-between items-center">
-          <p style={{ color: 'var(--light-brown)' }}>
+          <p className="text-base" style={{ color: 'var(--light-brown)' }}>
             © {currentYear} AIzamo. All rights reserved.
           </p>
-          <div className="flex items-center space-x-6 mt-4 md:mt-0">
+          <div className="flex items-center space-x-8 mt-6 md:mt-0">
             <button
               type="button"
-              className="transition-colors underline-offset-4 hover:underline"
+              className="transition-colors underline-offset-4 hover:underline text-base"
               style={{ color: 'var(--light-brown)' }}
               onClick={() => openModal('Privacy Policy', privacyContent)}
             >
@@ -277,7 +295,7 @@ const Footer = () => {
             </button>
             <button
               type="button"
-              className="transition-colors underline-offset-4 hover:underline"
+              className="transition-colors underline-offset-4 hover:underline text-base"
               style={{ color: 'var(--light-brown)' }}
               onClick={() => openModal('Terms of Service', termsContent)}
             >
@@ -286,11 +304,11 @@ const Footer = () => {
             <button
               type="button"
               onClick={scrollToTop}
-              className="p-2 rounded-full transition-transform hover:scale-110"
+              className="p-3 rounded-full transition-all hover:scale-110 hover:shadow-lg"
               style={{ backgroundColor: 'var(--medium-brown)' }}
               aria-label="Back to top"
             >
-              <ArrowUp size={20} color="white" />
+              <ArrowUp size={24} color="white" />
             </button>
           </div>
         </div>

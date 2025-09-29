@@ -7,7 +7,6 @@ const About = () => {
     <section
       id="about"
       className="section"
-      style={{ backgroundColor: 'var(--cream)' }}
     >
       {/* add mobile gutters; desktop unchanged */}
       <div className="container page-pad">
@@ -68,7 +67,7 @@ const About = () => {
               <div
                 className="p-6 rounded-xl border-2 border-dashed"
                 style={{
-                  backgroundColor: 'var(--white)',
+                  backgroundColor: 'rgba(255, 255, 255, 0.9)',
                   borderColor: 'var(--light-brown)'
                 }}
               >

@@ -109,7 +109,7 @@ const Testimonials = () => {
         }
         style={{ color: 'var(--darkest-brown)' }}
       >
-        “{t.review}”
+        "{t.review}"
       </blockquote>
       <div className="flex items-center justify-center">
         <img
@@ -133,7 +133,7 @@ const Testimonials = () => {
   );
 
   return (
-    <section id="testimonials" className="section" style={{ backgroundColor: 'var(--white)' }}>
+    <section id="testimonials" className="section">
       <div className="container">
         {/* Header */}
         <div className="text-center mb-16">
@@ -158,12 +158,12 @@ const Testimonials = () => {
             ref={cardRef}
             className="bg-gradient-to-br p-8 md:p-12 rounded-3xl shadow-xl relative overflow-hidden"
             style={{
-              background: `linear-gradient(135deg, var(--cream) 0%, var(--light-brown) 100%)`,
+              background: `linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(236, 224, 209, 0.9) 100%)`,
               // fix height on mobile to the tallest measured slide to prevent page shift
               height: isMobile && fixedHeight ? `${fixedHeight}px` : 'auto'
             }}
           >
-            {/* Navigation Buttons (don’t affect height; absolutely positioned) */}
+            {/* Navigation Buttons (don't affect height; absolutely positioned) */}
             <button
               onClick={prevTestimonial}
               className="absolute left-4 top-1/2 -translate-y-1/2 p-3 rounded-full transition-all hover:scale-110 z-10"
@@ -204,11 +204,11 @@ const Testimonials = () => {
             <div
               key={testimonial.id}
               className="p-6 rounded-2xl border-2 hover:shadow-lg transition-all duration-300"
-              style={{ backgroundColor: 'var(--cream)', borderColor: 'var(--light-brown)' }}
+              style={{ backgroundColor: 'rgba(255, 255, 255, 0.9)', borderColor: 'var(--light-brown)' }}
             >
               <div className="flex items-center mb-4">{renderStars(testimonial.rating)}</div>
               <p className="text-sm mb-4 line-clamp-3" style={{ color: 'var(--text-secondary)' }}>
-                “{testimonial.review.substring(0, 120)}…”
+                "{testimonial.review.substring(0, 120)}…"
               </p>
               <div className="flex items-center">
                 <img
@@ -247,7 +247,7 @@ const Testimonials = () => {
             <div
               key={t.id}
               className="bg-gradient-to-br p-8 md:p-12 rounded-3xl shadow-xl overflow-hidden"
-              style={{ background: `linear-gradient(135deg, var(--cream) 0%, var(--light-brown) 100%)` }}
+              style={{ background: `linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(236, 224, 209, 0.9) 100%)` }}
             >
               <Slide t={t} />
             </div>

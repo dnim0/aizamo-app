@@ -12,6 +12,7 @@ export default function Hero({
   secondaryCta = { label: 'View Solutions', to: '/solutions' },
 }) {
   const particlesRef = useRef(null);
+  const dataFlowRef = useRef(null);
   const [statsAnimated, setStatsAnimated] = useState(false);
   const [typed, setTyped] = useState('');
   const [isVisible, setIsVisible] = useState(false);
@@ -35,9 +36,9 @@ export default function Hero({
     return [count, setShouldStart];
   };
 
-  const [hoursCount, setHoursStart] = useCounter(15, 2000);
+  const [businessesCount, setBusinessesStart] = useCounter(500, 2000);
   const [conversionCount, setConversionStart] = useCounter(40, 2200);
-  const [roiCount, setRoiStart] = useCounter(60, 2400);
+  const [automationCount, setAutomationStart] = useCounter(98, 2400);
 
   useEffect(() => {
     if (!isVisible) return;
@@ -52,9 +53,9 @@ export default function Hero({
           setTypewriterComplete(true);
           setTimeout(() => {
             setStatsAnimated(true);
-            setHoursStart(true);
+            setBusinessesStart(true);
             setTimeout(() => setConversionStart(true), 200);
-            setTimeout(() => setRoiStart(true), 400);
+            setTimeout(() => setAutomationStart(true), 400);
           }, 500);
           return;
         }
@@ -63,34 +64,93 @@ export default function Hero({
     };
     raf = requestAnimationFrame(step);
     return () => raf && cancelAnimationFrame(raf);
-  }, [isVisible, typewriter, setHoursStart, setConversionStart, setRoiStart]);
+  }, [isVisible, typewriter, setBusinessesStart, setConversionStart, setAutomationStart]);
 
+  // Elegant morphing shapes system
   useEffect(() => {
-    const createAdvancedParticle = () => {
+    const createMorphingShape = () => {
       if (!particlesRef.current) return;
       const el = document.createElement('div');
-      const p = Math.random();
-      el.className = p < 0.6 ? 'advanced-particle regular' : p < 0.85 ? 'advanced-particle glow' : 'advanced-particle sparkle';
-      const size = Math.random() * 4 + 1;
-      const sx = Math.random() * 100, sy = Math.random() * 100;
-      const ex = sx + (Math.random() - 0.5) * 40;
-      const ey = sy - Math.random() * 60 - 20;
-      const dur = Math.random() * 4 + 6;
-      const delay = Math.random() * 3;
-      const rot = Math.random() * 360;
+      
+      const shapes = ['circle', 'square', 'diamond', 'hexagon'];
+      const shape = shapes[Math.floor(Math.random() * shapes.length)];
+      
+      el.className = `morphing-shape ${shape}`;
+      const size = Math.random() * 40 + 20;
+      const x = Math.random() * 90 + 5; // Keep away from edges
+      const y = Math.random() * 90 + 5;
+      const duration = Math.random() * 8 + 12; // Slower, more elegant
+      
+      const opacity = Math.random() * 0.15 + 0.05; // Very subtle
+      
       el.style.cssText = `
-        position:absolute;left:${sx}%;top:${sy}%;width:${size}px;height:${size}px;
-        --end-x:${ex}%;--end-y:${ey}%;--rotation:${rot}deg;
-        will-change:transform,opacity;backface-visibility:hidden;transform:translate3d(0,0,0);
-        animation:advancedFloat ${dur}s ease-out ${delay}s forwards;
+        position: absolute;
+        left: ${x}%;
+        top: ${y}%;
+        width: ${size}px;
+        height: ${size}px;
+        background: linear-gradient(45deg, 
+          rgba(148, 124, 112, ${opacity}), 
+          rgba(74, 60, 50, ${opacity * 0.7}), 
+          rgba(219, 193, 172, ${opacity * 0.5})
+        );
+        border-radius: ${shape === 'circle' ? '50%' : shape === 'diamond' ? '0' : '8px'};
+        ${shape === 'diamond' ? 'transform: rotate(45deg);' : ''}
+        ${shape === 'hexagon' ? 'clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);' : ''}
+        animation: elegantMorph ${duration}s ease-in-out infinite;
+        will-change: transform, opacity;
+        pointer-events: none;
       `;
+      
       particlesRef.current.appendChild(el);
-      setTimeout(() => el.parentNode && el.parentNode.removeChild(el), (dur + delay) * 1000);
+      
+      // Remove after animation completes
+      setTimeout(() => {
+        if (el.parentNode) el.parentNode.removeChild(el);
+      }, duration * 1000);
     };
-    const burst = () => { for (let i = 0; i < 3; i++) setTimeout(createAdvancedParticle, i * 100); };
-    burst();
-    const interval = setInterval(createAdvancedParticle, 600);
-    return () => clearInterval(interval);
+
+    const createGentleWave = () => {
+      if (!dataFlowRef.current) return;
+      const el = document.createElement('div');
+      
+      const side = Math.random() < 0.5 ? 'left' : 'right';
+      const startY = Math.random() * 30 + 35; // Middle area
+      
+      el.style.cssText = `
+        position: absolute;
+        ${side}: 0;
+        top: ${startY}%;
+        width: 200px;
+        height: 1px;
+        background: linear-gradient(to ${side === 'left' ? 'right' : 'left'}, 
+          transparent, 
+          rgba(148, 124, 112, 0.3), 
+          rgba(74, 60, 50, 0.2),
+          transparent);
+        border-radius: 50px;
+        animation: gentleWave 8s ease-in-out forwards;
+        pointer-events: none;
+      `;
+      
+      dataFlowRef.current.appendChild(el);
+      setTimeout(() => {
+        if (el.parentNode) el.parentNode.removeChild(el);
+      }, 8000);
+    };
+
+    // Create fewer, more elegant elements
+    const shapeInterval = setInterval(createMorphingShape, 4000); // Much slower
+    const waveInterval = setInterval(createGentleWave, 6000); // Very gentle
+    
+    // Initial elements
+    setTimeout(createMorphingShape, 1000);
+    setTimeout(createGentleWave, 3000);
+    
+    return () => {
+      clearInterval(shapeInterval);
+      clearInterval(waveInterval);
+    };
   }, []);
 
   useEffect(() => {
@@ -110,110 +170,239 @@ export default function Hero({
   const secondaryTo = secondaryCta?.to || '/solutions';
 
   return (
-    <section
-      id="hero"
-      className="min-h-screen flex items-center justify-center relative overflow-hidden pt-32"
-      style={{
-        background: `
-          radial-gradient(circle at 20% 80%, rgba(219, 193, 172, 0.3) 0%, transparent 50%),
-          radial-gradient(circle at 80% 20%, rgba(150, 114, 89, 0.2) 0%, transparent 50%),
-          radial-gradient(circle at 40% 40%, rgba(236, 224, 209, 0.4) 0%, transparent 50%),
-          linear-gradient(135deg, var(--cream) 0%, var(--light-brown) 100%)
-        `
-      }}
-    >
-      <div ref={particlesRef} className="particles-container"></div>
+    <>
+      <style jsx>{`
+        @keyframes elegantMorph {
+          0%, 100% { 
+            transform: scale(1) rotate(0deg);
+            opacity: 0.3;
+            filter: blur(0px);
+          }
+          25% { 
+            transform: scale(1.2) rotate(90deg);
+            opacity: 0.6;
+            filter: blur(0.5px);
+          }
+          50% { 
+            transform: scale(0.8) rotate(180deg);
+            opacity: 0.4;
+            filter: blur(1px);
+          }
+          75% { 
+            transform: scale(1.1) rotate(270deg);
+            opacity: 0.7;
+            filter: blur(0.2px);
+          }
+        }
+        
+        @keyframes gentleWave {
+          0% { 
+            opacity: 0; 
+            transform: translateX(-100%) scaleY(1);
+          }
+          20% { 
+            opacity: 1;
+            transform: translateX(-50%) scaleY(1.2);
+          }
+          50% { 
+            opacity: 0.8;
+            transform: translateX(0%) scaleY(0.8);
+          }
+          80% { 
+            opacity: 0.6;
+            transform: translateX(50%) scaleY(1.1);
+          }
+          100% { 
+            opacity: 0; 
+            transform: translateX(100%) scaleY(1);
+          }
+        }
+        
+        @keyframes backgroundBreathing {
+          0%, 100% { 
+            transform: scale(1);
+            opacity: 0.8;
+          }
+          50% { 
+            transform: scale(1.05);
+            opacity: 0.6;
+          }
+        }
+        
+        .network-grid {
+          background-image: 
+            radial-gradient(circle at 2px 2px, rgba(148, 124, 112, 0.15) 1px, transparent 0);
+          background-size: 40px 40px;
+          animation: backgroundBreathing 8s ease-in-out infinite;
+        }
+        
+        .morphing-shape {
+          transition: all 0.3s ease;
+        }
+        
+        .morphing-shape:hover {
+          transform: scale(1.1) !important;
+          opacity: 0.8 !important;
+        }
+      `}</style>
+      
+      <section
+        id="hero"
+        className="min-h-screen flex items-center justify-center relative overflow-hidden pt-32"
+        style={{
+          background: `
+            radial-gradient(circle at 25% 25%, rgba(148, 124, 112, 0.15) 0%, transparent 50%),
+            radial-gradient(circle at 75% 75%, rgba(74, 60, 50, 0.1) 0%, transparent 50%),
+            radial-gradient(ellipse at 50% 0%, rgba(66, 153, 225, 0.05) 0%, transparent 70%),
+            linear-gradient(135deg, var(--cream) 0%, rgba(236, 224, 209, 0.9) 100%)
+          `
+        }}
+      >
+        {/* AI-themed background grid */}
+        <div className="absolute inset-0 network-grid opacity-30"></div>
+        
+        {/* Data flow lines */}
+        <div ref={dataFlowRef} className="absolute inset-0 pointer-events-none"></div>
+        
+        {/* AI Particles */}
+        <div ref={particlesRef} className="particles-container absolute inset-0 pointer-events-none"></div>
 
-      <div className="absolute inset-0 opacity-20">
-        <div className="absolute top-20 left-10 w-32 h-32 rounded-full interactive-bg-element" style={{ background: 'var(--medium-brown)' }}></div>
-        <div className="absolute top-40 right-20 w-20 h-20 rotate-45 interactive-bg-element" style={{ background: 'var(--dark-brown)' }}></div>
-        <div className="absolute bottom-32 left-1/4 w-16 h-16 rounded-full interactive-bg-element" style={{ background: 'var(--medium-brown)' }}></div>
-        <div className="absolute bottom-20 right-1/3 w-24 h-24 rotate-12 interactive-bg-element" style={{ background: 'var(--dark-brown)' }}></div>
-      </div>
+        {/* Enhanced AI-themed background elements */}
+        <div className="absolute inset-0 opacity-15">
+          {/* Neural network nodes */}
+          <div className="absolute top-20 left-16 w-4 h-4 rounded-full" style={{ background: 'var(--medium-brown)', boxShadow: '0 0 10px rgba(148, 124, 112, 0.5)' }}></div>
+          <div className="absolute top-32 left-32 w-2 h-2 rounded-full" style={{ background: 'var(--dark-brown)' }}></div>
+          <div className="absolute top-24 left-48 w-3 h-3 rounded-full" style={{ background: 'var(--medium-brown)' }}></div>
+          
+          {/* Connection lines */}
+          <svg className="absolute top-20 left-16 w-40 h-20" style={{ overflow: 'visible' }}>
+            <line x1="8" y1="8" x2="80" y2="24" stroke="rgba(148, 124, 112, 0.3)" strokeWidth="1" strokeDasharray="2,2" />
+            <line x1="8" y1="8" x2="140" y2="12" stroke="rgba(148, 124, 112, 0.3)" strokeWidth="1" strokeDasharray="2,2" />
+          </svg>
+          
+          {/* Right side neural elements */}
+          <div className="absolute top-40 right-20 w-5 h-5 rounded-full" style={{ background: 'var(--medium-brown)', boxShadow: '0 0 12px rgba(148, 124, 112, 0.6)' }}></div>
+          <div className="absolute top-60 right-32 w-3 h-3 rounded-full" style={{ background: 'var(--dark-brown)' }}></div>
+          <div className="absolute bottom-40 right-16 w-4 h-4 rounded-full" style={{ background: 'var(--medium-brown)' }}></div>
+          
+          {/* Bottom neural network */}
+          <div className="absolute bottom-20 left-1/4 w-6 h-6 rounded-full" style={{ background: 'var(--medium-brown)', boxShadow: '0 0 15px rgba(148, 124, 112, 0.7)' }}></div>
+          <div className="absolute bottom-32 left-1/3 w-3 h-3 rounded-full" style={{ background: 'var(--dark-brown)' }}></div>
+          <div className="absolute bottom-24 left-1/2 w-4 h-4 rounded-full" style={{ background: 'var(--medium-brown)' }}></div>
+          
+          {/* AI circuit patterns */}
+          <div className="absolute top-1/2 left-8 w-16 h-1" style={{ background: 'linear-gradient(to right, transparent, var(--medium-brown), transparent)' }}></div>
+          <div className="absolute top-1/3 right-8 w-20 h-1" style={{ background: 'linear-gradient(to left, transparent, var(--medium-brown), transparent)' }}></div>
+        </div>
 
-      <div className="container relative z-10">
-        <div className="text-center max-w-4xl mx-auto">
-          {kicker && (
-            <div className="inline-flex items-center justify-center">
-              <span className="px-2 py-0.5 rounded-full border text-xs font-semibold uppercase tracking-wide text-gray-600">
-                {kicker}
-              </span>
-            </div>
-          )}
+        <div className="container relative z-10">
+          <div className="text-center max-w-4xl mx-auto">
+            {kicker && (
+              <div className="inline-flex items-center justify-center mb-6">
+                <span className="px-4 py-2 rounded-full border-2 text-sm font-semibold uppercase tracking-wide flex items-center gap-2"
+                      style={{ borderColor: 'var(--medium-brown)', color: 'var(--medium-brown)', backgroundColor: 'rgba(148, 124, 112, 0.1)' }}>
+                  <div className="w-2 h-2 rounded-full animate-pulse" style={{ backgroundColor: 'var(--medium-brown)' }}></div>
+                  {kicker}
+                </span>
+              </div>
+            )}
 
-          <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold mb-6 enhanced-fade-in-up">
-            <div className="flex flex-col items-center">
-              <span style={{ color: 'var(--medium-brown)' }}>{titleTop}</span>
-              <div className="flex items-center my-4 w-full max-w-md">
-                <div className="flex-grow h-px opacity-40" style={{ background: 'linear-gradient(to right, transparent, var(--medium-brown), transparent)' }}></div>
-                <div className="px-4">
-                  <div className="w-2 h-2 rounded-full" style={{ background: 'var(--medium-brown)' }}></div>
+            <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold mb-6 enhanced-fade-in-up">
+              <div className="flex flex-col items-center">
+                <span style={{ color: 'var(--medium-brown)' }}>{titleTop}</span>
+                <div className="flex items-center my-4 w-full max-w-md">
+                  <div className="flex-grow h-px opacity-40" style={{ background: 'linear-gradient(to right, transparent, var(--medium-brown), transparent)' }}></div>
+                  <div className="px-4 flex gap-1">
+                    <div className="w-2 h-2 rounded-full animate-pulse" style={{ background: 'var(--medium-brown)' }}></div>
+                    <div className="w-2 h-2 rounded-full animate-pulse" style={{ background: 'var(--medium-brown)', animationDelay: '0.5s' }}></div>
+                    <div className="w-2 h-2 rounded-full animate-pulse" style={{ background: 'var(--medium-brown)', animationDelay: '1s' }}></div>
+                  </div>
+                  <div className="flex-grow h-px opacity-40" style={{ background: 'linear-gradient(to left, transparent, var(--medium-brown), transparent)' }}></div>
                 </div>
-                <div className="flex-grow h-px opacity-40" style={{ background: 'linear-gradient(to right, var(--medium-brown), var(--medium-brown), transparent)' }}></div>
+                <span style={{ color: 'var(--darkest-brown)' }}>{titleBottom}</span>
               </div>
-              <span style={{ color: 'var(--darkest-brown)' }}>{titleBottom}</span>
-            </div>
-          </h1>
+            </h1>
 
-          <div
-            className="text-xl md:text-2xl mb-8 max-w-3xl mx-auto min-h-[120px] flex items-center justify-center"
-            style={{ color: 'var(--text-secondary)' }}
-          >
-            <p className="typewriter-container">
-              {typed}
-              {!typewriterComplete && <span className="typewriter-cursor">|</span>}
-            </p>
-          </div>
-
-          {/* CTAs — dark primary and light secondary with larger primary button */}
-          <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-            <CTAButton
-              label={primaryLabel}
-              to={primaryTo}
-              variant="dark"
-              size="lg"
-              style={primaryCta?.style}
-            />
-            <CTAButton
-              label={secondaryLabel}
-              to={secondaryTo}
-              variant="light"
-              size="lg"
-              style={secondaryCta?.style}
-            />
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-16">
-            <div className="text-center stats-card">
-              <div
-                className="text-4xl font-bold mb-2 transition-all duration-1000"
-                style={{ color: 'var(--medium-brown)', transform: statsAnimated ? 'scale(1)' : 'scale(0.8)', opacity: statsAnimated ? 1 : 0.5 }}
-              >
-                {hoursCount}+
-              </div>
-              <div style={{ color: 'var(--text-light)' }}>Hours Saved Weekly</div>
+            <div
+              className="text-xl md:text-2xl mb-8 max-w-3xl mx-auto min-h-[120px] flex items-center justify-center"
+              style={{ color: 'var(--text-secondary)' }}
+            >
+              <p className="typewriter-container">
+                {typed}
+                {!typewriterComplete && <span className="typewriter-cursor">|</span>}
+              </p>
             </div>
-            <div className="text-center stats-card">
-              <div
-                className="text-4xl font-bold mb-2 transition-all duration-1000"
-                style={{ color: 'var(--medium-brown)', transform: statsAnimated ? 'scale(1)' : 'scale(0.8)', opacity: statsAnimated ? 1 : 0.5 }}
-              >
-                {conversionCount}%
-              </div>
-              <div style={{ color: 'var(--text-light)' }}>Increase in Conversions</div>
+
+            {/* Enhanced CTAs with AI-themed styling */}
+            <div className="flex flex-col sm:flex-row gap-6 justify-center items-center mb-12">
+              <CTAButton
+                label={primaryLabel}
+                to={primaryTo}
+                variant="dark"
+                size="lg"
+                className="relative overflow-hidden group"
+                style={{
+                  ...primaryCta?.style,
+                  boxShadow: '0 4px 14px rgba(148, 124, 112, 0.3)'
+                }}
+              />
+              <CTAButton
+                label={secondaryLabel}
+                to={secondaryTo}
+                variant="light"
+                size="lg"
+                className="relative group"
+                style={{
+                  ...secondaryCta?.style,
+                  borderWidth: '2px'
+                }}
+              />
             </div>
-            <div className="text-center stats-card">
-              <div
-                className="text-4xl font-bold mb-2 transition-all duration-1000"
-                style={{ color: 'var(--medium-brown)', transform: statsAnimated ? 'scale(1)' : 'scale(0.8)', opacity: statsAnimated ? 1 : 0.5 }}
-              >
-                {roiCount}%
+
+            {/* AI Agency specific stats */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-16">
+              <div className="text-center stats-card relative">
+                <div className="absolute inset-0 rounded-lg opacity-20" style={{ background: 'linear-gradient(135deg, var(--medium-brown), transparent)' }}></div>
+                <div className="relative">
+                  <div
+                    className="text-4xl font-bold mb-2 transition-all duration-1000"
+                    style={{ color: 'var(--medium-brown)', transform: statsAnimated ? 'scale(1)' : 'scale(0.8)', opacity: statsAnimated ? 1 : 0.5 }}
+                  >
+                    {businessesCount}+
+                  </div>
+                  <div style={{ color: 'var(--text-light)' }}>Businesses Automated</div>
+                </div>
               </div>
-              <div style={{ color: 'var(--text-light)' }}>Better ROI on Ads</div>
+              
+              <div className="text-center stats-card relative">
+                <div className="absolute inset-0 rounded-lg opacity-20" style={{ background: 'linear-gradient(135deg, var(--medium-brown), transparent)' }}></div>
+                <div className="relative">
+                  <div
+                    className="text-4xl font-bold mb-2 transition-all duration-1000"
+                    style={{ color: 'var(--medium-brown)', transform: statsAnimated ? 'scale(1)' : 'scale(0.8)', opacity: statsAnimated ? 1 : 0.5 }}
+                  >
+                    +{conversionCount}%
+                  </div>
+                  <div style={{ color: 'var(--text-light)' }}>Revenue Increase</div>
+                </div>
+              </div>
+              
+              <div className="text-center stats-card relative">
+                <div className="absolute inset-0 rounded-lg opacity-20" style={{ background: 'linear-gradient(135deg, var(--medium-brown), transparent)' }}></div>
+                <div className="relative">
+                  <div
+                    className="text-4xl font-bold mb-2 transition-all duration-1000"
+                    style={{ color: 'var(--medium-brown)', transform: statsAnimated ? 'scale(1)' : 'scale(0.8)', opacity: statsAnimated ? 1 : 0.5 }}
+                  >
+                    {automationCount}%
+                  </div>
+                  <div style={{ color: 'var(--text-light)' }}>Client Satisfaction</div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </>
   );
 }
