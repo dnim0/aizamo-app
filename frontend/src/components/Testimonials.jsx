@@ -3,7 +3,6 @@ import React, { useState, useEffect, useRef, useLayoutEffect } from 'react';
 import { Star, ChevronLeft, ChevronRight } from 'lucide-react';
 import { mockData } from '../data/mock';
 
-/* why: detect mobile so only mobile gets fixed height */
 function useIsMobile(breakpoint = 768) {
   const [isMobile, setIsMobile] = useState(false);
   useEffect(() => {
@@ -21,13 +20,11 @@ const Testimonials = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
 
-  // ---- NEW: stable height on mobile ----
   const isMobile = useIsMobile(768);
   const cardRef = useRef(null);
   const measureRef = useRef(null);
   const [fixedHeight, setFixedHeight] = useState(null);
 
-  // measure tallest slide at current width (mobile only)
   useLayoutEffect(() => {
     if (!isMobile) {
       setFixedHeight(null);
@@ -35,10 +32,8 @@ const Testimonials = () => {
     }
     const measure = () => {
       if (!cardRef.current || !measureRef.current) return;
-      // match widths so wrapping is identical
       const w = cardRef.current.clientWidth;
       measureRef.current.style.width = `${w}px`;
-      // compute max slide height
       const max = Array.from(measureRef.current.children).reduce((acc, el) => {
         const h = el.offsetHeight || 0;
         return h > acc ? h : acc;
@@ -46,7 +41,6 @@ const Testimonials = () => {
       if (max > 0) setFixedHeight(max);
     };
 
-    // measure now, on resize, and after fonts load
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(cardRef.current);
@@ -61,7 +55,6 @@ const Testimonials = () => {
     };
   }, [isMobile, mockData.testimonials.length]);
 
-  // Auto-rotate testimonials
   useEffect(() => {
     if (!isAutoPlaying) return;
     const interval = setInterval(() => {
@@ -96,17 +89,13 @@ const Testimonials = () => {
         />
       ));
 
-  // single slide content (reused for visible + measurement)
   const Slide = ({ t }) => (
     <div className="text-center px-6 sm:px-10 md:px-12">
       <div className="flex justify-center items-center mb-6">
         {renderStars(t.rating)}
       </div>
       <blockquote
-        className={
-          // clamp on mobile for extra safety; desktop unchanged
-          'text-xl md:text-2xl font-medium mb-8 leading-relaxed line-clamp-6 md:line-clamp-none'
-        }
+        className="text-xl md:text-2xl font-medium mb-8 leading-relaxed line-clamp-6 md:line-clamp-none"
         style={{ color: 'var(--darkest-brown)' }}
       >
         "{t.review}"
@@ -133,16 +122,27 @@ const Testimonials = () => {
   );
 
   return (
-    <section id="testimonials" className="section">
+    <section id="testimonials" className="section py-24">
       <div className="container">
-        {/* Header */}
-        <div className="text-center mb-16">
+        {/* Header - Consistent with other sections */}
+        <div className="text-center mb-20">
           <h2
-            className="text-4xl md:text-5xl font-bold mb-6 section-header-underline animate-in"
+            className="text-5xl md:text-6xl font-bold mb-4 section-header-underline text-center animate-in"
             style={{ color: 'var(--darkest-brown)' }}
           >
-            What Our Clients Think
+            Client Success Stories
           </h2>
+          <div className="flex justify-center mb-6">
+            <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold"
+                  style={{ 
+                    background: 'rgba(148, 124, 112, 0.1)',
+                    color: 'var(--medium-brown)',
+                    border: '1px solid var(--light-brown)'
+                  }}>
+              <Star size={16} />
+              Testimonials
+            </span>
+          </div>
           <p className="text-xl max-w-3xl mx-auto" style={{ color: 'var(--text-secondary)' }}>
             Real results from real businesses who've transformed with AI automation
           </p>
@@ -159,15 +159,14 @@ const Testimonials = () => {
             className="bg-gradient-to-br p-8 md:p-12 rounded-3xl shadow-xl relative overflow-hidden"
             style={{
               background: `linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(236, 224, 209, 0.9) 100%)`,
-              // fix height on mobile to the tallest measured slide to prevent page shift
               height: isMobile && fixedHeight ? `${fixedHeight}px` : 'auto'
             }}
           >
-            {/* Navigation Buttons (don't affect height; absolutely positioned) */}
             <button
               onClick={prevTestimonial}
               className="absolute left-4 top-1/2 -translate-y-1/2 p-3 rounded-full transition-all hover:scale-110 z-10"
               style={{ backgroundColor: 'var(--medium-brown)' }}
+              aria-label="Previous testimonial"
             >
               <ChevronLeft size={24} color="white" />
             </button>
@@ -175,15 +174,14 @@ const Testimonials = () => {
               onClick={nextTestimonial}
               className="absolute right-4 top-1/2 -translate-y-1/2 p-3 rounded-full transition-all hover:scale-110 z-10"
               style={{ backgroundColor: 'var(--medium-brown)' }}
+              aria-label="Next testimonial"
             >
               <ChevronRight size={24} color="white" />
             </button>
 
-            {/* Visible slide */}
             <Slide t={mockData.testimonials[currentIndex]} />
           </div>
 
-          {/* Dots Indicator */}
           <div className="flex justify-center items-center mt-8 space-x-3">
             {mockData.testimonials.map((_, index) => (
               <button
@@ -193,6 +191,7 @@ const Testimonials = () => {
                 style={{
                   backgroundColor: index === currentIndex ? 'var(--medium-brown)' : 'var(--light-brown)'
                 }}
+                aria-label={`Go to testimonial ${index + 1}`}
               />
             ))}
           </div>

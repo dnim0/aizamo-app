@@ -1,19 +1,19 @@
-// src/pages/Home.jsx
+// frontend/src/pages/Home.jsx
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { solutions } from '../data/solutions';
 import CTAButton from '../components/CTAButton';
+import { useCalendly } from '../components/useCalendly';
 import Hero from '../components/Hero';
 import About from '../components/About';
 import Testimonials from '../components/Testimonials';
 import Roadmap from '../components/Roadmap';
-import Contact from '../components/Contact';
 import { 
-  Clock, Users, TrendingUp, ArrowRight, Check, Play, 
+  Clock, Users, ArrowRight, 
   Zap, Shield, Building2, Rocket, Sparkles, Brain,
-  Activity, Award, Target, Layers, Bot, ChevronRight,
-  Globe, BarChart3, Cpu, Network, MessageSquare, 
-  Code2, Gauge, ArrowUpRight, Star
+  Activity, Award, Target, Layers, Bot, 
+  Globe, BarChart3, ArrowUpRight, Check,
+  MessageSquare, Calendar
 } from 'lucide-react';
 
 const track = (name, props = {}) => {
@@ -30,7 +30,10 @@ export default function Home() {
   }, []);
 
   const coreFeatures = solutions.filter(s => s.group === 'core').slice(0, 3);
-  const plugFeatures = solutions.filter(s => s.group === 'plug').slice(0, 3);
+
+  const { openCalendly } = useCalendly({
+    url: 'https://calendly.com/dnizamov/aizamo-website-appointment-booking'
+  });
 
   return (
     <main 
@@ -46,22 +49,21 @@ export default function Home() {
         `
       }}
     >
-      {/* Floating gradient orbs for modern aesthetic */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden">
-        <div className="absolute top-20 left-20 w-96 h-96 rounded-full blur-3xl opacity-20 animate-pulse"
-             style={{ background: 'radial-gradient(circle, var(--medium-brown), transparent)' }}></div>
-        <div className="absolute bottom-20 right-20 w-96 h-96 rounded-full blur-3xl opacity-20 animate-pulse"
-             style={{ background: 'radial-gradient(circle, var(--dark-brown), transparent)', animationDelay: '2s' }}></div>
+        <div
+          className="absolute top-20 left-20 w-96 h-96 rounded-full opacity-20 animate-pulse"
+          style={{ background: 'radial-gradient(circle, var(--medium-brown), transparent)' }}
+        />
       </div>
 
-      {/* 1. Enhanced Hero Section with modern glassmorphism */}
+      {/* HERO */}
       <Hero
         kicker="AI-Powered Business Automation"
         titleTop="Automate the Ordinary"
         titleBottom="Scale the Extraordinary"
         typewriter="The future of business is automated. Transform your organization with intelligent systems that work for you—plus high-performance websites and landing pages that convert. From automated workflows to lead conversion optimization, we build the pipelines that let you focus on growth, not busywork."
         primaryCta={{ 
-          label: 'Get Started Free', 
+          label: 'Start My Automation', 
           to: '/get-started',
           style: { 
             padding: '18px 36px', 
@@ -73,126 +75,85 @@ export default function Home() {
           }
         }}
         secondaryCta={{ 
-          label: 'View Demo', 
-          to: '/solutions',
+          label: 'Explore Your Industry', 
+          to: '/industries',
           style: {
-            backdropFilter: 'blur(10px)',
-            background: 'rgba(255,255,255,0.1)',
+            background: 'rgba(255,255,255,0.6)',
             border: '2px solid rgba(148, 124, 112, 0.3)'
           }
         }}
       />
 
-      {/* 2. Modern Trust Indicators with animation */}
-      <section className="section py-20 relative">
+      {/* TRUST BADGE */}
+      <section className="section py-24 relative">
         <div className="container">
-          {/* Animated trust badge - gentler animation */}
-          <div className="text-center mb-16">
-            <div className="inline-flex items-center gap-3 px-6 py-3 rounded-full backdrop-blur-xl border"
+          <div className="text-center mb-12">
+            <div className="inline-flex items-center gap-3 px-6 py-3 rounded-full border"
                  style={{ 
                    borderColor: 'rgba(148, 124, 112, 0.2)', 
-                   background: 'rgba(255,255,255,0.6)',
-                   animation: 'gentlePulse 4s ease-in-out infinite'
+                   background: 'rgba(255,255,255,0.8)'
                  }}>
               <span className="text-sm" style={{ color: 'var(--text-secondary)' }}>
-                Trusted by 500+ Leading Businesses
+                500+ successful automations delivered across top industries
               </span>
             </div>
           </div>
 
-          {/* Modern logo/industry carousel effect */}
-          <div className="relative mb-16 overflow-hidden">
-            <div className="flex items-center justify-center gap-12 opacity-60 hover:opacity-100 transition-all duration-500">
-              {['Real Estate', 'Home Services', 'Childcare', 'Professional Services', 'E-commerce'].map((industry, i) => (
-                <div key={i} className="group cursor-pointer">
-                  <div className="text-center transform hover:scale-110 transition-all duration-300">
-                    <div className="w-20 h-20 mx-auto mb-3 rounded-2xl backdrop-blur-xl border flex items-center justify-center group-hover:rotate-6 transition-all duration-300"
-                         style={{ 
-                           borderColor: 'rgba(148, 124, 112, 0.2)',
-                           background: 'linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05))'
-                         }}>
-                      <Globe size={28} style={{ color: 'var(--medium-brown)' }} />
-                    </div>
-                    <div className="text-sm font-semibold" style={{ color: 'var(--darkest-brown)' }}>{industry}</div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Glassmorphic stats cards with hover effects */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-6xl mx-auto">
             {[
               { value: '500+', label: 'Businesses Automated', icon: Building2 },
               { value: '98%', label: 'Client Satisfaction', icon: Award },
-              { value: '2-4 Weeks', label: 'Average Setup', icon: Clock },
+              { value: '2–4 Weeks', label: 'Average Setup', icon: Clock },
               { value: '24/7', label: 'AI Support', icon: Bot }
             ].map((stat, i) => (
               <div key={i} 
-                   className="group relative text-center p-8 rounded-3xl border backdrop-blur-xl hover:scale-105 hover:shadow-2xl transition-all duration-500 cursor-pointer"
+                   className="relative text-center p-8 rounded-3xl border transition-all duration-300"
                    style={{ 
-                     backgroundColor: 'rgba(255, 255, 255, 0.1)',
                      borderColor: 'rgba(148, 124, 112, 0.2)',
-                     background: 'linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05))'
+                     background: 'linear-gradient(135deg, rgba(255,255,255,0.7), rgba(236,224,209,0.35))'
                    }}>
-                <div className="absolute inset-0 rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+                <stat.icon size={24} className="mx-auto mb-4" style={{ color: 'var(--medium-brown)' }} />
+                <div className="text-4xl font-bold mb-2 bg-clip-text text-transparent"
                      style={{ 
-                       background: 'linear-gradient(135deg, rgba(148, 124, 112, 0.1), transparent)'
-                     }}></div>
-                
-                <div className="relative">
-                  <stat.icon size={24} className="mx-auto mb-4 group-hover:rotate-12 transition-transform duration-500" 
-                             style={{ color: 'var(--medium-brown)' }} />
-                  <div className="text-4xl font-bold mb-2 bg-clip-text text-transparent"
-                       style={{ 
-                         backgroundImage: 'linear-gradient(135deg, var(--darkest-brown), var(--medium-brown))'
-                       }}>{stat.value}</div>
-                  <div className="text-sm font-medium" style={{ color: 'var(--text-light)' }}>{stat.label}</div>
-                </div>
+                       backgroundImage: 'linear-gradient(135deg, var(--darkest-brown), var(--medium-brown))'
+                     }}>{stat.value}</div>
+                <div className="text-sm font-medium" style={{ color: 'var(--text-light)' }}>{stat.label}</div>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* 3. Ultra-Modern Benefits Section - Why Choose AIzamo */}
+      {/* WHY CHOOSE - ENHANCED COMPLETE ECOSYSTEM */}
       <section className="section py-24 relative">
         <div className="container">
           <div className="text-center mb-20">
-            <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold mb-6"
-                  style={{ 
-                    background: 'rgba(148, 124, 112, 0.1)',
-                    color: 'var(--medium-brown)',
-                    border: '1px solid var(--light-brown)'
-                  }}>
-              <Sparkles size={16} />
-              Why Choose AIzamo
-            </span>
-            <h2 className="text-5xl md:text-6xl font-bold mb-8"
+            <h2 className="text-5xl md:text-6xl font-bold mb-4 section-header-underline text-center"
                 style={{ color: 'var(--darkest-brown)' }}>
-              Next-Gen Business Automation
+              The Complete Digital Ecosystem
             </h2>
+            <div className="flex justify-center mb-6">
+              <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold"
+                    style={{ 
+                      background: 'rgba(148, 124, 112, 0.1)',
+                      color: 'var(--medium-brown)',
+                      border: '1px solid var(--light-brown)'
+                    }}>
+                <Sparkles size={16} />
+                Why Choose AIzamo
+              </span>
+            </div>
             <p className="text-xl max-w-4xl mx-auto leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-              From missed-call text-back to AI-powered sales assistants, plus SEO-optimized websites and landing pages,
-              we deliver complete systems that turn leads into revenue—implemented in weeks, not months.
+              <strong>A modern revenue backbone for busy teams:</strong> turn interest into action faster, get the right work to the right people, keep calendars full, and prevent drop-offs—backed by clear visibility and consistent playbooks that scale with you.
             </p>
           </div>
 
-          {/* Modern bento grid layout */}
           <div className="grid lg:grid-cols-12 gap-8 mb-16">
-            {/* Large featured card */}
-            <div className="lg:col-span-8 group relative overflow-hidden rounded-3xl p-12 hover:shadow-2xl transition-all duration-700"
+            <div className="lg:col-span-8 relative overflow-hidden rounded-3xl p-12 transition-all duration-700"
                  style={{ 
                    background: 'var(--cream)',
                    border: '2px solid var(--light-brown)'
                  }}>
-              <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700">
-                <div className="absolute inset-0"
-                     style={{ 
-                       background: 'linear-gradient(135deg, rgba(236, 224, 209, 0.5), transparent)'
-                     }}></div>
-              </div>
-
               <div className="relative">
                 <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-8"
                      style={{ 
@@ -200,41 +161,37 @@ export default function Home() {
                        color: 'white'
                      }}>
                   <Brain size={18} />
-                  <span className="text-sm font-semibold">Complete Automation Systems</span>
+                  <span className="text-sm font-semibold">Complete Digital Transformation</span>
                 </div>
 
                 <h3 className="text-3xl font-bold mb-6" style={{ color: 'var(--darkest-brown)' }}>
-                  We Build Every System Your Business Needs
+                  Every System Your Business Needs to Dominate
                 </h3>
                 <div className="space-y-4 text-lg leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
                   <p>
-                    <strong style={{ color: 'var(--darkest-brown)' }}>Lead Capture That Never Misses:</strong> Our systems capture leads from 
-                    every source—website forms, phone calls, social media, QR codes. Missed-call text-back ensures you never lose a lead again. 
-                    Multi-channel capture working 24/7.
+                    <strong style={{ color: 'var(--darkest-brown)' }}>AI-Powered Lead Engagement:</strong> Deploy intelligent agents across chat, phone, and SMS that qualify, book, and nurture leads 24/7—never miss another opportunity.
                   </p>
                   <p>
-                    <strong style={{ color: 'var(--darkest-brown)' }}>AI That Sells While You Sleep:</strong> GPT-4 powered assistants that 
-                    qualify leads, book appointments, handle objections, and nurture prospects. Like having your best salesperson working 
-                    around the clock, handling unlimited conversations simultaneously.
+                    <strong style={{ color: 'var(--darkest-brown)' }}>Revenue-Focused Websites:</strong> High-converting sites and funnels with built-in lead capture, A/B testing, and deep CRM integration—all SEO-optimized for maximum visibility.
                   </p>
                   <p>
-                    <strong style={{ color: 'var(--darkest-brown)' }}>High-Performance Websites & Landing Pages:</strong> Conversion-focused, SEO-optimized,
-                    blazing-fast pages that showcase your services and integrate directly with your automations, calendars, and CRM.
+                    <strong style={{ color: 'var(--darkest-brown)' }}>Orchestrated Customer Journey:</strong> From missed-call text-back to appointment reminders, review generation to referral campaigns—every touchpoint optimized.
                   </p>
                   <p>
-                    <strong style={{ color: 'var(--darkest-brown)' }}>Complete Marketing Automation:</strong> From email drip campaigns to 
-                    SMS sequences, review generation to referral programs. Everything integrated, everything automated, everything trackable.
+                    <strong style={{ color: 'var(--darkest-brown)' }}>Data-Driven Growth Engine:</strong> Real-time dashboards, attribution tracking, and predictive analytics that turn insights into revenue.
                   </p>
                 </div>
 
                 <div className="flex flex-wrap gap-3 mt-8">
                   {[
-                    'Missed-Call Text-Back', 
-                    'AI Sales Assistant', 
-                    'Lead Nurturing', 
-                    'Review Automation', 
-                    'Pipeline Management',
-                    'Website & Landing Pages'
+                    'AI Sales Agents', 
+                    'Smart CRM Pipelines', 
+                    'Multi-Channel Campaigns', 
+                    'Review Systems', 
+                    'Lead Scoring & Routing',
+                    'Custom Websites',
+                    'Payment Processing',
+                    'Client Portals'
                   ].map((feature, i) => (
                     <span key={i} 
                           className="px-4 py-2 rounded-full text-sm font-medium"
@@ -250,364 +207,254 @@ export default function Home() {
               </div>
             </div>
 
-            {/* Side cards stack */}
             <div className="lg:col-span-4 space-y-8">
-              <div className="group relative overflow-hidden rounded-3xl p-8 hover:shadow-xl transition-all duration-500 hover:-translate-y-1"
+              <div className="relative overflow-hidden rounded-3xl p-8 transition-all duration-300"
                    style={{ 
                      background: 'var(--light-cream)',
                      border: '2px solid var(--light-brown)'
                    }}>
                 <Activity size={28} className="mb-4" style={{ color: 'var(--medium-brown)' }} />
                 <h4 className="text-xl font-bold mb-3" style={{ color: 'var(--darkest-brown)' }}>
-                  Industry-Specific Solutions
+                  Industry-Specific Excellence
                 </h4>
                 <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                  Pre-built for real estate, home services, childcare, and professional services. We know your workflows, 
-                  speak your language, and deliver exactly what your industry needs.
+                  Pre-configured for real estate, home services, childcare, and professional services with compliance, workflows, and best practices built-in.
                 </p>
-                <ArrowUpRight className="absolute top-6 right-6 opacity-0 group-hover:opacity-100 transition-opacity duration-300" 
-                             size={20} style={{ color: 'var(--medium-brown)' }} />
+                <ArrowUpRight className="absolute top-6 right-6" 
+                              size={20} style={{ color: 'var(--medium-brown)' }} />
               </div>
 
-              {/* REPLACED: "You Own Everything" -> "High-Performance Websites & Landing Pages" */}
-              <div className="group relative overflow-hidden rounded-3xl p-8 hover:shadow-xl transition-all duration-500 hover:-translate-y-1"
+              <div className="relative overflow-hidden rounded-3xl p-8 transition-all duration-300"
                    style={{ 
                      background: 'white',
                      border: '2px solid var(--light-brown)'
                    }}>
-                {/* why: emphasize site creation as a core offer */}
                 <Globe size={28} className="mb-4" style={{ color: 'var(--medium-brown)' }} />
                 <h4 className="text-xl font-bold mb-3" style={{ color: 'var(--darkest-brown)' }}>
-                  High-Performance Websites & Landing Pages
+                  Rapid Deployment Framework
                 </h4>
                 <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                  We craft conversion-focused sites: SEO-optimized, fast, mobile-first, and wired into your CRM and automations.
-                  Launch new pages quickly for campaigns, offers, and locations.
+                  Go live in 2-4 weeks with proven templates, instant integrations, and white-glove onboarding—no technical expertise required.
                 </p>
-                <ArrowUpRight className="absolute top-6 right-6 opacity-0 group-hover:opacity-100 transition-opacity duration-300" 
-                             size={20} style={{ color: 'var(--medium-brown)' }} />
+                <ArrowUpRight className="absolute top-6 right-6" 
+                              size={20} style={{ color: 'var(--medium-brown)' }} />
               </div>
             </div>
           </div>
 
-          {/* Modern capability showcase grid */}
           <div className="grid md:grid-cols-3 gap-8">
             {[
               {
-                icon: Cpu,
-                title: 'Instant Lead Response',
-                description: 'Never lose another lead. Missed-call text-back, web chat, email auto-response—all working instantly. Average response time: 27 seconds. Because 78% of customers buy from whoever responds first.',
-                proof: 'Live in 24 hours'
+                icon: MessageSquare,
+                title: 'Omnichannel Intelligence',
+                description: 'AI that engages across every channel—web chat, phone, SMS, email, social—with context-aware conversations.',
+                proof: '3x conversion rate'
               },
               {
-                icon: Gauge,
-                title: 'AI That Converts',
-                description: 'Our AI doesn\'t just chat—it sells. Qualifies leads, books appointments, follows up persistently, handles objections. Trained on your business, your services, your voice.',
-                proof: '47% more appointments'
+                icon: Calendar,
+                title: 'Orchestrated Operations',
+                description: 'From scheduling and dispatch to invoicing and follow-ups—your entire business runs on autopilot.',
+                proof: '70% time savings'
               },
               {
-                icon: Shield,
-                title: 'Growth on Autopilot',
-                description: 'Automated review requests, referral programs, reputation management, retention campaigns. Turn happy customers into your marketing engine. Build 5-star reputation systematically.',
-                proof: '4.8★ average rating'
+                icon: BarChart3,
+                title: 'Predictive Growth',
+                description: 'Machine learning that identifies patterns, predicts outcomes, and optimizes campaigns automatically.',
+                proof: '45% revenue increase'
               }
             ].map((item, i) => (
               <div key={i} 
-                   className="group relative overflow-hidden rounded-3xl p-8 hover:shadow-2xl transition-all duration-500 cursor-pointer hover:-translate-y-2"
+                   className="relative overflow-hidden rounded-3xl p-8 transition-all duration-300"
                    style={{ 
                      background: 'white',
                      border: '2px solid var(--light-brown)'
                    }}>
-                <div className="absolute inset-0 opacity-0 group-hover:opacity-5 transition-opacity duration-500"
-                     style={{ background: 'var(--medium-brown)' }}></div>
-                
-                <div className="relative">
-                  <div className="w-14 h-14 mb-6 rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300"
-                       style={{ background: 'var(--medium-brown)' }}>
-                    <item.icon size={24} color="white" />
-                  </div>
-                  <h3 className="text-2xl font-bold mb-4" style={{ color: 'var(--darkest-brown)' }}>
-                    {item.title}
-                  </h3>
-                  <p className="leading-relaxed mb-4" style={{ color: 'var(--text-secondary)' }}>
-                    {item.description}
-                  </p>
-                  <div className="text-sm font-semibold px-3 py-1 rounded-full inline-block"
-                       style={{ 
-                         background: 'var(--light-cream)',
-                         color: 'var(--dark-brown)',
-                         border: '1px solid var(--light-brown)'
-                       }}>
-                    ✓ {item.proof}
-                  </div>
+                <div className="w-14 h-14 mb-6 rounded-2xl flex items-center justify-center"
+                     style={{ background: 'var(--medium-brown)' }}>
+                  <item.icon size={24} color="white" />
+                </div>
+                <h3 className="text-2xl font-bold mb-4" style={{ color: 'var(--darkest-brown)' }}>
+                  {item.title}
+                </h3>
+                <p className="leading-relaxed mb-4" style={{ color: 'var(--text-secondary)' }}>
+                  {item.description}
+                </p>
+                <div className="text-sm font-semibold px-3 py-1 rounded-full inline-block"
+                     style={{ 
+                       background: 'var(--light-cream)',
+                       color: 'var(--dark-brown)',
+                       border: '1px solid var(--light-brown)'
+                     }}>
+                  ✓ {item.proof}
                 </div>
               </div>
             ))}
           </div>
 
-          {/* Bottom comprehensive capabilities */}
           <div className="mt-16 p-10 rounded-3xl" 
                style={{ 
                  background: 'var(--light-cream)',
                  border: '2px solid var(--light-brown)'
                }}>
             <h3 className="text-2xl font-bold text-center mb-10" style={{ color: 'var(--darkest-brown)' }}>
-              Everything You Need, Nothing You Don't
+              28+ Systems Ready to Deploy
             </h3>
-            {/* expanded to 5 columns on large screens to include Websites */}
-            <div className="grid md:grid-cols-2 lg:grid-cols-5 gap-8">
-              <div className="text-center">
-                <div className="font-bold text-lg mb-3" style={{ color: 'var(--darkest-brown)' }}>Capture Systems</div>
+            <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+              <div>
+                <div className="font-bold text-lg mb-4" style={{ color: 'var(--darkest-brown)' }}>Lead Capture & Response</div>
                 <div className="text-sm space-y-2" style={{ color: 'var(--text-secondary)' }}>
-                  <div>• Web forms & chatbots</div>
                   <div>• Missed-call text-back</div>
+                  <div>• Web chat & AI assistants</div>
                   <div>• Social media capture</div>
                   <div>• QR code campaigns</div>
+                  <div>• Voice AI phone agents</div>
+                  <div>• Lead scoring & routing</div>
                 </div>
               </div>
-              <div className="text-center">
-                <div className="font-bold text-lg mb-3" style={{ color: 'var(--darkest-brown)' }}>Nurture & Convert</div>
+              <div>
+                <div className="font-bold text-lg mb-4" style={{ color: 'var(--darkest-brown)' }}>Sales & Conversion</div>
                 <div className="text-sm space-y-2" style={{ color: 'var(--text-secondary)' }}>
-                  <div>• Email drip campaigns</div>
-                  <div>• SMS automation</div>
-                  <div>• Appointment booking</div>
-                  <div>• Pipeline management</div>
+                  <div>• CRM pipeline management</div>
+                  <div>• Smart appointment booking</div>
+                  <div>• No-show reduction flows</div>
+                  <div>• Document collection & eSign</div>
+                  <div>• Payment processing</div>
+                  <div>• Multi-language support</div>
                 </div>
               </div>
-              <div className="text-center">
-                <div className="font-bold text-lg mb-3" style={{ color: 'var(--darkest-brown)' }}>AI Assistants</div>
+              <div>
+                <div className="font-bold text-lg mb-4" style={{ color: 'var(--darkest-brown)' }}>Customer Success</div>
                 <div className="text-sm space-y-2" style={{ color: 'var(--text-secondary)' }}>
-                  <div>• Lead qualification</div>
-                  <div>• Customer support</div>
-                  <div>• Sales conversations</div>
-                  <div>• Booking assistant</div>
+                  <div>• Client/parent portals</div>
+                  <div>• Onboarding journeys</div>
+                  <div>• Service dispatch alerts</div>
+                  <div>• Feedback & NPS surveys</div>
+                  <div>• Knowledge base systems</div>
+                  <div>• QA & coaching tools</div>
                 </div>
               </div>
-              <div className="text-center">
-                <div className="font-bold text-lg mb-3" style={{ color: 'var(--darkest-brown)' }}>Growth Tools</div>
+              <div>
+                <div className="font-bold text-lg mb-4" style={{ color: 'var(--darkest-brown)' }}>Growth & Retention</div>
                 <div className="text-sm space-y-2" style={{ color: 'var(--text-secondary)' }}>
-                  <div>• Review generation</div>
-                  <div>• Referral automation</div>
-                  <div>• Reputation management</div>
-                  <div>• Retention campaigns</div>
-                </div>
-              </div>
-              {/* NEW: Websites & Landing Pages */}
-              <div className="text-center">
-                <div className="font-bold text-lg mb-3" style={{ color: 'var(--darkest-brown)' }}>Websites & Pages</div>
-                <div className="text-sm space-y-2" style={{ color: 'var(--text-secondary)' }}>
-                  <div>• High-performance websites</div>
-                  <div>• SEO best practices</div>
-                  <div>• Campaign landing pages</div>
-                  <div>• A/B testing & analytics</div>
+                  <div>• Review generation engine</div>
+                  <div>• Referral programs</div>
+                  <div>• Win-back campaigns</div>
+                  <div>• Loyalty programs</div>
+                  <div>• Attribution tracking</div>
+                  <div>• Campaign optimization</div>
                 </div>
               </div>
             </div>
 
             <div className="grid md:grid-cols-4 gap-8 mt-10 pt-8 border-t" style={{ borderColor: 'var(--light-brown)' }}>
               <div className="text-center">
-                <div className="text-3xl font-bold mb-2" style={{ color: 'var(--dark-brown)' }}>2-4 Weeks</div>
-                <div className="text-sm" style={{ color: 'var(--text-secondary)' }}>Full implementation</div>
+                <div className="text-3xl font-bold mb-2" style={{ color: 'var(--dark-brown)' }}>60 Seconds</div>
+                <div className="text-sm" style={{ color: 'var(--text-secondary)' }}>Average lead response</div>
               </div>
               <div className="text-center">
-                <div className="text-3xl font-bold mb-2" style={{ color: 'var(--dark-brown)' }}>27 Seconds</div>
-                <div className="text-sm" style={{ color: 'var(--text-secondary)' }}>Average response time</div>
+                <div className="text-3xl font-bold mb-2" style={{ color: 'var(--dark-brown)' }}>47%</div>
+                <div className="text-sm" style={{ color: 'var(--text-secondary)' }}>More appointments booked</div>
               </div>
               <div className="text-center">
-                <div className="text-3xl font-bold mb-2" style={{ color: 'var(--dark-brown)' }}>500+</div>
-                <div className="text-sm" style={{ color: 'var(--text-secondary)' }}>Businesses automated</div>
+                <div className="text-3xl font-bold mb-2" style={{ color: 'var(--dark-brown)' }}>35%</div>
+                <div className="text-sm" style={{ color: 'var(--text-secondary)' }}>Reduction in no-shows</div>
               </div>
               <div className="text-center">
-                <div className="text-3xl font-bold mb-2" style={{ color: 'var(--dark-brown)' }}>98%</div>
-                <div className="text-sm" style={{ color: 'var(--text-secondary)' }}>Client satisfaction</div>
+                <div className="text-3xl font-bold mb-2" style={{ color: 'var(--dark-brown)' }}>4.8★</div>
+                <div className="text-sm" style={{ color: 'var(--text-secondary)' }}>Average client rating</div>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 4. Interactive Process Timeline - FIXED */}
+      {/* SOLUTIONS */}
       <section className="section py-24 relative">
         <div className="container">
           <div className="text-center mb-20">
-            <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold mb-6"
-                  style={{ 
-                    background: 'linear-gradient(135deg, rgba(148, 124, 112, 0.1), rgba(148, 124, 112, 0.05))',
-                    color: 'var(--medium-brown)'
-                  }}>
-              <Rocket size={16} />
-              Simple Process
-            </span>
-            <h2 className="text-5xl md:text-6xl font-bold mb-8 bg-clip-text text-transparent"
-                style={{ 
-                  backgroundImage: 'linear-gradient(135deg, var(--darkest-brown), var(--medium-brown))'
-                }}>
-              Launch in 3 Steps
+            <h2 className="text-5xl md:text-6xl font-bold mb-4 section-header-underline text-center"
+                style={{ color: 'var(--darkest-brown)' }}>
+              Solutions That Scale
             </h2>
+            <div className="flex justify-center mb-6">
+              <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold"
+                    style={{ 
+                      background: 'rgba(148, 124, 112, 0.1)',
+                      color: 'var(--medium-brown)',
+                      border: '1px solid var(--light-brown)'
+                    }}>
+                <Layers size={16} />
+                Our Solutions
+              </span>
+            </div>
+            <p className="text-xl max-w-4xl mx-auto leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+              Enterprise-grade solutions and conversion-focused web builds designed to drive results
+            </p>
           </div>
 
-          {/* Modern timeline with connecting line */}
-          <div className="relative max-w-5xl mx-auto">
-            <div className="absolute top-1/2 left-0 right-0 h-1 -translate-y-1/2 hidden md:block overflow-hidden rounded-full"
-                 style={{ background: 'rgba(148, 124, 112, 0.2)' }}>
-              <div className="h-full animate-pulse"
-                   style={{ 
-                     background: 'linear-gradient(90deg, transparent, var(--medium-brown), transparent)',
-                     animation: 'slide 3s linear infinite'
-                   }}></div>
-            </div>
-            
-            <div className="grid md:grid-cols-3 gap-12 relative">
-              {[
-                {
-                  step: '01',
-                  title: 'Discovery',
-                  description: 'We analyze your workflows and identify high-impact automation and website opportunities',
-                  icon: MessageSquare,
-                  time: '10-15 min call'
-                },
-                {
-                  step: '02',
-                  title: 'Build',
-                  description: 'Custom AI systems and high-performance pages tailored to your exact business requirements',
-                  icon: Code2,
-                  time: '2-4 weeks'
-                },
-                {
-                  step: '03',
-                  title: 'Scale',
-                  description: 'Launch, optimize, A/B test landing pages, and continuously improve based on real data',
-                  icon: BarChart3,
-                  time: 'Ongoing'
-                }
-              ].map((step, i) => (
-                <div key={i} className="text-center relative group">
-                  <div className="relative inline-block mb-12">
-                    <div className="w-32 h-32 rounded-3xl flex flex-col items-center justify-center shadow-xl group-hover:scale-110 transition-all duration-500 cursor-pointer"
-                         style={{ 
-                           background: 'linear-gradient(135deg, var(--medium-brown), var(--dark-brown))',
-                           transform: 'rotate(3deg)'
-                         }}>
-                      <step.icon size={32} color="white" className="mb-2" />
-                      <span className="text-2xl font-bold text-white">{step.step}</span>
-                    </div>
-                    <div className="absolute -bottom-8 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap"
-                         style={{ 
-                           background: 'rgba(255, 255, 255, 0.9)',
-                           color: 'var(--medium-brown)',
-                           border: '1px solid rgba(148, 124, 112, 0.2)'
-                         }}>
-                      {step.time}
-                    </div>
-                  </div>
-                  
-                  <h3 className="text-2xl font-bold mb-4" style={{ color: 'var(--darkest-brown)' }}>
-                    {step.title}
+          <div className="space-y-20">
+            <div>
+              <div className="flex items-center gap-6 mb-12">
+                <div className="w-1 h-16 rounded-full"
+                     style={{ background: 'linear-gradient(180deg, var(--medium-brown), var(--dark-brown))' }}></div>
+                <div>
+                  <h3 className="text-3xl font-bold mb-2" style={{ color: 'var(--darkest-brown)' }}>
+                    Core Systems
                   </h3>
-                  <p className="text-lg leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                    {step.description}
+                  <p className="text-lg" style={{ color: 'var(--text-secondary)' }}>
+                    Enterprise-grade solutions and conversion-focused web builds
                   </p>
                 </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 5. Modern Solutions Showcase */}
-      <section className="section py-24 relative">
-        <div className="container">
-          <div className="text-center mb-20">
-            <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold mb-6"
-                  style={{ 
-                    background: 'linear-gradient(135deg, rgba(148, 124, 112, 0.1), rgba(148, 124, 112, 0.05))',
-                    color: 'var(--medium-brown)'
-                  }}>
-              <Layers size={16} />
-              Our Solutions
-            </span>
-            <h2 className="text-5xl md:text-6xl font-bold mb-8 bg-clip-text text-transparent"
-                style={{ 
-                  backgroundImage: 'linear-gradient(135deg, var(--darkest-brown), var(--medium-brown))'
-                }}>
-              Automation That Delivers
-            </h2>
-          </div>
-
-          {/* Modern card grid with glass effect */}
-          <div className="space-y-20">
-            {coreFeatures.length > 0 && (
-              <div>
-                <div className="flex items-center gap-6 mb-12">
-                  <div className="w-1 h-16 rounded-full"
-                       style={{ background: 'linear-gradient(180deg, var(--medium-brown), var(--dark-brown))' }}></div>
-                  <div>
-                    <h3 className="text-3xl font-bold mb-2" style={{ color: 'var(--darkest-brown)' }}>
-                      Core Systems
-                    </h3>
-                    <p className="text-lg" style={{ color: 'var(--text-secondary)' }}>
-                      Enterprise-grade automation solutions and conversion-focused web builds
-                    </p>
-                  </div>
-                </div>
-                
-                <div className="grid md:grid-cols-3 gap-8">
-                  {coreFeatures.map((solution, index) => (
-                    <Link
-                      key={solution.slug}
-                      to={`/solutions/${solution.slug}`}
-                      className="group relative block overflow-hidden rounded-3xl hover:shadow-2xl transition-all duration-700 hover:-translate-y-2"
-                      onClick={() =>
-                        track('home_solution_click', {
-                          solution: solution.title,
-                          type: 'core',
-                          position: index,
-                        })
-                      }
-                    >
-                      <div className="absolute inset-0 backdrop-blur-xl"
-                           style={{ 
-                             background: 'linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(236, 224, 209, 0.3))',
-                             border: '1px solid rgba(148, 124, 112, 0.2)'
-                           }}></div>
-                      
-                      <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700"
-                           style={{ 
-                             background: 'linear-gradient(135deg, rgba(148, 124, 112, 0.1), transparent)'
-                           }}></div>
-                      
-                      <div className="relative p-8">
-                        <div className="flex items-center justify-between mb-6">
-                          <span className="px-3 py-1 rounded-full text-xs font-bold"
-                                style={{ 
-                                  background: 'linear-gradient(135deg, var(--medium-brown), var(--dark-brown))',
-                                  color: 'white'
-                                }}>
-                            CORE
-                          </span>
-                          <ArrowRight className="opacity-0 group-hover:opacity-100 group-hover:translate-x-2 transition-all duration-300" 
-                                     size={20} style={{ color: 'var(--medium-brown)' }} />
-                        </div>
-                        
-                        <h4 className="text-2xl font-bold mb-4" style={{ color: 'var(--darkest-brown)' }}>
-                          {solution.title}
-                        </h4>
-                        <p className="mb-6 leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                          {solution.outcomes || solution.summary}
-                        </p>
-
-                        <div className="flex gap-2">
-                          {solution.deliverables?.slice(0, 3).map((_, i) => (
-                            <div key={i} className="w-2 h-2 rounded-full"
-                                 style={{ background: 'var(--medium-brown)' }}></div>
-                          ))}
-                        </div>
-                      </div>
-                    </Link>
-                  ))}
-                </div>
               </div>
-            )}
+              
+              <div className="grid md:grid-cols-3 gap-8">
+                {coreFeatures.map((solution, index) => (
+                  <Link
+                    key={solution.slug}
+                    to={`/solutions/${solution.slug}`}
+                    className="group relative block overflow-hidden rounded-3xl transition-all duration-300"
+                    onClick={() =>
+                      track('home_solution_click', {
+                        solution: solution.title,
+                        type: 'core',
+                        position: index,
+                      })
+                    }
+                    style={{ 
+                      background: 'linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(236, 224, 209, 0.35))',
+                      border: '1px solid rgba(148, 124, 112, 0.2)'
+                    }}
+                  >
+                    <div className="relative p-8">
+                      <div className="flex items-center justify-between mb-6">
+                        <span className="px-3 py-1 rounded-full text-xs font-bold"
+                              style={{ 
+                                background: 'linear-gradient(135deg, var(--medium-brown), var(--dark-brown))',
+                                color: 'white'
+                              }}>
+                          CORE
+                        </span>
+                        <ArrowRight size={20} style={{ color: 'var(--medium-brown)' }} />
+                      </div>
+                      
+                      <h4 className="text-2xl font-bold mb-4" style={{ color: 'var(--darkest-brown)' }}>
+                        {solution.title}
+                      </h4>
+                      <p className="mb-6 leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                        {solution.outcomes || solution.summary}
+                      </p>
+
+                      <div className="flex gap-2">
+                        {solution.deliverables?.slice(0, 3).map((_, i) => (
+                          <div key={i} className="w-2 h-2 rounded-full"
+                               style={{ background: 'var(--medium-brown)' }}></div>
+                        ))}
+                      </div>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </div>
 
             <div className="text-center">
               <CTAButton
@@ -623,37 +470,37 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 6. Modern Pricing with glassmorphism - FIXED */}
+      {/* PRICING SECTION */}
       <section className="section py-24 relative">
-        <div className="absolute inset-0 opacity-10">
-          <div className="absolute top-1/4 left-1/4 w-96 h-96 rounded-full blur-3xl"
-               style={{ background: 'radial-gradient(circle, var(--medium-brown), transparent)' }}></div>
-        </div>
-        
-        <div className="container relative">
+        <div className="container">
           <div className="text-center mb-20">
-            <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold mb-6"
-                  style={{ 
-                    background: 'linear-gradient(135deg, rgba(148, 124, 112, 0.1), rgba(148, 124, 112, 0.05))',
-                    color: 'var(--medium-brown)'
-                  }}>
-              <Target size={16} />
-              Transparent Pricing
-            </span>
-            <h2 className="text-5xl md:text-6xl font-bold mb-8 bg-clip-text text-transparent"
+            <h2 className="text-5xl md:text-6xl font-bold mb-4 section-header-underline text-center"
                 style={{ 
-                  backgroundImage: 'linear-gradient(135deg, var(--darkest-brown), var(--medium-brown))'
+                  color: 'var(--darkest-brown)'
                 }}>
-              Investment That Pays Off
+              Choose Your Growth Path
             </h2>
+            <div className="flex justify-center mb-6">
+              <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold"
+                    style={{ 
+                      background: 'rgba(148, 124, 112, 0.1)',
+                      color: 'var(--medium-brown)',
+                      border: '1px solid var(--light-brown)'
+                    }}>
+                <Target size={16} />
+                Flexible Plans
+              </span>
+            </div>
+            <p className="text-xl max-w-3xl mx-auto" style={{ color: 'var(--text-secondary)' }}>
+              Choose the perfect package for your growth stage—from pilot programs to enterprise solutions
+            </p>
           </div>
 
-          {/* Ultra-modern pricing cards - FIXED */}
           <div className="grid lg:grid-cols-4 gap-6 max-w-7xl mx-auto">
             {/* Pilot */}
-            <div className="group relative overflow-hidden rounded-3xl backdrop-blur-xl hover:scale-105 transition-all duration-500 cursor-pointer pt-12"
+            <div className="relative overflow-hidden rounded-3xl transition-all duration-300 pt-12"
                  style={{ 
-                   background: 'linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(236, 224, 209, 0.3))',
+                   background: 'linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(236, 224, 209, 0.35))',
                    border: '2px dashed rgba(148, 124, 112, 0.3)'
                  }}>
               <div className="absolute top-4 right-4">
@@ -691,25 +538,25 @@ export default function Home() {
 
                 <CTAButton
                   label="Start Trial"
-                  to="/get-started?package=Pilot"
+                  to="/get-started?source=pricing&package=Pilot"
                   variant="light"
                   size="md"
                   fullWidth
                   useNavLink
+                  onClick={() => track('home_pricing_cta_click', { package: 'Pilot' })}
                 />
               </div>
             </div>
 
             {/* Starter */}
-            <div className="group relative overflow-hidden rounded-3xl backdrop-blur-xl hover:scale-105 transition-all duration-500 cursor-pointer"
+            <div className="relative overflow-hidden rounded-3xl transition-all duration-300"
                  style={{ 
-                   background: 'linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(236, 224, 209, 0.3))',
+                   background: 'linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(236, 224, 209, 0.35))',
                    border: '1px solid rgba(148, 124, 112, 0.2)'
                  }}>
               <div className="p-8">
                 <div className="text-center mb-6">
                   <h3 className="text-2xl font-bold mb-2" style={{ color: 'var(--darkest-brown)' }}>Starter</h3>
-                {/* why: websites are explicitly visible in pricing already */}
                   <div className="text-5xl font-bold mb-2 bg-clip-text text-transparent"
                        style={{ backgroundImage: 'linear-gradient(135deg, var(--darkest-brown), var(--medium-brown))' }}>
                     $1K
@@ -718,7 +565,7 @@ export default function Home() {
                 </div>
 
                 <div className="space-y-3 mb-8">
-                  {['Professional website', 'CRM automation', 'Instant responses'].map((item, i) => (
+                  {['Professional website', 'CRM workflows', 'Instant responses'].map((item, i) => (
                     <div key={i} className="flex items-center gap-3">
                       <div className="w-5 h-5 rounded-full flex items-center justify-center"
                            style={{ background: 'rgba(148, 124, 112, 0.2)' }}>
@@ -731,17 +578,18 @@ export default function Home() {
 
                 <CTAButton
                   label="Get Started"
-                  to="/get-started?package=Starter"
+                  to="/get-started?source=pricing&package=Starter"
                   variant="light"
                   size="md"
                   fullWidth
                   useNavLink
+                  onClick={() => track('home_pricing_cta_click', { package: 'Starter' })}
                 />
               </div>
             </div>
 
             {/* Growth - Most Popular */}
-            <div className="group relative overflow-hidden rounded-3xl backdrop-blur-xl hover:scale-110 transition-all duration-500 cursor-pointer scale-105 pt-12"
+            <div className="relative overflow-hidden rounded-3xl transition-all duration-300 pt-12"
                  style={{ 
                    background: 'linear-gradient(135deg, var(--medium-brown), var(--dark-brown))',
                    boxShadow: '0 0 40px rgba(148, 124, 112, 0.3)'
@@ -773,23 +621,21 @@ export default function Home() {
 
                 <CTAButton
                   label="Get Started"
-                  to="/get-started?package=Growth"
+                  to="/get-started?source=pricing&package=Growth"
                   variant="dark"
                   size="md"
                   fullWidth
                   useNavLink
-                  style={{
-                    background: 'white',
-                    color: 'var(--darkest-brown)'
-                  }}
+                  style={{ background: 'white', color: 'var(--darkest-brown)' }}
+                  onClick={() => track('home_pricing_cta_click', { package: 'Growth' })}
                 />
               </div>
             </div>
 
             {/* Scale */}
-            <div className="group relative overflow-hidden rounded-3xl backdrop-blur-xl hover:scale-105 transition-all duration-500 cursor-pointer"
+            <div className="relative overflow-hidden rounded-3xl transition-all duration-300"
                  style={{ 
-                   background: 'linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(236, 224, 209, 0.3))',
+                   background: 'linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(236, 224, 209, 0.35))',
                    border: '1px solid rgba(148, 124, 112, 0.2)'
                  }}>
               <div className="p-8">
@@ -816,11 +662,12 @@ export default function Home() {
 
                 <CTAButton
                   label="Get Started"
-                  to="/get-started?package=Scale"
+                  to="/get-started?source=pricing&package=Scale"
                   variant="light"
                   size="md"
                   fullWidth
                   useNavLink
+                  onClick={() => track('home_pricing_cta_click', { package: 'Scale' })}
                 />
               </div>
             </div>
@@ -828,90 +675,20 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 7. Testimonials */}
+      {/* TESTIMONIALS */}
       <Testimonials />
 
-      {/* 8. Modern FAQ with accordion style */}
-      <section className="section py-24 relative">
-        <div className="container">
-          <div className="text-center mb-20">
-            <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold mb-6"
-                  style={{ 
-                    background: 'linear-gradient(135deg, rgba(148, 124, 112, 0.1), rgba(148, 124, 112, 0.05))',
-                    color: 'var(--medium-brown)'
-                  }}>
-              <MessageSquare size={16} />
-              FAQs
-            </span>
-            <h2 className="text-5xl md:text-6xl font-bold mb-8 bg-clip-text text-transparent"
-                style={{ 
-                  backgroundImage: 'linear-gradient(135deg, var(--darkest-brown), var(--medium-brown))'
-                }}>
-              Got Questions?
-            </h2>
-          </div>
-
-          <div className="max-w-4xl mx-auto grid md:grid-cols-2 gap-6">
-            {[
-              {
-                q: 'How quickly can we see results?',
-                a: 'Most clients see immediate improvements in response times within the first week. Full ROI typically achieved within 30-60 days.'
-              },
-              {
-                q: 'Can this integrate with our existing tools?',
-                a: 'Yes! We specialize in seamless integrations with CRMs, scheduling tools, and most business software you already use.'
-              },
-              {
-                q: 'Do we need technical expertise?',
-                a: 'Not at all! We handle all technical setup and provide simple dashboards. Our team provides ongoing support.'
-              },
-              {
-                q: "What's included in support?",
-                a: 'Performance monitoring, optimization recommendations, troubleshooting, and updates to keep your automation running smoothly.'
-              }
-            ].map((faq, i) => (
-              <Link
-                   key={i}
-                   to="/resources/faq"
-                   onClick={() => track('home_faq_card_click', { question: faq.q, index: i })}
-                   className="group p-8 rounded-3xl backdrop-blur-xl hover:shadow-xl transition-all duration-500 cursor-pointer hover:-translate-y-1 block"
-                   style={{ 
-                     background: 'linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(236, 224, 209, 0.3))',
-                     border: '1px solid rgba(148, 124, 112, 0.2)'
-                   }}>
-                <h3 className="font-bold text-xl mb-4 flex items-center justify-between" 
-                    style={{ color: 'var(--darkest-brown)' }}>
-                  {faq.q}
-                  <ChevronRight className="opacity-0 group-hover:opacity-100 transition-opacity duration-300" 
-                               size={20} style={{ color: 'var(--medium-brown)' }} />
-                </h3>
-                <p className="leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                  {faq.a}
-                </p>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 9. About */}
+      {/* ABOUT */}
       <About />
 
-      {/* 10. Roadmap */}
+      {/* ROADMAP */}
       <Roadmap />
 
-      {/* 11. Ultra-modern Final CTA - WITH STANDARD CTA BUTTONS */}
-      <section className="section relative overflow-hidden py-32">
-        <div className="absolute inset-0">
-          <div className="absolute top-20 left-20 w-64 h-64 rounded-full blur-3xl opacity-20 animate-pulse"
-               style={{ background: 'radial-gradient(circle, var(--medium-brown), transparent)' }}></div>
-          <div className="absolute bottom-20 right-20 w-96 h-96 rounded-full blur-3xl opacity-20 animate-pulse"
-               style={{ background: 'radial-gradient(circle, var(--dark-brown), transparent)', animationDelay: '1s' }}></div>
-        </div>
-
+      {/* FINAL CTA */}
+      <section className="section py-24 relative">
         <div className="container text-center relative z-10">
           <div className="max-w-5xl mx-auto">
-            <div className="inline-flex items-center gap-2 px-6 py-3 rounded-full mb-8 animate-pulse"
+            <div className="inline-flex items-center gap-2 px-6 py-3 rounded-full mb-8"
                  style={{ 
                    background: 'linear-gradient(135deg, rgba(148, 124, 112, 0.1), rgba(148, 124, 112, 0.05))',
                    border: '1px solid rgba(148, 124, 112, 0.2)'
@@ -932,12 +709,12 @@ export default function Home() {
             
             <p className="text-xl mb-16 max-w-3xl mx-auto leading-relaxed" 
                style={{ color: 'var(--text-secondary)' }}>
-              Join 500+ businesses automating their way to exponential growth—backed by high-performance websites and landing pages that convert.
+              Join 500+ businesses using our systems to achieve exponential growth—backed by high-performance websites and landing pages that convert.
             </p>
 
             <div className="flex flex-col sm:flex-row gap-6 justify-center mb-24">
               <CTAButton
-                label="Start Free Consultation"
+                label="Start My Journey"
                 to="/get-started"
                 variant="dark"
                 size="lg"
@@ -946,12 +723,15 @@ export default function Home() {
               />
 
               <CTAButton
-                label="Watch Demo"
-                to="/solutions"
+                label="Book a Free Strategy Call"
                 variant="light"
                 size="lg"
-                useNavLink
-                onClick={() => track('home_bottom_cta_click', { cta_type: 'demo' })}
+                onClick={() =>
+                  openCalendly({
+                    utm: { source: 'home', medium: 'cta', campaign: 'bottom_cta' }
+                  })
+                }
+                aria-label="Book Free Consultation"
               />
             </div>
 
@@ -962,12 +742,12 @@ export default function Home() {
                 { icon: Award, label: '98% Satisfaction', desc: 'Client success rate' }
               ].map((item, i) => (
                 <div key={i} 
-                     className="group flex items-center gap-4 p-6 rounded-2xl backdrop-blur-xl hover:scale-105 transition-all duration-300 cursor-pointer"
+                     className="group flex items-center gap-4 p-6 rounded-2xl"
                      style={{ 
                        background: 'linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05))',
                        border: '1px solid rgba(148, 124, 112, 0.2)'
                      }}>
-                  <div className="w-12 h-12 rounded-xl flex items-center justify-center group-hover:rotate-12 transition-transform duration-300"
+                  <div className="w-12 h-12 rounded-xl flex items-center justify-center"
                        style={{ 
                          background: 'linear-gradient(135deg, var(--medium-brown), var(--dark-brown))'
                        }}>
@@ -983,17 +763,6 @@ export default function Home() {
           </div>
         </div>
       </section>
-
-      <style jsx>{`
-        @keyframes slide {
-          0% { transform: translateX(-100%); }
-          100% { transform: translateX(100%); }
-        }
-        @keyframes gentlePulse {
-          0%, 100% { opacity: 1; }
-          50% { opacity: 0.7; }
-        }
-      `}</style>
     </main>
   );
 }

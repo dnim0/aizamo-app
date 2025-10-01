@@ -1,23 +1,33 @@
 // File: frontend/src/components/About.jsx
 import React from 'react';
-import { Award, Users, Zap } from 'lucide-react';
+import { Award, Users, Zap, UserCheck } from 'lucide-react';
 
 const About = () => {
   return (
     <section
       id="about"
-      className="section"
+      className="section py-24"
     >
-      {/* add mobile gutters; desktop unchanged */}
       <div className="container page-pad">
-        {/* Header */}
-        <div className="text-center mb-16">
+        {/* Header - Consistent with other sections */}
+        <div className="text-center mb-20">
           <h2
-            className="text-4xl md:text-5xl font-bold mb-6 section-header-underline animate-in"
+            className="text-5xl md:text-6xl font-bold mb-4 section-header-underline text-center animate-in"
             style={{ color: 'var(--darkest-brown)' }}
           >
             About AIzamo
           </h2>
+          <div className="flex justify-center mb-6">
+            <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold"
+                  style={{ 
+                    background: 'rgba(148, 124, 112, 0.1)',
+                    color: 'var(--medium-brown)',
+                    border: '1px solid var(--light-brown)'
+                  }}>
+              <UserCheck size={16} />
+              Our Story
+            </span>
+          </div>
           <p
             className="text-xl max-w-3xl mx-auto"
             style={{ color: 'var(--text-secondary)' }}
@@ -41,7 +51,6 @@ const About = () => {
                 backgroundColor: 'var(--light-brown)'
               }}
             >
-              {/* Centered image on all screens */}
               <img
                 src="/images/daneel-headshot.jpg"
                 alt="Daneel Nizamov headshot"
@@ -50,7 +59,6 @@ const About = () => {
                 height={1250}
                 loading="lazy"
               />
-              {/* Optional fallback overlay for no-image cases */}
               <figcaption className="sr-only">Daneel Nizamov — Creator and Founder</figcaption>
             </figure>
           </div>

@@ -1,44 +1,21 @@
 // frontend/src/components/Hero.jsx
 import React, { useEffect, useRef, useState } from 'react';
 import CTAButton from './CTAButton';
+import { Zap, Shield, TrendingUp } from 'lucide-react';
 
 export default function Hero({
   kicker = '',
   titleTop = 'Automate the Ordinary',
   titleBottom = 'Scale the Extraordinary',
   typewriter = 'The future of business is automated. Transform your organization with intelligent systems that work for you. From automated workflows to lead conversion optimization, we have you covered.',
-  // Defaults now use routes instead of scroll targets
   primaryCta = { label: 'Get Started', to: '/get-started' },
   secondaryCta = { label: 'View Solutions', to: '/solutions' },
 }) {
   const particlesRef = useRef(null);
   const dataFlowRef = useRef(null);
-  const [statsAnimated, setStatsAnimated] = useState(false);
   const [typed, setTyped] = useState('');
   const [isVisible, setIsVisible] = useState(false);
   const [typewriterComplete, setTypewriterComplete] = useState(false);
-
-  const useCounter = (end, duration = 2000, start = 0) => {
-    const [count, setCount] = useState(start);
-    const [shouldStart, setShouldStart] = useState(false);
-    useEffect(() => {
-      if (!shouldStart) return;
-      let startTime;
-      const animate = (t) => {
-        if (!startTime) startTime = t;
-        const progress = Math.min((t - startTime) / duration, 1);
-        const easeOut = 1 - Math.pow(1 - progress, 3);
-        setCount(Math.floor(easeOut * (end - start) + start));
-        if (progress < 1) requestAnimationFrame(animate);
-      };
-      requestAnimationFrame(animate);
-    }, [shouldStart, end, duration, start]);
-    return [count, setShouldStart];
-  };
-
-  const [businessesCount, setBusinessesStart] = useCounter(500, 2000);
-  const [conversionCount, setConversionStart] = useCounter(40, 2200);
-  const [automationCount, setAutomationStart] = useCounter(98, 2400);
 
   useEffect(() => {
     if (!isVisible) return;
@@ -51,12 +28,6 @@ export default function Hero({
           i++; last = t;
         } else {
           setTypewriterComplete(true);
-          setTimeout(() => {
-            setStatsAnimated(true);
-            setBusinessesStart(true);
-            setTimeout(() => setConversionStart(true), 200);
-            setTimeout(() => setAutomationStart(true), 400);
-          }, 500);
           return;
         }
       }
@@ -64,7 +35,7 @@ export default function Hero({
     };
     raf = requestAnimationFrame(step);
     return () => raf && cancelAnimationFrame(raf);
-  }, [isVisible, typewriter, setBusinessesStart, setConversionStart, setAutomationStart]);
+  }, [isVisible, typewriter]);
 
   // Elegant morphing shapes system
   useEffect(() => {
@@ -77,11 +48,11 @@ export default function Hero({
       
       el.className = `morphing-shape ${shape}`;
       const size = Math.random() * 40 + 20;
-      const x = Math.random() * 90 + 5; // Keep away from edges
+      const x = Math.random() * 90 + 5;
       const y = Math.random() * 90 + 5;
-      const duration = Math.random() * 8 + 12; // Slower, more elegant
+      const duration = Math.random() * 8 + 12;
       
-      const opacity = Math.random() * 0.15 + 0.05; // Very subtle
+      const opacity = Math.random() * 0.15 + 0.05;
       
       el.style.cssText = `
         position: absolute;
@@ -104,7 +75,6 @@ export default function Hero({
       
       particlesRef.current.appendChild(el);
       
-      // Remove after animation completes
       setTimeout(() => {
         if (el.parentNode) el.parentNode.removeChild(el);
       }, duration * 1000);
@@ -115,7 +85,7 @@ export default function Hero({
       const el = document.createElement('div');
       
       const side = Math.random() < 0.5 ? 'left' : 'right';
-      const startY = Math.random() * 30 + 35; // Middle area
+      const startY = Math.random() * 30 + 35;
       
       el.style.cssText = `
         position: absolute;
@@ -139,11 +109,9 @@ export default function Hero({
       }, 8000);
     };
 
-    // Create fewer, more elegant elements
-    const shapeInterval = setInterval(createMorphingShape, 4000); // Much slower
-    const waveInterval = setInterval(createGentleWave, 6000); // Very gentle
+    const shapeInterval = setInterval(createMorphingShape, 4000);
+    const waveInterval = setInterval(createGentleWave, 6000);
     
-    // Initial elements
     setTimeout(createMorphingShape, 1000);
     setTimeout(createGentleWave, 3000);
     
@@ -163,7 +131,6 @@ export default function Hero({
     return () => io.disconnect();
   }, []);
 
-  // Resolve labels/links (allows you to override via props if needed)
   const primaryLabel = primaryCta?.label || 'Get Started';
   const primaryTo = primaryCta?.to || '/get-started';
   const secondaryLabel = secondaryCta?.label || 'View Solutions';
@@ -258,39 +225,28 @@ export default function Hero({
           `
         }}
       >
-        {/* AI-themed background grid */}
         <div className="absolute inset-0 network-grid opacity-30"></div>
-        
-        {/* Data flow lines */}
         <div ref={dataFlowRef} className="absolute inset-0 pointer-events-none"></div>
-        
-        {/* AI Particles */}
         <div ref={particlesRef} className="particles-container absolute inset-0 pointer-events-none"></div>
 
-        {/* Enhanced AI-themed background elements */}
         <div className="absolute inset-0 opacity-15">
-          {/* Neural network nodes */}
           <div className="absolute top-20 left-16 w-4 h-4 rounded-full" style={{ background: 'var(--medium-brown)', boxShadow: '0 0 10px rgba(148, 124, 112, 0.5)' }}></div>
           <div className="absolute top-32 left-32 w-2 h-2 rounded-full" style={{ background: 'var(--dark-brown)' }}></div>
           <div className="absolute top-24 left-48 w-3 h-3 rounded-full" style={{ background: 'var(--medium-brown)' }}></div>
           
-          {/* Connection lines */}
           <svg className="absolute top-20 left-16 w-40 h-20" style={{ overflow: 'visible' }}>
             <line x1="8" y1="8" x2="80" y2="24" stroke="rgba(148, 124, 112, 0.3)" strokeWidth="1" strokeDasharray="2,2" />
             <line x1="8" y1="8" x2="140" y2="12" stroke="rgba(148, 124, 112, 0.3)" strokeWidth="1" strokeDasharray="2,2" />
           </svg>
           
-          {/* Right side neural elements */}
           <div className="absolute top-40 right-20 w-5 h-5 rounded-full" style={{ background: 'var(--medium-brown)', boxShadow: '0 0 12px rgba(148, 124, 112, 0.6)' }}></div>
           <div className="absolute top-60 right-32 w-3 h-3 rounded-full" style={{ background: 'var(--dark-brown)' }}></div>
           <div className="absolute bottom-40 right-16 w-4 h-4 rounded-full" style={{ background: 'var(--medium-brown)' }}></div>
           
-          {/* Bottom neural network */}
           <div className="absolute bottom-20 left-1/4 w-6 h-6 rounded-full" style={{ background: 'var(--medium-brown)', boxShadow: '0 0 15px rgba(148, 124, 112, 0.7)' }}></div>
           <div className="absolute bottom-32 left-1/3 w-3 h-3 rounded-full" style={{ background: 'var(--dark-brown)' }}></div>
           <div className="absolute bottom-24 left-1/2 w-4 h-4 rounded-full" style={{ background: 'var(--medium-brown)' }}></div>
           
-          {/* AI circuit patterns */}
           <div className="absolute top-1/2 left-8 w-16 h-1" style={{ background: 'linear-gradient(to right, transparent, var(--medium-brown), transparent)' }}></div>
           <div className="absolute top-1/3 right-8 w-20 h-1" style={{ background: 'linear-gradient(to left, transparent, var(--medium-brown), transparent)' }}></div>
         </div>
@@ -333,7 +289,6 @@ export default function Hero({
               </p>
             </div>
 
-            {/* Enhanced CTAs with AI-themed styling */}
             <div className="flex flex-col sm:flex-row gap-6 justify-center items-center mb-12">
               <CTAButton
                 label={primaryLabel}
@@ -359,44 +314,62 @@ export default function Hero({
               />
             </div>
 
-            {/* AI Agency specific stats */}
+            {/* Updated Stats - Value Propositions */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-16">
-              <div className="text-center stats-card relative">
-                <div className="absolute inset-0 rounded-lg opacity-20" style={{ background: 'linear-gradient(135deg, var(--medium-brown), transparent)' }}></div>
+              <div className="text-center stats-card relative p-6 rounded-2xl"
+                   style={{ 
+                     background: 'linear-gradient(135deg, rgba(255,255,255,0.7), rgba(236,224,209,0.35))',
+                     border: '1px solid rgba(148, 124, 112, 0.2)'
+                   }}>
                 <div className="relative">
-                  <div
-                    className="text-4xl font-bold mb-2 transition-all duration-1000"
-                    style={{ color: 'var(--medium-brown)', transform: statsAnimated ? 'scale(1)' : 'scale(0.8)', opacity: statsAnimated ? 1 : 0.5 }}
-                  >
-                    {businessesCount}+
+                  <div className="w-14 h-14 mx-auto mb-4 rounded-2xl flex items-center justify-center"
+                       style={{ background: 'var(--medium-brown)' }}>
+                    <Zap size={28} color="white" />
                   </div>
-                  <div style={{ color: 'var(--text-light)' }}>Businesses Automated</div>
+                  <div className="text-lg font-bold mb-2" style={{ color: 'var(--darkest-brown)' }}>
+                    Launch Fast
+                  </div>
+                  <div className="text-sm" style={{ color: 'var(--text-light)' }}>
+                    From consultation to go-live in 2-4 weeks
+                  </div>
                 </div>
               </div>
               
-              <div className="text-center stats-card relative">
-                <div className="absolute inset-0 rounded-lg opacity-20" style={{ background: 'linear-gradient(135deg, var(--medium-brown), transparent)' }}></div>
+              <div className="text-center stats-card relative p-6 rounded-2xl"
+                   style={{ 
+                     background: 'linear-gradient(135deg, rgba(255,255,255,0.7), rgba(236,224,209,0.35))',
+                     border: '1px solid rgba(148, 124, 112, 0.2)'
+                   }}>
                 <div className="relative">
-                  <div
-                    className="text-4xl font-bold mb-2 transition-all duration-1000"
-                    style={{ color: 'var(--medium-brown)', transform: statsAnimated ? 'scale(1)' : 'scale(0.8)', opacity: statsAnimated ? 1 : 0.5 }}
-                  >
-                    +{conversionCount}%
+                  <div className="w-14 h-14 mx-auto mb-4 rounded-2xl flex items-center justify-center"
+                       style={{ background: 'var(--medium-brown)' }}>
+                    <Shield size={28} color="white" />
                   </div>
-                  <div style={{ color: 'var(--text-light)' }}>Revenue Increase</div>
+                  <div className="text-lg font-bold mb-2" style={{ color: 'var(--darkest-brown)' }}>
+                    Risk-Free Trial
+                  </div>
+                  <div className="text-sm" style={{ color: 'var(--text-light)' }}>
+                    30-day money-back guarantee
+                  </div>
                 </div>
               </div>
               
-              <div className="text-center stats-card relative">
-                <div className="absolute inset-0 rounded-lg opacity-20" style={{ background: 'linear-gradient(135deg, var(--medium-brown), transparent)' }}></div>
+              <div className="text-center stats-card relative p-6 rounded-2xl"
+                   style={{ 
+                     background: 'linear-gradient(135deg, rgba(255,255,255,0.7), rgba(236,224,209,0.35))',
+                     border: '1px solid rgba(148, 124, 112, 0.2)'
+                   }}>
                 <div className="relative">
-                  <div
-                    className="text-4xl font-bold mb-2 transition-all duration-1000"
-                    style={{ color: 'var(--medium-brown)', transform: statsAnimated ? 'scale(1)' : 'scale(0.8)', opacity: statsAnimated ? 1 : 0.5 }}
-                  >
-                    {automationCount}%
+                  <div className="w-14 h-14 mx-auto mb-4 rounded-2xl flex items-center justify-center"
+                       style={{ background: 'var(--medium-brown)' }}>
+                    <TrendingUp size={28} color="white" />
                   </div>
-                  <div style={{ color: 'var(--text-light)' }}>Client Satisfaction</div>
+                  <div className="text-lg font-bold mb-2" style={{ color: 'var(--darkest-brown)' }}>
+                    Proven Results
+                  </div>
+                  <div className="text-sm" style={{ color: 'var(--text-light)' }}>
+                    Average 40% increase in qualified leads
+                  </div>
                 </div>
               </div>
             </div>

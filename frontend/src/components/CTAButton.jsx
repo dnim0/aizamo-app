@@ -3,13 +3,10 @@ import React from "react";
 import { Link, NavLink } from "react-router-dom";
 
 /**
- * CTAButton - Two main variants with clear visual contrast
- * - variant: "dark"  -> .btn .btn-primary (dark button with light border)
- *            "light" -> .btn .btn-secondary-light (light button with dark border)
- * - size: "sm" | "md" | "lg"
- * - to: route path for Link/NavLink (e.g., "/get-started")
- * - useNavLink: true to use NavLink instead of Link
- * - fullWidth: make the button take full width (e.g., mobile menu)
+ * CTAButton - Matches Hero section with animated gradient border effects
+ * - variant: "dark"  -> Dark gradient button with animated border
+ *            "light" -> Light button with animated border
+ * - size: "sm" | "md" | "lg" | "xl"
  */
 const CTAButton = ({
   label = "Get Started",
@@ -23,19 +20,6 @@ const CTAButton = ({
   style,
   ...rest
 }) => {
-  // Map variant to CSS class with inline hover fix for light variant
-  const getVariantClass = (variant) => {
-    switch (variant) {
-      case "light":
-        return "btn-secondary-light"; 
-      case "dark":
-      default:
-        return "btn-primary"; 
-    }
-  };
-
-  const variantClass = getVariantClass(variant);
-
   const sizeClass =
     size === "sm"
       ? "text-sm px-4 py-2"
@@ -43,50 +27,42 @@ const CTAButton = ({
       ? "text-lg px-8 py-4"
       : size === "xl"
       ? "text-xl px-10 py-5"
-      : "text-base px-5 py-3"; // md default
+      : "text-base px-5 py-3";
 
-  // Fix for light variant hover - override with better hover colors
-  const lightVariantStyle = variant === "light" ? {
-    backgroundColor: 'transparent',
-    color: 'var(--medium-brown)',
-    borderColor: 'var(--medium-brown)',
-    ...style
-  } : style;
+  // Use the CSS classes from App.css for proper animations
+  const buttonClasses = variant === "dark"
+    ? `btn btn-primary ${sizeClass} ${fullWidth ? "w-full text-center" : ""} ${className}`
+    : `btn btn-secondary-light ${sizeClass} ${fullWidth ? "w-full text-center" : ""} ${className}`;
 
-  const baseClasses = `btn ${variantClass} ${sizeClass} ${fullWidth ? "w-full" : ""} ${className}`;
+  // Override with Hero-specific inline styles while keeping CSS animations
+  const finalStyles = variant === "dark"
+    ? {
+        background: 'linear-gradient(135deg, var(--darkest-brown), var(--dark-brown))',
+        color: 'white',
+        border: '2px solid var(--cream)',
+        boxShadow: '0 10px 30px rgba(0,0,0,0.2)',
+        ...style,
+      }
+    : {
+        background: 'rgba(255,255,255,0.6)',
+        color: 'var(--medium-brown)',
+        border: '2px solid rgba(148, 124, 112, 0.3)',
+        ...style,
+      };
 
   const Content = () => (
-    <span className="inline-flex items-center justify-center whitespace-nowrap">
+    <span style={{ position: 'relative', zIndex: 2 }}>
       {label}
     </span>
   );
-
-  // Add hover fix for light variant via inline styles
-  const handleMouseEnter = (e) => {
-    if (variant === "light") {
-      e.target.style.backgroundColor = 'var(--light-brown)';
-      e.target.style.color = 'var(--darkest-brown)';
-      e.target.style.borderColor = 'var(--medium-brown)';
-    }
-  };
-
-  const handleMouseLeave = (e) => {
-    if (variant === "light") {
-      e.target.style.backgroundColor = 'transparent';
-      e.target.style.color = 'var(--medium-brown)';
-      e.target.style.borderColor = 'var(--medium-brown)';
-    }
-  };
 
   if (to) {
     const LinkComp = useNavLink ? NavLink : Link;
     return (
       <LinkComp 
         to={to} 
-        className={baseClasses} 
-        style={lightVariantStyle}
-        onMouseEnter={handleMouseEnter}
-        onMouseLeave={handleMouseLeave}
+        className={buttonClasses}
+        style={finalStyles}
         {...rest}
       >
         <Content />
@@ -97,10 +73,8 @@ const CTAButton = ({
   return (
     <button 
       onClick={onClick} 
-      className={baseClasses} 
-      style={lightVariantStyle}
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
+      className={buttonClasses}
+      style={finalStyles}
       {...rest}
     >
       <Content />

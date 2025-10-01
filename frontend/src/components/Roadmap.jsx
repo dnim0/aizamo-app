@@ -1,24 +1,35 @@
 // File: frontend/src/components/Roadmap.jsx
 import React from 'react';
-import { Search, Lightbulb, Cog, Rocket } from 'lucide-react';
+import { Search, Lightbulb, Cog, Rocket, Map } from 'lucide-react';
 import { mockData } from '../data/mock';
 
 const iconMap = { Search, Lightbulb, Cog, Rocket };
 
 export default function Roadmap() {
   return (
-    <section id="roadmap" className="section">
+    <section id="roadmap" className="section py-24">
       <div className="container">
-        {/* Header */}
-        <div className="text-center mb-12 md:mb-16">
+        {/* Header - Consistent with other sections */}
+        <div className="text-center mb-20">
           <h2
-            className="text-4xl md:text-5xl font-bold mb-4 md:mb-6 section-header-underline animate-in"
+            className="text-5xl md:text-6xl font-bold mb-4 section-header-underline text-center animate-in"
             style={{ color: 'var(--darkest-brown)' }}
           >
-            Our Process
+            Your 4-Step Roadmap
           </h2>
-          <p className="text-lg md:text-xl max-w-3xl mx-auto" style={{ color: 'var(--text-secondary)' }}>
-            A proven 4-step approach to transform your business with AI automation
+          <div className="flex justify-center mb-6">
+            <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold"
+                  style={{ 
+                    background: 'rgba(148, 124, 112, 0.1)',
+                    color: 'var(--medium-brown)',
+                    border: '1px solid var(--light-brown)'
+                  }}>
+              <Map size={16} />
+              Implementation Journey
+            </span>
+          </div>
+          <p className="text-xl max-w-3xl mx-auto" style={{ color: 'var(--text-secondary)' }}>
+            A proven 4-step approach to transform your business with AI-powered systems
           </p>
         </div>
 

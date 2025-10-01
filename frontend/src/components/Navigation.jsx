@@ -11,11 +11,10 @@ const clamp = (val, min, max) => Math.max(min, Math.min(val, max));
 const Navigation = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [open, setOpen] = useState(null); // 'solutions' | 'industries' | 'resources' | null
+  const [open, setOpen] = useState(null);
   const location = useLocation();
   const navigate = useNavigate();
 
-  // Refs
   const navRef = useRef(null);
   const solutionsBtnRef = useRef(null);
   const solutionsMenuRef = useRef(null);
@@ -25,7 +24,6 @@ const Navigation = () => {
   const resourcesMenuRef = useRef(null);
   const mobileMenuRef = useRef(null);
 
-  // Dropdown positions (fixed; viewport-relative)
   const [solutionsPos, setSolutionsPos] = useState({ top: 0, left: 0, width: 0 });
   const [industriesPos, setIndustriesPos] = useState({ top: 0, left: 0, width: 0 });
   const [resourcesPos, setResourcesPos] = useState({ top: 0, left: 0, width: 0 });
@@ -35,17 +33,14 @@ const Navigation = () => {
     setIsMobileMenuOpen(false);
   }, []);
 
-  // Fixed mobile menu toggle function
   const toggleMobileMenu = useCallback((e) => {
     e.preventDefault();
     e.stopPropagation();
     setIsMobileMenuOpen(prev => !prev);
   }, []);
 
-  // Outside click + ESC - exclude the mobile menu button from outside clicks
   useEffect(() => {
     const handlePointer = (e) => {
-      // Don't close if clicking the mobile menu button itself
       const mobileButton = e.target.closest('[aria-controls="mobile-menu"]');
       if (mobileButton) return;
       
@@ -69,19 +64,15 @@ const Navigation = () => {
     };
   }, [closeAll]);
 
-  // Close on route change
   useEffect(() => { closeAll(); }, [location.pathname, closeAll]);
 
-  // Scroll styling
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 50);
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Prevent background scroll when mobile menu is open (UX)
   useEffect(() => {
-    // why: avoid scrolling the page behind the open mobile menu
     const original = document.body.style.overflow;
     if (isMobileMenuOpen) document.body.style.overflow = 'hidden';
     else document.body.style.overflow = original || '';
@@ -109,21 +100,19 @@ const Navigation = () => {
     }
   };
 
-  // If user clicks the same page link they're already on, smooth scroll to top; otherwise let router navigate (instant).
   const handleSamePageNav = (e, to) => {
     if (location.pathname === to) {
       e.preventDefault();
       smoothScrollTop();
       closeAll();
-      return true; // handled
+      return true;
     }
-    return false; // not handled
+    return false;
   };
 
   const topLinkClass = ({ isActive }) =>
     `px-3 py-2 rounded-lg ${isScrolled ? 'hover:bg-white/60' : 'hover:bg-white/20'} ${isActive ? 'font-semibold underline underline-offset-4' : ''}`;
 
-  // Positioning (anchor to trigger; prevent overflow). Fixed menus use viewport coords (no scrollY).
   const computeAnchoredPos = useCallback((btnEl, rawWidth) => {
     const vw = window.innerWidth;
     const margin = 8;
@@ -136,14 +125,12 @@ const Navigation = () => {
     return { top, left, width };
   }, []);
 
-  // Compute on open (layout pass) to avoid jump/glitch
   useLayoutEffect(() => {
     if (open === 'solutions') setSolutionsPos(computeAnchoredPos(solutionsBtnRef.current, 900));
     if (open === 'industries') setIndustriesPos(computeAnchoredPos(industriesBtnRef.current, 560));
     if (open === 'resources') setResourcesPos(computeAnchoredPos(resourcesBtnRef.current, 480));
   }, [open, computeAnchoredPos]);
 
-  // Recompute while open on resize/scroll
   useEffect(() => {
     const onResizeScroll = () => {
       if (open === 'solutions') setSolutionsPos(computeAnchoredPos(solutionsBtnRef.current, 900));
@@ -160,7 +147,6 @@ const Navigation = () => {
     };
   }, [open, computeAnchoredPos]);
 
-  // Click top tab; if already on that index page, smooth to top; else toggle/open and click-again navigates.
   const handleTopButton = (key, path) => {
     if (location.pathname === path) {
       smoothScrollTop();
@@ -193,7 +179,6 @@ const Navigation = () => {
             }
       }
     >
-      {/* Accent line */}
       <div
         className="absolute top-0 left-0 right-0 h-0.5"
         style={{
@@ -205,7 +190,6 @@ const Navigation = () => {
 
       <div className="container-fluid page-pad-nav">
         <div className="flex items-center justify-between h-20">
-          {/* Logo */}
           <div className="flex-shrink-0 group">
             <NavLink to="/" end onClick={handleHomeClick} className="flex items-center cursor-pointer">
               <h2
@@ -218,7 +202,6 @@ const Navigation = () => {
                 }}
               >
                 AIzamo
-                {/* (decorative underline layers kept) */}
                 <div className="absolute bottom-0 left-0 w-full">
                   <div className="absolute bottom-0 left-0 h-0.5 transition-all duration-500" style={{ background: 'linear-gradient(90deg, transparent 0%, #967259 30%, #634832 50%, #967259 70%, transparent 100%)', width: '100%', opacity: '0.5' }} />
                   <div className="absolute bottom-0 left-0 h-0.5 transition-all duration-700 ease-out transform origin-left scale-x-40 group-hover:scale-x-100" style={{ background: 'linear-gradient(90deg, transparent 10%, #967259 30%, #634832 50%, #967259 70%, transparent 90%)', width: '100%', opacity: '0.8', transitionTimingFunction: 'cubic-bezier(0.4, 0.0, 0.2, 1)', filter: 'drop-shadow(0 0 2px rgba(150, 114, 89, 0.3))' }} />
@@ -233,13 +216,11 @@ const Navigation = () => {
             </NavLink>
           </div>
 
-          {/* Desktop Navigation (unchanged) */}
           <div className="hidden md:flex items-center space-x-1">
             <NavLink to="/" end onClick={handleHomeClick} className={topLinkClass}>
               Home
             </NavLink>
 
-            {/* Solutions (fixed, anchored) */}
             <div className="relative">
               <button
                 ref={solutionsBtnRef}
@@ -310,7 +291,6 @@ const Navigation = () => {
               )}
             </div>
 
-            {/* Industries (fixed, anchored) */}
             <div className="relative">
               <button
                 ref={industriesBtnRef}
@@ -363,7 +343,6 @@ const Navigation = () => {
               )}
             </div>
 
-            {/* Top-level pages */}
             <NavLink
               to="/pricing"
               onClick={(e) => handleSamePageNav(e, '/pricing')}
@@ -386,7 +365,6 @@ const Navigation = () => {
               About
             </NavLink>
 
-            {/* Resources (fixed, anchored) */}
             <div className="relative">
               <button
                 ref={resourcesBtnRef}
@@ -484,7 +462,6 @@ const Navigation = () => {
               )}
             </div>
 
-            {/* CTA */}
             <CTAButton
               label="Get Started"
               to="/get-started"
@@ -495,7 +472,6 @@ const Navigation = () => {
             />
           </div>
 
-          {/* Mobile menu button - FIXED */}
           <div className="md:hidden">
             <button
               onClick={toggleMobileMenu}
@@ -511,7 +487,6 @@ const Navigation = () => {
           </div>
         </div>
 
-        {/* Mobile Navigation */}
         {isMobileMenuOpen && (
           <div
             id="mobile-menu"
@@ -537,7 +512,6 @@ const Navigation = () => {
                 Home
               </NavLink>
 
-              {/* Solutions */}
               <details className="group rounded-lg border border-gray-200/60 bg-white/70">
                 <summary className="flex cursor-pointer select-none items-center justify-between px-3 py-3 text-base font-medium">
                   <span>Solutions</span>
@@ -571,7 +545,6 @@ const Navigation = () => {
                 </div>
               </details>
 
-              {/* Industries */}
               <details className="group rounded-lg border border-gray-200/60 bg-white/70">
                 <summary className="flex cursor-pointer select-none items-center justify-between px-3 py-3 text-base font-medium">
                   <span>Industries</span>
@@ -627,7 +600,6 @@ const Navigation = () => {
                 About
               </NavLink>
 
-              {/* Resources */}
               <details className="group rounded-lg border border-gray-200/60 bg-white/70">
                 <summary className="flex cursor-pointer select-none items-center justify-between px-3 py-3 text-base font-medium">
                   <span>Resources</span>
@@ -662,7 +634,6 @@ const Navigation = () => {
                 </div>
               </details>
 
-              {/* CTA Button */}
               <div className="pt-2">
                 <CTAButton
                   label="Get Started"
