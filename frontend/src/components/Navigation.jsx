@@ -43,7 +43,7 @@ const Navigation = () => {
     const handlePointer = (e) => {
       const mobileButton = e.target.closest('[aria-controls="mobile-menu"]');
       if (mobileButton) return;
-      
+
       const containers = [
         solutionsBtnRef.current, solutionsMenuRef.current,
         industriesBtnRef.current, industriesMenuRef.current,
@@ -147,18 +147,22 @@ const Navigation = () => {
     };
   }, [open, computeAnchoredPos]);
 
+  // ✅ FIX: allow toggling dropdown while on the same route; only navigate on second click when not on the route
   const handleTopButton = (key, path) => {
-    if (location.pathname === path) {
-      smoothScrollTop();
-      closeAll();
-      return;
-    }
+    const onSameRoute = location.pathname === path;
+
     if (open === key) {
       setOpen(null);
-      navigate(path);
-    } else {
-      setOpen(key);
+      if (!onSameRoute) navigate(path);
+      return;
     }
+
+    if (onSameRoute) {
+      setOpen(key); // open/close menu without navigating
+      return;
+    }
+
+    setOpen(key); // open menu for a different route (no immediate navigation)
   };
 
   return (
@@ -221,6 +225,7 @@ const Navigation = () => {
               Home
             </NavLink>
 
+            {/* Solutions */}
             <div className="relative">
               <button
                 ref={solutionsBtnRef}
@@ -291,6 +296,7 @@ const Navigation = () => {
               )}
             </div>
 
+            {/* Industries */}
             <div className="relative">
               <button
                 ref={industriesBtnRef}
@@ -343,28 +349,17 @@ const Navigation = () => {
               )}
             </div>
 
-            <NavLink
-              to="/pricing"
-              onClick={(e) => handleSamePageNav(e, '/pricing')}
-              className={topLinkClass}
-            >
+            <NavLink to="/pricing" onClick={(e) => handleSamePageNav(e, '/pricing')} className={topLinkClass}>
               Pricing
             </NavLink>
-            <NavLink
-              to="/case-studies"
-              onClick={(e) => handleSamePageNav(e, '/case-studies')}
-              className={topLinkClass}
-            >
+            <NavLink to="/case-studies" onClick={(e) => handleSamePageNav(e, '/case-studies')} className={topLinkClass}>
               Case Studies
             </NavLink>
-            <NavLink
-              to="/about"
-              onClick={(e) => handleSamePageNav(e, '/about')}
-              className={topLinkClass}
-            >
+            <NavLink to="/about" onClick={(e) => handleSamePageNav(e, '/about')} className={topLinkClass}>
               About
             </NavLink>
 
+            {/* Resources */}
             <div className="relative">
               <button
                 ref={resourcesBtnRef}
@@ -392,60 +387,28 @@ const Navigation = () => {
                   }}
                 >
                   <div className="grid grid-cols-2 gap-2">
-                    <NavLink
-                      className="px-2 py-2 rounded-md hover:bg-gray-50"
-                      to="/resources"
-                      onClick={(e) => handleSamePageNav(e, '/resources')}
-                    >
+                    <NavLink className="px-2 py-2 rounded-md hover:bg-gray-50" to="/resources" onClick={(e) => handleSamePageNav(e, '/resources')}>
                       Overview
                     </NavLink>
-                    <NavLink
-                      className="px-2 py-2 rounded-md hover:bg-gray-50"
-                      to="/resources/faq"
-                      onClick={(e) => handleSamePageNav(e, '/resources/faq')}
-                    >
+                    <NavLink className="px-2 py-2 rounded-md hover:bg-gray-50" to="/resources/faq" onClick={(e) => handleSamePageNav(e, '/resources/faq')}>
                       FAQ
                     </NavLink>
-                    <NavLink
-                      className="px-2 py-2 rounded-md hover:bg-gray-50"
-                      to="/resources/blog"
-                      onClick={(e) => handleSamePageNav(e, '/resources/blog')}
-                    >
+                    <NavLink className="px-2 py-2 rounded-md hover:bg-gray-50" to="/resources/blog" onClick={(e) => handleSamePageNav(e, '/resources/blog')}>
                       Blog
                     </NavLink>
-                    <NavLink
-                      className="px-2 py-2 rounded-md hover:bg-gray-50"
-                      to="/resources/playbooks"
-                      onClick={(e) => handleSamePageNav(e, '/resources/playbooks')}
-                    >
+                    <NavLink className="px-2 py-2 rounded-md hover:bg-gray-50" to="/resources/playbooks" onClick={(e) => handleSamePageNav(e, '/resources/playbooks')}>
                       Playbooks
                     </NavLink>
-                    <NavLink
-                      className="px-2 py-2 rounded-md hover:bg-gray-50"
-                      to="/resources/templates"
-                      onClick={(e) => handleSamePageNav(e, '/resources/templates')}
-                    >
+                    <NavLink className="px-2 py-2 rounded-md hover:bg-gray-50" to="/resources/templates" onClick={(e) => handleSamePageNav(e, '/resources/templates')}>
                       Templates
                     </NavLink>
-                    <NavLink
-                      className="px-2 py-2 rounded-md hover:bg-gray-50"
-                      to="/resources/roi-calculator"
-                      onClick={(e) => handleSamePageNav(e, '/resources/roi-calculator')}
-                    >
+                    <NavLink className="px-2 py-2 rounded-md hover:bg-gray-50" to="/resources/roi-calculator" onClick={(e) => handleSamePageNav(e, '/resources/roi-calculator')}>
                       ROI Calculator
                     </NavLink>
-                    <NavLink
-                      className="px-2 py-2 rounded-md hover:bg-gray-50"
-                      to="/resources/webinars"
-                      onClick={(e) => handleSamePageNav(e, '/resources/webinars')}
-                    >
+                    <NavLink className="px-2 py-2 rounded-md hover:bg-gray-50" to="/resources/webinars" onClick={(e) => handleSamePageNav(e, '/resources/webinars')}>
                       Webinars
                     </NavLink>
-                    <NavLink
-                      className="px-2 py-2 rounded-md hover:bg-gray-50"
-                      to="/resources/help-center"
-                      onClick={(e) => handleSamePageNav(e, '/resources/help-center')}
-                    >
+                    <NavLink className="px-2 py-2 rounded-md hover:bg-gray-50" to="/resources/help-center" onClick={(e) => handleSamePageNav(e, '/resources/help-center')}>
                       Help Center
                     </NavLink>
                   </div>
@@ -472,6 +435,7 @@ const Navigation = () => {
             />
           </div>
 
+          {/* Mobile */}
           <div className="md:hidden">
             <button
               onClick={toggleMobileMenu}

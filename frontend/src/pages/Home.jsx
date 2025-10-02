@@ -537,13 +537,13 @@ export default function Home() {
                 </div>
 
                 <CTAButton
-                  label="Start Trial"
-                  to="/get-started?source=pricing&package=Pilot"
+                  label="View Details"
+                  to="/pricing"
                   variant="light"
                   size="md"
                   fullWidth
                   useNavLink
-                  onClick={() => track('home_pricing_cta_click', { package: 'Pilot' })}
+                  onClick={() => track('home_pricing_preview_click', { package: 'Pilot' })}
                 />
               </div>
             </div>
@@ -577,13 +577,13 @@ export default function Home() {
                 </div>
 
                 <CTAButton
-                  label="Get Started"
-                  to="/get-started?source=pricing&package=Starter"
+                  label="View Details"
+                  to="/pricing"
                   variant="light"
                   size="md"
                   fullWidth
                   useNavLink
-                  onClick={() => track('home_pricing_cta_click', { package: 'Starter' })}
+                  onClick={() => track('home_pricing_preview_click', { package: 'Starter' })}
                 />
               </div>
             </div>
@@ -620,14 +620,14 @@ export default function Home() {
                 </div>
 
                 <CTAButton
-                  label="Get Started"
-                  to="/get-started?source=pricing&package=Growth"
+                  label="View Details"
+                  to="/pricing"
                   variant="dark"
                   size="md"
                   fullWidth
                   useNavLink
                   style={{ background: 'white', color: 'var(--darkest-brown)' }}
-                  onClick={() => track('home_pricing_cta_click', { package: 'Growth' })}
+                  onClick={() => track('home_pricing_preview_click', { package: 'Growth' })}
                 />
               </div>
             </div>
@@ -661,16 +661,27 @@ export default function Home() {
                 </div>
 
                 <CTAButton
-                  label="Get Started"
-                  to="/get-started?source=pricing&package=Scale"
+                  label="View Details"
+                  to="/pricing"
                   variant="light"
                   size="md"
                   fullWidth
                   useNavLink
-                  onClick={() => track('home_pricing_cta_click', { package: 'Scale' })}
+                  onClick={() => track('home_pricing_preview_click', { package: 'Scale' })}
                 />
               </div>
             </div>
+          </div>
+
+          <div className="text-center mt-12">
+            <CTAButton
+              label="View All Pricing Options"
+              to="/pricing"
+              variant="dark"
+              size="lg"
+              useNavLink
+              onClick={() => track('home_pricing_full_page_click')}
+            />
           </div>
         </div>
       </section>

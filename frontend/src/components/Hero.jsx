@@ -225,33 +225,37 @@ export default function Hero({
           `
         }}
       >
-        <div className="absolute inset-0 network-grid opacity-30"></div>
-        <div ref={dataFlowRef} className="absolute inset-0 pointer-events-none"></div>
-        <div ref={particlesRef} className="particles-container absolute inset-0 pointer-events-none"></div>
-
-        <div className="absolute inset-0 opacity-15">
-          <div className="absolute top-20 left-16 w-4 h-4 rounded-full" style={{ background: 'var(--medium-brown)', boxShadow: '0 0 10px rgba(148, 124, 112, 0.5)' }}></div>
-          <div className="absolute top-32 left-32 w-2 h-2 rounded-full" style={{ background: 'var(--dark-brown)' }}></div>
-          <div className="absolute top-24 left-48 w-3 h-3 rounded-full" style={{ background: 'var(--medium-brown)' }}></div>
+        {/* All decorative/animation layers with pointer-events disabled */}
+        <div className="absolute inset-0 pointer-events-none" style={{ zIndex: 0 }}>
+          <div className="absolute inset-0 network-grid opacity-30"></div>
+          <div ref={dataFlowRef} className="absolute inset-0"></div>
+          <div ref={particlesRef} className="particles-container absolute inset-0"></div>
           
-          <svg className="absolute top-20 left-16 w-40 h-20" style={{ overflow: 'visible' }}>
-            <line x1="8" y1="8" x2="80" y2="24" stroke="rgba(148, 124, 112, 0.3)" strokeWidth="1" strokeDasharray="2,2" />
-            <line x1="8" y1="8" x2="140" y2="12" stroke="rgba(148, 124, 112, 0.3)" strokeWidth="1" strokeDasharray="2,2" />
-          </svg>
-          
-          <div className="absolute top-40 right-20 w-5 h-5 rounded-full" style={{ background: 'var(--medium-brown)', boxShadow: '0 0 12px rgba(148, 124, 112, 0.6)' }}></div>
-          <div className="absolute top-60 right-32 w-3 h-3 rounded-full" style={{ background: 'var(--dark-brown)' }}></div>
-          <div className="absolute bottom-40 right-16 w-4 h-4 rounded-full" style={{ background: 'var(--medium-brown)' }}></div>
-          
-          <div className="absolute bottom-20 left-1/4 w-6 h-6 rounded-full" style={{ background: 'var(--medium-brown)', boxShadow: '0 0 15px rgba(148, 124, 112, 0.7)' }}></div>
-          <div className="absolute bottom-32 left-1/3 w-3 h-3 rounded-full" style={{ background: 'var(--dark-brown)' }}></div>
-          <div className="absolute bottom-24 left-1/2 w-4 h-4 rounded-full" style={{ background: 'var(--medium-brown)' }}></div>
-          
-          <div className="absolute top-1/2 left-8 w-16 h-1" style={{ background: 'linear-gradient(to right, transparent, var(--medium-brown), transparent)' }}></div>
-          <div className="absolute top-1/3 right-8 w-20 h-1" style={{ background: 'linear-gradient(to left, transparent, var(--medium-brown), transparent)' }}></div>
+          <div className="absolute inset-0 opacity-15">
+            <div className="absolute top-20 left-16 w-4 h-4 rounded-full" style={{ background: 'var(--medium-brown)', boxShadow: '0 0 10px rgba(148, 124, 112, 0.5)' }}></div>
+            <div className="absolute top-32 left-32 w-2 h-2 rounded-full" style={{ background: 'var(--dark-brown)' }}></div>
+            <div className="absolute top-24 left-48 w-3 h-3 rounded-full" style={{ background: 'var(--medium-brown)' }}></div>
+            
+            <svg className="absolute top-20 left-16 w-40 h-20" style={{ overflow: 'visible' }}>
+              <line x1="8" y1="8" x2="80" y2="24" stroke="rgba(148, 124, 112, 0.3)" strokeWidth="1" strokeDasharray="2,2" />
+              <line x1="8" y1="8" x2="140" y2="12" stroke="rgba(148, 124, 112, 0.3)" strokeWidth="1" strokeDasharray="2,2" />
+            </svg>
+            
+            <div className="absolute top-40 right-20 w-5 h-5 rounded-full" style={{ background: 'var(--medium-brown)', boxShadow: '0 0 12px rgba(148, 124, 112, 0.6)' }}></div>
+            <div className="absolute top-60 right-32 w-3 h-3 rounded-full" style={{ background: 'var(--dark-brown)' }}></div>
+            <div className="absolute bottom-40 right-16 w-4 h-4 rounded-full" style={{ background: 'var(--medium-brown)' }}></div>
+            
+            <div className="absolute bottom-20 left-1/4 w-6 h-6 rounded-full" style={{ background: 'var(--medium-brown)', boxShadow: '0 0 15px rgba(148, 124, 112, 0.7)' }}></div>
+            <div className="absolute bottom-32 left-1/3 w-3 h-3 rounded-full" style={{ background: 'var(--dark-brown)' }}></div>
+            <div className="absolute bottom-24 left-1/2 w-4 h-4 rounded-full" style={{ background: 'var(--medium-brown)' }}></div>
+            
+            <div className="absolute top-1/2 left-8 w-16 h-1" style={{ background: 'linear-gradient(to right, transparent, var(--medium-brown), transparent)' }}></div>
+            <div className="absolute top-1/3 right-8 w-20 h-1" style={{ background: 'linear-gradient(to left, transparent, var(--medium-brown), transparent)' }}></div>
+          </div>
         </div>
 
-        <div className="container relative z-10">
+        {/* Content layer with higher z-index and pointer-events enabled */}
+        <div className="container relative" style={{ zIndex: 10, pointerEvents: 'auto' }}>
           <div className="text-center max-w-4xl mx-auto">
             {kicker && (
               <div className="inline-flex items-center justify-center mb-6">
@@ -295,6 +299,7 @@ export default function Hero({
                 to={primaryTo}
                 variant="dark"
                 size="lg"
+                useNavLink={true}
                 className="relative overflow-hidden group"
                 style={{
                   ...primaryCta?.style,
@@ -306,6 +311,7 @@ export default function Hero({
                 to={secondaryTo}
                 variant="light"
                 size="lg"
+                useNavLink={true}
                 className="relative group"
                 style={{
                   ...secondaryCta?.style,

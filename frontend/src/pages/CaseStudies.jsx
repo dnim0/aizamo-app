@@ -1,7 +1,7 @@
 // frontend/src/pages/CaseStudies.jsx
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, TrendingUp, Clock, Users, Target, CheckCircle, Play, Building, Home, GraduationCap, Wrench } from 'lucide-react';
+import { ArrowRight, TrendingUp, Clock, Users, Target, CheckCircle, Play, Building, Home, GraduationCap, Wrench, Sparkles } from 'lucide-react';
 import CTAButton from '../components/CTAButton';
 
 export default function CaseStudies() {
@@ -274,11 +274,27 @@ export default function CaseStudies() {
         {/* Header */}
         <header className="text-center mb-12">
           <h1
-            className="text-4xl md:text-5xl font-bold mb-6 section-header-underline animate-in"
+            className="text-4xl md:text-5xl font-bold mb-4 section-header-underline animate-in"
             style={{ color: 'var(--darkest-brown)' }}
           >
             Client Success Stories
           </h1>
+
+          {/* Centered note directly under headline */}
+          <div className="flex justify-center mb-6">
+            <span
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold"
+              style={{
+                background: 'rgba(148, 124, 112, 0.1)',
+                color: 'var(--medium-brown)',
+                border: '1px solid var(--light-brown)'
+              }}
+            >
+              <Sparkles size={16} />
+              Case Studies
+            </span>
+          </div>
+
           <p className="text-xl max-w-4xl mx-auto leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
             Real businesses, measurable results. See how our automation solutions have transformed 
             operations and driven growth for companies across different industries.

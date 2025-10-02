@@ -1,7 +1,7 @@
-// frontend/src/pages/SolutionsIndex.jsx
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { solutions } from '@/data/solutions';
+import CTAButton from '@/components/CTAButton';
 import { ArrowRight, Zap, Building2, Cog } from 'lucide-react';
 
 export default function SolutionsIndex() {
@@ -9,16 +9,23 @@ export default function SolutionsIndex() {
   const plug = solutions.filter(s => s.group === 'plug');
 
   return (
-    <section
+    <main
       id="solutions-index"
-      className="section"
-      style={{ backgroundColor: 'var(--cream)' }}
+      className="section overflow-hidden"
+      style={{
+        background: `
+          radial-gradient(circle at 20% 80%, rgba(219, 193, 172, 0.15) 0%, transparent 50%),
+          radial-gradient(circle at 80% 20%, rgba(150, 114, 89, 0.10) 0%, transparent 50%),
+          radial-gradient(circle at 40% 40%, rgba(236, 224, 209, 0.18) 0%, transparent 50%),
+          linear-gradient(135deg, var(--cream) 0%, var(--light-brown) 100%)
+        `
+      }}
     >
-      <div className="container page-pad space-y-12">
+      <div className="container page-pad space-y-16 relative z-10">
         {/* Header */}
-        <header className="text-center mb-8">
+        <header className="text-center">
           <h1
-            className="text-4xl md:text-5xl font-bold mb-6 section-header-underline animate-in"
+            className="text-5xl md:text-6xl font-bold mb-6 section-header-underline animate-in"
             style={{ color: 'var(--darkest-brown)' }}
           >
             Automation Solutions
@@ -30,39 +37,51 @@ export default function SolutionsIndex() {
         </header>
 
         {/* Value Proposition Cards */}
-        <section className="grid md:grid-cols-3 gap-6 mb-12">
-          <div className="text-center p-6 rounded-2xl border-2" style={{ backgroundColor: 'var(--white)', borderColor: 'var(--light-brown)' }}>
-            <div className="w-16 h-16 mx-auto mb-4 rounded-full flex items-center justify-center" style={{ backgroundColor: 'var(--medium-brown)' }}>
+        <section className="grid md:grid-cols-3 gap-8">
+          <div
+            className="text-center p-8 rounded-3xl border-2 hover:shadow-xl transition-all"
+            style={{ backgroundColor: 'rgba(255,255,255,0.95)', borderColor: 'var(--light-brown)' }}
+          >
+            <div className="w-16 h-16 mx-auto mb-5 rounded-2xl flex items-center justify-center shadow"
+                 style={{ background: 'linear-gradient(135deg, var(--medium-brown), var(--dark-brown))' }}>
               <Zap size={28} color="white" />
             </div>
-            <h3 className="text-lg font-semibold mb-2" style={{ color: 'var(--darkest-brown)' }}>
+            <h3 className="text-xl font-bold mb-2" style={{ color: 'var(--darkest-brown)' }}>
               Lightning-Fast Setup
             </h3>
-            <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
+            <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
               Deploy proven automations in 2-4 weeks, not months. Start seeing results immediately.
             </p>
           </div>
 
-          <div className="text-center p-6 rounded-2xl border-2" style={{ backgroundColor: 'var(--white)', borderColor: 'var(--light-brown)' }}>
-            <div className="w-16 h-16 mx-auto mb-4 rounded-full flex items-center justify-center" style={{ backgroundColor: 'var(--medium-brown)' }}>
+          <div
+            className="text-center p-8 rounded-3xl border-2 hover:shadow-xl transition-all"
+            style={{ backgroundColor: 'rgba(255,255,255,0.95)', borderColor: 'var(--light-brown)' }}
+          >
+            <div className="w-16 h-16 mx-auto mb-5 rounded-2xl flex items-center justify-center shadow"
+                 style={{ background: 'linear-gradient(135deg, var(--medium-brown), var(--dark-brown))' }}>
               <Building2 size={28} color="white" />
             </div>
-            <h3 className="text-lg font-semibold mb-2" style={{ color: 'var(--darkest-brown)' }}>
+            <h3 className="text-xl font-bold mb-2" style={{ color: 'var(--darkest-brown)' }}>
               Industry-Specific
             </h3>
-            <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
+            <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
               Pre-built workflows tailored for real estate, home services, and childcare businesses.
             </p>
           </div>
 
-          <div className="text-center p-6 rounded-2xl border-2" style={{ backgroundColor: 'var(--white)', borderColor: 'var(--light-brown)' }}>
-            <div className="w-16 h-16 mx-auto mb-4 rounded-full flex items-center justify-center" style={{ backgroundColor: 'var(--medium-brown)' }}>
+          <div
+            className="text-center p-8 rounded-3xl border-2 hover:shadow-xl transition-all"
+            style={{ backgroundColor: 'rgba(255,255,255,0.95)', borderColor: 'var(--light-brown)' }}
+          >
+            <div className="w-16 h-16 mx-auto mb-5 rounded-2xl flex items-center justify-center shadow"
+                 style={{ background: 'linear-gradient(135deg, var(--medium-brown), var(--dark-brown))' }}>
               <Cog size={28} color="white" />
             </div>
-            <h3 className="text-lg font-semibold mb-2" style={{ color: 'var(--darkest-brown)' }}>
+            <h3 className="text-xl font-bold mb-2" style={{ color: 'var(--darkest-brown)' }}>
               Full Ownership
             </h3>
-            <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
+            <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
               You own all systems, data, and accounts. Complete documentation and training included.
             </p>
           </div>
@@ -70,15 +89,14 @@ export default function SolutionsIndex() {
 
         {/* Core Solutions */}
         {core.length > 0 && (
-          <section className="space-y-6">
+          <section className="space-y-8">
             <div className="flex items-center gap-4">
-              <div className="flex-shrink-0">
-                <div className="w-12 h-12 rounded-full flex items-center justify-center" style={{ backgroundColor: 'var(--medium-brown)' }}>
-                  <Building2 size={24} color="white" />
-                </div>
+              <div className="w-12 h-12 rounded-2xl flex items-center justify-center shadow"
+                   style={{ background: 'linear-gradient(135deg, var(--medium-brown), var(--dark-brown))' }}>
+                <Building2 size={22} color="white" />
               </div>
               <div>
-                <h2 className="text-2xl font-bold" style={{ color: 'var(--darkest-brown)' }}>
+                <h2 className="text-3xl font-bold" style={{ color: 'var(--darkest-brown)' }}>
                   Core Systems
                 </h2>
                 <p className="text-lg" style={{ color: 'var(--text-light)' }}>
@@ -87,22 +105,18 @@ export default function SolutionsIndex() {
               </div>
             </div>
 
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
               {core.map((s) => (
                 <Link
                   key={s.slug}
                   to={`/solutions/${s.slug}`}
-                  className="group block rounded-2xl border-2 p-6 hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-1"
+                  className="group block rounded-3xl border-2 p-8 hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-1"
                   style={{ backgroundColor: 'var(--white)', borderColor: 'var(--light-brown)' }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.borderColor = 'var(--medium-brown)';
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.borderColor = 'var(--light-brown)';
-                  }}
+                  onMouseEnter={(e) => { e.currentTarget.style.borderColor = 'var(--medium-brown)'; }}
+                  onMouseLeave={(e) => { e.currentTarget.style.borderColor = 'var(--light-brown)'; }}
                 >
-                  <div className="flex items-start justify-between mb-3">
-                    <span className="text-xs font-medium px-3 py-1 rounded-full border" 
+                  <div className="flex items-start justify-between mb-4">
+                    <span className="text-xs font-semibold px-3 py-1 rounded-full border"
                           style={{ borderColor: 'var(--medium-brown)', color: 'var(--medium-brown)', backgroundColor: 'rgba(148, 124, 112, 0.1)' }}>
                       Core System
                     </span>
@@ -117,19 +131,18 @@ export default function SolutionsIndex() {
                     {s.outcomes || s.summary}
                   </p>
 
-                  {/* Key benefits */}
                   {s.deliverables && s.deliverables.length > 0 && (
-                    <div className="space-y-1 mb-4">
+                    <div className="space-y-2 mb-5">
                       {s.deliverables.slice(0, 3).map((benefit, i) => (
                         <div key={i} className="flex items-center gap-2 text-xs" style={{ color: 'var(--text-light)' }}>
-                          <div className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: 'var(--medium-brown)' }}></div>
+                          <div className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: 'var(--medium-brown)' }} />
                           {benefit}
                         </div>
                       ))}
                     </div>
                   )}
 
-                  <div className="flex items-center gap-2 text-sm font-medium group-hover:gap-3 transition-all" 
+                  <div className="inline-flex items-center gap-2 text-sm font-semibold group-hover:gap-3 transition-all"
                        style={{ color: 'var(--medium-brown)' }}>
                     Learn more
                     <ArrowRight size={14} />
@@ -142,15 +155,14 @@ export default function SolutionsIndex() {
 
         {/* Plug-and-Play Solutions */}
         {plug.length > 0 && (
-          <section className="space-y-6">
+          <section className="space-y-8">
             <div className="flex items-center gap-4">
-              <div className="flex-shrink-0">
-                <div className="w-12 h-12 rounded-full flex items-center justify-center" style={{ backgroundColor: 'var(--medium-brown)' }}>
-                  <Zap size={24} color="white" />
-                </div>
+              <div className="w-12 h-12 rounded-2xl flex items-center justify-center shadow"
+                   style={{ background: 'linear-gradient(135deg, var(--medium-brown), var(--dark-brown))' }}>
+                <Zap size={22} color="white" />
               </div>
               <div>
-                <h2 className="text-2xl font-bold" style={{ color: 'var(--darkest-brown)' }}>
+                <h2 className="text-3xl font-bold" style={{ color: 'var(--darkest-brown)' }}>
                   Plug-and-Play Modules
                 </h2>
                 <p className="text-lg" style={{ color: 'var(--text-light)' }}>
@@ -159,22 +171,18 @@ export default function SolutionsIndex() {
               </div>
             </div>
 
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
               {plug.map((s) => (
                 <Link
                   key={s.slug}
                   to={`/solutions/${s.slug}`}
-                  className="group block rounded-2xl border-2 p-6 hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-1"
+                  className="group block rounded-3xl border-2 p-8 hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-1"
                   style={{ backgroundColor: 'var(--white)', borderColor: 'var(--light-brown)' }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.borderColor = 'var(--medium-brown)';
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.borderColor = 'var(--light-brown)';
-                  }}
+                  onMouseEnter={(e) => { e.currentTarget.style.borderColor = 'var(--medium-brown)'; }}
+                  onMouseLeave={(e) => { e.currentTarget.style.borderColor = 'var(--light-brown)'; }}
                 >
-                  <div className="flex items-start justify-between mb-3">
-                    <span className="text-xs font-medium px-3 py-1 rounded-full border" 
+                  <div className="flex items-start justify-between mb-4">
+                    <span className="text-xs font-semibold px-3 py-1 rounded-full border"
                           style={{ borderColor: 'var(--medium-brown)', color: 'var(--medium-brown)', backgroundColor: 'rgba(148, 124, 112, 0.1)' }}>
                       Quick Deploy
                     </span>
@@ -189,10 +197,9 @@ export default function SolutionsIndex() {
                     {s.summary || s.outcomes}
                   </p>
 
-                  {/* Integration info */}
                   {s.integrations && s.integrations.length > 0 && (
-                    <div className="mb-4">
-                      <p className="text-xs font-medium mb-1" style={{ color: 'var(--text-light)' }}>
+                    <div className="mb-5">
+                      <p className="text-xs font-semibold mb-1" style={{ color: 'var(--text-light)' }}>
                         Integrates with:
                       </p>
                       <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
@@ -202,7 +209,7 @@ export default function SolutionsIndex() {
                     </div>
                   )}
 
-                  <div className="flex items-center gap-2 text-sm font-medium group-hover:gap-3 transition-all" 
+                  <div className="inline-flex items-center gap-2 text-sm font-semibold group-hover:gap-3 transition-all"
                        style={{ color: 'var(--medium-brown)' }}>
                     Learn more
                     <ArrowRight size={14} />
@@ -213,10 +220,12 @@ export default function SolutionsIndex() {
           </section>
         )}
 
-        {/* CTA Section */}
-        <section className="text-center py-12 px-6 rounded-2xl border-2" 
-                 style={{ backgroundColor: 'var(--white)', borderColor: 'var(--light-brown)' }}>
-          <h2 className="text-2xl font-bold mb-4" style={{ color: 'var(--darkest-brown)' }}>
+        {/* CTA Section - use CTAButton + centered */}
+        <section
+          className="text-center py-14 px-10 rounded-3xl border-2"
+          style={{ backgroundColor: 'rgba(255,255,255,0.95)', borderColor: 'var(--light-brown)' }}
+        >
+          <h2 className="text-3xl font-bold mb-4" style={{ color: 'var(--darkest-brown)' }}>
             Ready to Transform Your Business Operations?
           </h2>
           <p className="text-lg mb-8 max-w-2xl mx-auto" style={{ color: 'var(--text-secondary)' }}>
@@ -224,25 +233,25 @@ export default function SolutionsIndex() {
           </p>
 
           <div className="flex flex-wrap gap-4 justify-center">
-            <Link
+            <CTAButton
+              label="Get Started Today"
               to="/get-started"
-              className="px-8 py-4 rounded-xl text-white font-semibold hover:shadow-lg transition-all transform hover:-translate-y-0.5"
-              style={{ background: 'var(--medium-brown)' }}
-            >
-              Get Started Today
-            </Link>
-            <Link
+              variant="dark"
+              size="lg"
+              useNavLink
+            />
+            <CTAButton
+              label="View Industry Solutions"
               to="/industries"
-              className="px-8 py-4 rounded-xl border-2 font-semibold hover:shadow-lg transition-all transform hover:-translate-y-0.5"
-              style={{ borderColor: 'var(--medium-brown)', color: 'var(--medium-brown)' }}
-            >
-              View Industry Solutions
-            </Link>
+              variant="light"
+              size="lg"
+              useNavLink
+            />
           </div>
         </section>
 
         {/* Trust indicators */}
-        <section className="text-center pt-8 border-t" style={{ borderColor: 'var(--light-brown)' }}>
+        <section className="text-center pt-10 border-t" style={{ borderColor: 'var(--light-brown)' }}>
           <div className="grid md:grid-cols-3 gap-8">
             <div>
               <div className="text-2xl font-bold mb-1" style={{ color: 'var(--darkest-brown)' }}>2-4 Weeks</div>
@@ -259,6 +268,6 @@ export default function SolutionsIndex() {
           </div>
         </section>
       </div>
-    </section>
+    </main>
   );
 }

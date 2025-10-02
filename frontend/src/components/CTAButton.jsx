@@ -50,11 +50,13 @@ const CTAButton = ({
         ...style,
       };
 
-  const Content = () => (
-    <span style={{ position: 'relative', zIndex: 2 }}>
-      {label}
-    </span>
-  );
+  // Handle click for navigation with tracking
+  const handleClick = (e) => {
+    if (onClick) {
+      onClick(e);
+    }
+    // Let React Router handle the navigation naturally
+  };
 
   if (to) {
     const LinkComp = useNavLink ? NavLink : Link;
@@ -63,9 +65,9 @@ const CTAButton = ({
         to={to} 
         className={buttonClasses}
         style={finalStyles}
-        {...rest}
+        onClick={handleClick}
       >
-        <Content />
+        {label}
       </LinkComp>
     );
   }
@@ -77,7 +79,7 @@ const CTAButton = ({
       style={finalStyles}
       {...rest}
     >
-      <Content />
+      {label}
     </button>
   );
 };
