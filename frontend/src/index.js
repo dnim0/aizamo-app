@@ -7,6 +7,9 @@ import App from "./App";
 
 /* Prevent stale UI: unregister Service Workers, clear caches, reload once with cache-buster. */
 async function cleanupStaleShell() {
+  // Skip cleanup during react-snap pre-rendering
+  if (navigator.userAgent === 'ReactSnap') return;
+  
   try {
     if ("serviceWorker" in navigator) {
       const regs = await navigator.serviceWorker.getRegistrations();
@@ -27,11 +30,25 @@ async function cleanupStaleShell() {
 }
 void cleanupStaleShell();
 
-const root = ReactDOM.createRoot(document.getElementById("root"));
-root.render(
-  <React.StrictMode>
-    <BrowserRouter>
-      <App />
-    </BrowserRouter>
-  </React.StrictMode>
-);
+const rootElement = document.getElementById("root");
+
+// Use hydrate for react-snap compatibility
+if (rootElement.hasChildNodes()) {
+  ReactDOM.hydrateRoot(
+    rootElement,
+    <React.StrictMode>
+      <BrowserRouter>
+        <App />
+      </BrowserRouter>
+    </React.StrictMode>
+  );
+} else {
+  const root = ReactDOM.createRoot(rootElement);
+  root.render(
+    <React.StrictMode>
+      <BrowserRouter>
+        <App />
+      </BrowserRouter>
+    </React.StrictMode>
+  );
+}

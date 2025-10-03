@@ -1,59 +1,57 @@
-// WHY: Build-time sitemap from routesMeta.js without touching frontend configs.
-import { promises as fs } from 'node:fs';
-import path from 'node:path';
-import vm from 'node:vm';
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
 
-const ROOT = process.cwd();
-const FRONTEND = path.join(ROOT, 'frontend');
-const BUILD = path.join(ROOT, 'build');
-const ROUTES_META_FILE = path.join(FRONTEND, 'src', 'seo', 'routesMeta.js');
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
-const BASE = (process.env.PUBLIC_BASE_URL || 'https://www.aizamo.com').replace(/\/+$/, '');
-const CHANGEFREQ = 'weekly';
+const SITE_URL = 'https://www.aizamo.com';
+const OUTPUT_PATH = path.join(__dirname, '../build/sitemap.xml');
 
-function isIndexable(p) {
-  return typeof p === 'string' && p.startsWith('/') && !p.includes(':') && !p.includes('*');
+const routes = [
+  { path: '/', priority: 1.0, changefreq: 'weekly' },
+  { path: '/get-started', priority: 0.9, changefreq: 'monthly' },
+  { path: '/pricing', priority: 0.9, changefreq: 'monthly' },
+  { path: '/solutions', priority: 0.8, changefreq: 'monthly' },
+  { path: '/industries', priority: 0.8, changefreq: 'monthly' },
+  { path: '/case-studies', priority: 0.8, changefreq: 'weekly' },
+  { path: '/resources', priority: 0.7, changefreq: 'weekly' },
+  { path: '/resources/faq', priority: 0.7, changefreq: 'monthly' },
+  { path: '/blog', priority: 0.7, changefreq: 'weekly' },
+  { path: '/help-center', priority: 0.6, changefreq: 'monthly' },
+  { path: '/playbooks', priority: 0.6, changefreq: 'monthly' },
+  { path: '/templates', priority: 0.6, changefreq: 'monthly' },
+  { path: '/webinars', priority: 0.6, changefreq: 'weekly' },
+  { path: '/roi-calculator', priority: 0.7, changefreq: 'monthly' },
+  { path: '/about', priority: 0.6, changefreq: 'yearly' },
+  { path: '/contact', priority: 0.6, changefreq: 'yearly' },
+];
+
+function generateSitemap() {
+  const today = new Date().toISOString().split('T')[0];
+  
+  let xml = '<?xml version="1.0" encoding="UTF-8"?>\n';
+  xml += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n\n';
+
+  routes.forEach(route => {
+    xml += '  <url>\n';
+    xml += `    <loc>${SITE_URL}${route.path}</loc>\n`;
+    xml += `    <lastmod>${today}</lastmod>\n`;
+    xml += `    <changefreq>${route.changefreq}</changefreq>\n`;
+    xml += `    <priority>${route.priority}</priority>\n`;
+    xml += '  </url>\n\n';
+  });
+
+  xml += '</urlset>';
+  return xml;
 }
 
-async function loadRoutesMetaVM(file) {
-  let src = await fs.readFile(file, 'utf8');
-  // WHY: Force ORIGIN at build time; avoid window usage.
-  src = src.replace(
-    /const\s+ORIGIN[\s\S]*?;\s*/m,
-    `const ORIGIN = process.env.PUBLIC_BASE_URL || 'https://www.aizamo.com';\n`
-  );
-  // WHY: Convert ESM default export → CJS for vm.
-  src = src.replace(/\bexport\s+default\b/, 'module.exports =');
-
-  const sandbox = { module: { exports: {} }, exports: {}, process, console };
-  vm.createContext(sandbox);
-  new vm.Script(src, { filename: 'routesMeta.js' }).runInContext(sandbox);
-  return sandbox.module.exports || {};
-}
-
-async function main() {
-  const routesMeta = await loadRoutesMetaVM(ROUTES_META_FILE);
-  const paths = Object.keys(routesMeta).filter(isIndexable);
-  paths.sort((a, b) => (a === '/' ? -1 : b === '/' ? 1 : a.localeCompare(b)));
-
-  const today = new Date().toISOString().slice(0, 10);
-  const xmlItems = paths.map((p) => {
-    const loc = `${BASE}${p}`;
-    const priority = p === '/' ? '1.0' : '0.7';
-    return `  <url><loc>${loc}</loc><changefreq>${CHANGEFREQ}</changefreq><priority>${priority}</priority><lastmod>${today}</lastmod></url>`;
-    });
-
-  const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${xmlItems.join('\n')}
-</urlset>
-`;
-  await fs.mkdir(BUILD, { recursive: true });
-  await fs.writeFile(path.join(BUILD, 'sitemap.xml'), xml, 'utf8');
-  console.log(`✔ sitemap.xml → build/sitemap.xml (${paths.length} URLs)`);
-}
-
-main().catch((e) => {
-  console.error('✖ sitemap generation failed', e);
+try {
+  const sitemap = generateSitemap();
+  fs.writeFileSync(OUTPUT_PATH, sitemap, 'utf8');
+  console.log('✅ Sitemap generated successfully at:', OUTPUT_PATH);
+  console.log(`📊 Total URLs: ${routes.length}`);
+} catch (error) {
+  console.error('❌ Error generating sitemap:', error);
   process.exit(1);
-});
+}

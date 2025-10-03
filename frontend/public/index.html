@@ -75,52 +75,55 @@
     <noscript>You need to enable JavaScript to run this app.</noscript>
     <div id="root"></div>
 
-    <!-- PostHog (ok to keep at end; it loads async) -->
+    <!-- PostHog - Skip during react-snap pre-rendering -->
     <script>
-  (function (d, ph) {
-    if (ph.__SV) return;
-    var o, n, p, s, u, name;
+      // Only run PostHog if not being pre-rendered by react-snap
+      if (navigator.userAgent !== 'ReactSnap') {
+        (function (d, ph) {
+          if (ph.__SV) return;
+          var o, n, p, s, u, name;
 
-    window.posthog = ph;
-    ph._i = [];
-    ph.init = function (key, cfg, alias) {
-      function g(t, e) {
-        var parts = e.split(".");
-        if (parts.length === 2) { t = t[parts[0]]; e = parts[1]; }
-        t[e] = function () { t.push([e].concat(Array.prototype.slice.call(arguments, 0))); };
+          window.posthog = ph;
+          ph._i = [];
+          ph.init = function (key, cfg, alias) {
+            function g(t, e) {
+              var parts = e.split(".");
+              if (parts.length === 2) { t = t[parts[0]]; e = parts[1]; }
+              t[e] = function () { t.push([e].concat(Array.prototype.slice.call(arguments, 0))); };
+            }
+
+            name = alias || "posthog";
+            u = ph[name] = ph[name] || [];
+            u.people = u.people || [];
+            u.toString = function (t) {
+              var e = "posthog";
+              if (name !== "posthog") e += "." + name;
+              return t ? e : e + " (stub)";
+            };
+            u.people.toString = function () { return u.toString(1) + ".people (stub)"; };
+
+            o = "init capture identify alias register register_once unregister on off get_session_id get_distinct_id"
+              .split(" ");
+            for (n = 0; n < o.length; n++) g(u, o[n]);
+
+            ph._i.push([key, cfg, name]);
+          };
+
+          ph.__SV = 1;
+          p = d.createElement("script");
+          p.type = "text/javascript";
+          p.async = true;
+          p.crossOrigin = "anonymous";
+          p.src = "https://us-assets.i.posthog.com/static/array.js";
+          s = d.getElementsByTagName("script")[0];
+          s.parentNode.insertBefore(p, s);
+        })(document, window.posthog || []);
+
+        posthog.init("phc_yJW1VjHGGwmCbbrtczfqqNxgBDbhlhOWcdzcIJEOTFE", {
+          api_host: "https://us.i.posthog.com",
+          person_profiles: "identified_only"
+        });
       }
-
-      name = alias || "posthog";
-      u = ph[name] = ph[name] || [];
-      u.people = u.people || [];
-      u.toString = function (t) {
-        var e = "posthog";
-        if (name !== "posthog") e += "." + name;
-        return t ? e : e + " (stub)";
-      };
-      u.people.toString = function () { return u.toString(1) + ".people (stub)"; };
-
-      o = "init capture identify alias register register_once unregister on off get_session_id get_distinct_id"
-        .split(" ");
-      for (n = 0; n < o.length; n++) g(u, o[n]);
-
-      ph._i.push([key, cfg, name]);
-    };
-
-    ph.__SV = 1;
-    p = d.createElement("script");
-    p.type = "text/javascript";
-    p.async = true;
-    p.crossOrigin = "anonymous";
-    p.src = "https://us-assets.i.posthog.com/static/array.js";
-    s = d.getElementsByTagName("script")[0];
-    s.parentNode.insertBefore(p, s);
-  })(document, window.posthog || []);
-
-  posthog.init("phc_yJW1VjHGGwmCbbrtczfqqNxgBDbhlhOWcdzcIJEOTFE", {
-    api_host: "https://us.i.posthog.com",
-    person_profiles: "identified_only"
-  });
-</script>
+    </script>
   </body>
 </html>
