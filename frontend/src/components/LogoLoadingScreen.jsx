@@ -31,31 +31,34 @@ const EnhancedAIzamoLoader = ({ onComplete }) => {
   const [isAnimating, setIsAnimating] = useState(true);
   const [currentPhase, setCurrentPhase] = useState(0);
   const [progress, setProgress] = useState(0);
-  const [showContent, setShowContent] = useState(true); // Start visible to prevent flash
+  const [showContent, setShowContent] = useState(true);
   const [isBot] = useState(() => isBotUserAgent());
+  const [showGradient, setShowGradient] = useState(false);
 
   useEffect(() => {
     // If it's a bot, skip the loading screen immediately
     if (isBot) {
-      // Signal that content is ready for bots
       if (typeof window !== 'undefined') {
         window.prerenderReady = true;
         
-        // Add prerender status code
         const meta = document.createElement('meta');
         meta.name = 'prerender-status-code';
         meta.content = '200';
         document.head.appendChild(meta);
       }
       
-      // Immediately complete loading for bots
       setIsAnimating(false);
       onComplete?.();
       return;
     }
 
+    // Delay gradient application to avoid initial render lag
+    const gradientTimer = setTimeout(() => {
+      setShowGradient(true);
+    }, 100);
+
     // Original human user loading experience
-    const totalDuration = 4000; // 4 seconds total
+    const totalDuration = 4000;
     let startTime = Date.now();
     
     const updateProgress = () => {
@@ -64,7 +67,6 @@ const EnhancedAIzamoLoader = ({ onComplete }) => {
       
       setProgress(newProgress);
 
-      // Update phase based on progress
       const phaseIndex = Math.min(
         Math.floor((newProgress / 100) * LOADING_PHASES.length),
         LOADING_PHASES.length - 1
@@ -74,12 +76,10 @@ const EnhancedAIzamoLoader = ({ onComplete }) => {
       if (newProgress < 100) {
         requestAnimationFrame(updateProgress);
       } else {
-        // Signal content is ready
         if (typeof window !== 'undefined') {
           window.prerenderReady = true;
         }
         
-        // Smooth exit animation
         setTimeout(() => {
           setIsAnimating(false);
           onComplete?.();
@@ -88,9 +88,10 @@ const EnhancedAIzamoLoader = ({ onComplete }) => {
     };
 
     requestAnimationFrame(updateProgress);
+
+    return () => clearTimeout(gradientTimer);
   }, [onComplete, isBot]);
 
-  // Don't render anything for bots
   if (isBot || !isAnimating) return null;
 
   return (
@@ -98,102 +99,73 @@ const EnhancedAIzamoLoader = ({ onComplete }) => {
       className="fixed inset-0 z-50 flex flex-col items-center justify-center px-4 opacity-100 transition-opacity duration-500"
       style={{
         backgroundColor: '#EDE3DB',
+        contain: 'layout style paint',
       }}
     >
       {/* Main content container */}
       <div className="relative z-10 flex flex-col items-center">
         
-        {/* Techy block assembly animation - like original code */}
-        <div className="relative w-64 h-48 mb-12">
-          <div className="relative aspect-square flex items-center justify-center">
+        {/* Large Particle Animation */}
+        <div className="relative w-64 h-48 mb-12 flex items-center justify-center">
+          <div className="relative w-full h-full">
             
-            {/* Core foundation blocks */}
-            <div className="absolute inset-0">
-              {/* Bottom tier - foundation */}
-              {[
-                { x: '30%', y: '70%', size: 'w-8 h-4 sm:w-10 sm:h-5', delay: '0.2s' },
-                { x: '50%', y: '70%', size: 'w-8 h-4 sm:w-10 sm:h-5', delay: '0.4s' },
-                { x: '70%', y: '70%', size: 'w-8 h-4 sm:w-10 sm:h-5', delay: '0.6s' }
-              ].map((block, i) => (
-                <div
-                  key={`bottom-${i}`}
-                  className={`absolute ${block.size} animate-block-slide-up`}
-                  style={{
-                    left: block.x,
-                    top: block.y,
-                    transform: 'translate(-50%, -50%)',
-                    backgroundColor: '#402E2A',
-                    animationDelay: block.delay,
-                    opacity: 0
-                  }}
-                />
-              ))}
-
-              {/* Middle tier */}
-              {[
-                { x: '40%', y: '55%', size: 'w-6 h-6 sm:w-8 sm:h-8', delay: '0.8s' },
-                { x: '60%', y: '55%', size: 'w-6 h-6 sm:w-8 sm:h-8', delay: '1.0s' }
-              ].map((block, i) => (
-                <div
-                  key={`middle-${i}`}
-                  className={`absolute ${block.size} animate-block-slide-right`}
-                  style={{
-                    left: block.x,
-                    top: block.y,
-                    transform: 'translate(-50%, -50%)',
-                    backgroundColor: '#947C70',
-                    animationDelay: block.delay,
-                    opacity: 0
-                  }}
-                />
-              ))}
-
-              {/* Top tier - processor blocks */}
-              {[
-                { x: '35%', y: '40%', size: 'w-4 h-4 sm:w-6 sm:h-5', delay: '1.2s' },
-                { x: '50%', y: '35%', size: 'w-6 h-3 sm:w-8 sm:h-4', delay: '1.4s' },
-                { x: '65%', y: '40%', size: 'w-4 h-4 sm:w-6 sm:h-5', delay: '1.6s' }
-              ].map((block, i) => (
-                <div
-                  key={`top-${i}`}
-                  className={`absolute ${block.size} animate-block-slide-down`}
-                  style={{
-                    left: block.x,
-                    top: block.y,
-                    transform: 'translate(-50%, -50%)',
-                    backgroundColor: '#402E2A',
-                    animationDelay: block.delay,
-                    opacity: 0
-                  }}
-                />
-              ))}
-
-              {/* Central processing unit */}
+            {/* Large floating particles with gradient */}
+            {[
+              { size: 'w-16 h-16', left: '15%', top: '20%', delay: '0.2s', duration: '3s' },
+              { size: 'w-20 h-20', left: '50%', top: '30%', delay: '0.4s', duration: '3.5s' },
+              { size: 'w-14 h-14', left: '75%', top: '25%', delay: '0.6s', duration: '3.2s' },
+              { size: 'w-12 h-12', left: '25%', top: '60%', delay: '0.8s', duration: '3.3s' },
+              { size: 'w-18 h-18', left: '70%', top: '65%', delay: '1.0s', duration: '3.6s' }
+            ].map((particle, i) => (
               <div
-                className="absolute w-8 h-8 sm:w-10 sm:h-10 animate-block-scale-in"
+                key={i}
+                className={`absolute ${particle.size} rounded-full opacity-0 animate-particle-float-large`}
                 style={{
-                  left: '50%',
-                  top: '50%',
+                  left: particle.left,
+                  top: particle.top,
+                  background: `linear-gradient(135deg, rgba(150, 114, 89, ${0.6 - i * 0.1}), rgba(99, 72, 50, ${0.4 - i * 0.08}))`,
+                  boxShadow: `0 8px 32px rgba(150, 114, 89, ${0.3 - i * 0.05})`,
+                  animationDelay: particle.delay,
+                  animationDuration: particle.duration,
                   transform: 'translate(-50%, -50%)',
-                  backgroundColor: '#947C70',
-                  border: '2px solid #402E2A',
-                  animationDelay: '1.8s',
-                  opacity: 0
+                  backdropFilter: 'blur(2px)'
                 }}
-              >
-                <div 
-                  className="absolute inset-1"
-                  style={{ backgroundColor: 'rgba(64, 46, 42, 0.3)' }}
-                />
-              </div>
+              />
+            ))}
 
-              {/* Connection lines */}
-              <svg className="absolute inset-0 w-full h-full" viewBox="0 0 100 100">
-                <line x1="50" y1="70" x2="50" y2="50" stroke="#947C70" strokeWidth="1" opacity="0" className="animate-line-draw" style={{ animationDelay: '2.0s' }} />
-                <line x1="40" y1="55" x2="50" y2="50" stroke="#947C70" strokeWidth="1" opacity="0" className="animate-line-draw" style={{ animationDelay: '2.2s' }} />
-                <line x1="60" y1="55" x2="50" y2="50" stroke="#947C70" strokeWidth="1" opacity="0" className="animate-line-draw" style={{ animationDelay: '2.4s' }} />
-              </svg>
-            </div>
+            {/* Connecting lines between particles */}
+            <svg className="absolute inset-0 w-full h-full opacity-0 animate-connections-fade" style={{ animationDelay: '1.2s' }}>
+              <defs>
+                <linearGradient id="lineGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#967259" stopOpacity="0.3" />
+                  <stop offset="100%" stopColor="#634832" stopOpacity="0.1" />
+                </linearGradient>
+              </defs>
+              <line x1="15%" y1="20%" x2="50%" y2="30%" stroke="url(#lineGradient)" strokeWidth="1.5" />
+              <line x1="50%" y1="30%" x2="75%" y2="25%" stroke="url(#lineGradient)" strokeWidth="1.5" />
+              <line x1="25%" y1="60%" x2="50%" y2="30%" stroke="url(#lineGradient)" strokeWidth="1.5" />
+              <line x1="50%" y1="30%" x2="70%" y2="65%" stroke="url(#lineGradient)" strokeWidth="1.5" />
+            </svg>
+
+            {/* Small accent particles */}
+            {[
+              { left: '40%', top: '15%', delay: '1.4s' },
+              { left: '60%', top: '45%', delay: '1.6s' },
+              { left: '35%', top: '75%', delay: '1.8s' }
+            ].map((particle, i) => (
+              <div
+                key={`small-${i}`}
+                className="absolute w-3 h-3 rounded-full opacity-0 animate-small-particle-float"
+                style={{
+                  left: particle.left,
+                  top: particle.top,
+                  background: 'radial-gradient(circle, #967259, transparent)',
+                  boxShadow: '0 0 12px rgba(150, 114, 89, 0.6)',
+                  animationDelay: particle.delay,
+                  transform: 'translate(-50%, -50%)'
+                }}
+              />
+            ))}
           </div>
         </div>
 
@@ -201,18 +173,20 @@ const EnhancedAIzamoLoader = ({ onComplete }) => {
         <div className="text-center mb-12 relative">
           <div className="relative inline-block">
             <h1
-              className="text-5xl sm:text-6xl md:text-7xl font-bold tracking-tight"
-              style={{ 
+              className="text-5xl sm:text-6xl md:text-7xl font-bold tracking-tight transition-all duration-300"
+              style={showGradient ? { 
                 background: 'linear-gradient(135deg, #967259 0%, #634832 50%, #38220f 100%)',
                 WebkitBackgroundClip: 'text',
                 WebkitTextFillColor: 'transparent',
                 backgroundClip: 'text',
+              } : {
+                color: '#634832'
               }}
             >
               AIzamo
             </h1>
             
-            {/* Signature underline - matching nav colors */}
+            {/* Signature underline */}
             <div className="absolute bottom-0 left-0 w-full h-1">
               <div
                 className="absolute bottom-0 left-0 h-0.5 animate-underline-draw"
@@ -246,7 +220,7 @@ const EnhancedAIzamoLoader = ({ onComplete }) => {
             </div>
           </div>
           
-          {/* Progress bar - TRULY constant speed */}
+          {/* Progress bar */}
           <div className="relative">
             <div
               className="w-full h-2 rounded-full overflow-hidden"
@@ -270,7 +244,7 @@ const EnhancedAIzamoLoader = ({ onComplete }) => {
             </div>
           </div>
 
-          {/* System status indicators - simplified */}
+          {/* System status indicators */}
           <div className="flex justify-center space-x-8">
             {[
               { label: 'CORE', threshold: 25 },
@@ -304,66 +278,45 @@ const EnhancedAIzamoLoader = ({ onComplete }) => {
         </div>
       </div>
 
-      {/* Original techy CSS animations from your code */}
       <style jsx>{`
-        @keyframes block-slide-up {
+        @keyframes particle-float-large {
           0% {
             opacity: 0;
-            transform: translate(-50%, 20px);
+            transform: translate(-50%, -50%) scale(0.5);
           }
-          100% {
-            opacity: 1;
-            transform: translate(-50%, -50%);
-          }
-        }
-
-        @keyframes block-slide-right {
-          0% {
-            opacity: 0;
-            transform: translate(-100px, -50%);
-          }
-          100% {
-            opacity: 1;
-            transform: translate(-50%, -50%);
-          }
-        }
-
-        @keyframes block-slide-down {
-          0% {
-            opacity: 0;
-            transform: translate(-50%, -100px);
-          }
-          100% {
-            opacity: 1;
-            transform: translate(-50%, -50%);
-          }
-        }
-
-        @keyframes block-scale-in {
-          0% {
-            opacity: 0;
-            transform: translate(-50%, -50%) scale(0);
+          20% {
+            opacity: 0.8;
           }
           50% {
-            opacity: 0.7;
-            transform: translate(-50%, -50%) scale(1.2);
+            transform: translate(-50%, -60%) scale(1);
           }
           100% {
-            opacity: 1;
+            opacity: 0.6;
             transform: translate(-50%, -50%) scale(1);
           }
         }
 
-        @keyframes line-draw {
+        @keyframes connections-fade {
           0% {
             opacity: 0;
-            stroke-dasharray: 100;
-            stroke-dashoffset: 100;
           }
           100% {
-            opacity: 0.6;
-            stroke-dasharray: 100;
-            stroke-dashoffset: 0;
+            opacity: 0.4;
+          }
+        }
+
+        @keyframes small-particle-float {
+          0% {
+            opacity: 0;
+            transform: translate(-50%, -50%) translateY(0);
+          }
+          50% {
+            opacity: 1;
+            transform: translate(-50%, -50%) translateY(-20px);
+          }
+          100% {
+            opacity: 0;
+            transform: translate(-50%, -50%) translateY(-40px);
           }
         }
 
@@ -378,24 +331,16 @@ const EnhancedAIzamoLoader = ({ onComplete }) => {
           }
         }
 
-        .animate-block-slide-up {
-          animation: block-slide-up 0.8s ease-out forwards;
+        .animate-particle-float-large {
+          animation: particle-float-large 3s ease-in-out forwards infinite;
         }
 
-        .animate-block-slide-right {
-          animation: block-slide-right 0.8s ease-out forwards;
+        .animate-connections-fade {
+          animation: connections-fade 1s ease-out forwards;
         }
 
-        .animate-block-slide-down {
-          animation: block-slide-down 0.8s ease-out forwards;
-        }
-
-        .animate-block-scale-in {
-          animation: block-scale-in 1s ease-out forwards;
-        }
-
-        .animate-line-draw {
-          animation: line-draw 0.6s ease-out forwards;
+        .animate-small-particle-float {
+          animation: small-particle-float 3s ease-out infinite;
         }
 
         .animate-underline-draw {
