@@ -3,11 +3,10 @@
   "private": true,
   "engines": { "node": "20.x" },
   "dependencies": {
-    "express": "^4.18.2",
-    "prerender-node": "^3.2.5"
+    "express": "^4.18.2"
   },
   "scripts": {
     "start": "node server.js",
-    "heroku-postbuild": "NPM_CONFIG_PRODUCTION=false npm ci --prefix frontend && rm -rf build && rm -rf frontend/build && npm run --prefix frontend build && mv frontend/build build && node scripts/generate-sitemap.mjs"
+    "heroku-postbuild": "NPM_CONFIG_PRODUCTION=false npm ci --prefix frontend && rm -rf build && rm -rf frontend/build && npm run --prefix frontend build:prod && mv frontend/build build && node scripts/generate-sitemap.mjs"
   }
 }
